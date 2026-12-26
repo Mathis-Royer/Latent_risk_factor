@@ -6,6 +6,7 @@
     python docs/signal/checks.py abroad     # do the families that still pay in America pay elsewhere?
     python docs/signal/checks.py simple     # the plainest portfolios of these families, with their costs
     python docs/signal/checks.py calm       # the calmest stocks: official portfolios since 1963, then the daily account
+    python docs/signal/checks.py formula    # the best-known recipe that only buys, before and after it was published
     python docs/signal/checks.py giants     # does a gain come from a few companies or from many? (after `forecast`)
     python docs/signal/checks.py weekly     # do prices alone pay one week ahead, where trades are cheap? (2004-2013)
     python docs/signal/checks.py missing    # how much the companies missing from the daily file flatter a portfolio
@@ -23,12 +24,14 @@ import io
 import os
 import sys
 import zipfile
+from collections import defaultdict
 
 import numpy as np
 import pyarrow.parquet as pq
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+from src.returns import account  # noqa: E402
 from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
 from src.returns.models import apply, linear, moments  # noqa: E402
 from src.returns.monthly import LEARN, START, Base, month  # noqa: E402
@@ -227,6 +230,43 @@ def calm(a: argparse.Namespace) -> None:
               + f"; Sharpe of the calmest fifth minus this one: {low:+.2f} to {high:+.2f}")
 
 
+def formula(a: argparse.Namespace) -> None:
+    """
+    The "conservative formula" of van Vliet and Blitz (2018), as printed. Every quarter: the 1,000 largest companies, of
+    which the 500 calmest over 36 months, of which the 100 best on momentum and money paid to shareholders, equal parts.
+    """
+    base = Base(a.base)
+    with np.load(a.base) as z:
+        ret = z["ret"]
+    columns = [[str(x) for x in base.names].index(n) for n in ("Mom12m", "NetPayoutYield")]
+    for y0, y1 in ((1973, 1994), (1994, 2004), (2004, 2014), (2014, 2018), (2018, 2026)):
+        k0, k1 = month(y0) - 1, min(month(y1) - 1, END)
+        held, cash, out = np.zeros(base.n_stocks), 1.0, defaultdict(list)
+        for k in range(k0, k1):
+            s, moved = base.rows(k), np.zeros(base.n_stocks)
+            j = base.stock[s]
+            if (k - k0) % 3 == 0:
+                large = np.argsort(-base.value[k, j])[:1000]
+                past = ret[k - 35:k + 1][:, j[large]]
+                risk = np.where(np.isfinite(past).sum(0) >= 24, np.nanstd(past, 0), np.inf)
+                quiet = large[np.argsort(risk, kind="stable")[:500]]
+                score = np.sum([rank(base.signals[s][quiet, c].astype(float)) for c in columns], 0)
+                wanted = np.zeros(base.n_stocks)
+                wanted[j[quiet[np.argsort(-score, kind="stable")[:100]]]] = 0.01
+                moved, held, cash = np.abs(wanted - held), wanted, 0.0
+            cost = float(moved @ np.nan_to_num(account.trading_cost(base.dollars[k])))
+            value = held * (1 + base.next[k])
+            total = value.sum() + cash * (1 + base.next_bill[k])
+            for x, v in (("ret", total - 1 - cost), ("cost", cost), ("traded", moved.sum()), ("n", (held > 0).sum()),
+                         ("even", 1 / (held @ held)), ("twin", 0.0)):
+                out[x].append(v)
+            cash = 1 - np.where(base.last == k, 0, value).sum() / total
+            held = np.where(base.last == k, 0, value) / total
+        market = index(base, k0, k1)["ret"]
+        x = indicators({q: np.array(v) for q, v in out.items()}, market, base.next_bill[k0:k1])
+        print(f"{y0}-{y1 - 1}: " + ", ".join(f"{q} {v:.2f}" for q, v in x.items() if "same size" not in q))
+
+
 def giants(a: argparse.Namespace) -> None:
     """The gain since 2014 with and without the seven largest companies, removed from the portfolio and the index."""
     base = Base(a.base)
@@ -334,7 +374,7 @@ def missing(a: argparse.Namespace) -> None:
 def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, giants, weekly, missing)}
+    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, formula, giants, weekly, missing)}
     p.add_argument("action", choices=todo)
     p.add_argument("--base", default="data/panels/monthly.npz")
     p.add_argument("--market", default="data/panels/market.npz")
