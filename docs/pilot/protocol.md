@@ -30,3 +30,18 @@ stocks, same draws for all, start from the linear model, no choice made on the y
 3. Groups asleep and small groups in invented markets.
 4. The map: links without the market, 30 risks turned to touch few stocks, drawn in the same way for each model; the portfolio even on this map; its number of risks
    when built and three months later; its volatility and falls against the same risk in each stock.
+
+# Second wave
+
+Written after the first wave and before these runs, 26 December 2026. Same data, same judge, same choosing years.
+
+**Correction of the judge.** In the first run, the least-movement portfolio was computed in units of risk: a dying share that moves by 150 % a year
+was as good as a calm one, and the portfolio lost 60 % in 2014-2026 with every model. It is now computed in money, 5 % at most per stock, with the same
+past volatilities for every model. The cause was found on a matrix that belongs to none of the models judged.
+
+| Run | Question | Decision on 2010-2013 |
+|---|---|---|
+| linear, attention, risks250, draws 1 and 2 | Are the gaps larger than the luck of a training? | A gap smaller than the spread between draws is no gap |
+| risks64links | 64 risks for the map, and the weak links they leave kept beside them: a readable map without the loss of accuracy? | Kept if it equals attention |
+| vaelighter | A VAE whose information costs 200 times less than the textbook. If the price is what kills the risks, it joins the 64 risks without draw | A VAE stays in the campaign only if it beats the 64 risks |
+| attentionlong, risks250long | 3,000 steps in place of 1,000: is the pilot too short to rank? | The order must hold |

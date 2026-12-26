@@ -128,9 +128,9 @@ def hold(job: tuple) -> dict:
             "low": w, "held": 1 / (w ** 2).sum()}
 
 
-def least(C: np.ndarray, vol: np.ndarray, rounds: int = 300) -> np.ndarray:
-    """Weights in money of the portfolio that moves least for the volatility of its stocks."""
-    C, x = C.astype(np.float64), np.full(len(C), 1 / len(C))
+def least(C: np.ndarray, vol: np.ndarray, rounds: int = 400) -> np.ndarray:
+    """Weights in money, 5 % at most, of the portfolio that moves least; the same volatilities for every model."""
+    C, x = C.astype(np.float64) * np.outer(vol, vol) * 252, np.full(len(C), 1 / len(C))
     y, t, pace = x, 1.0, 0.95 / np.linalg.eigvalsh(C)[-1]
     for _ in range(rounds):
         v = y - pace * (C @ y)
@@ -141,7 +141,7 @@ def least(C: np.ndarray, vol: np.ndarray, rounds: int = 300) -> np.ndarray:
         new, t0 = np.clip(v - high, 0, 0.05), t
         t = (1 + (1 + 4 * t * t) ** 0.5) / 2
         x, y = new, new + (t0 - 1) / t * (new - x)
-    return x / vol / (x / vol).sum()
+    return x / x.sum()
 
 
 @torch.no_grad()
@@ -187,8 +187,9 @@ def main() -> None:
     say = []
     market = Market("data/panels/market.npz", DEVICE)
     market.remember()
-    paths = {n: glob.glob(f"{RUNS}/cross2010_{n}_s0/model.pt") for n in ORDER}
-    models = {n: load(p[0], DEVICE) for n, p in paths.items() if p}
+    runs = {os.path.basename(os.path.dirname(p))[10:].removesuffix("_s0"): p
+            for p in sorted(glob.glob(f"{RUNS}/cross2010_*/model.pt"))}
+    models = {n: load(runs[n], DEVICE) for n in [*ORDER, *(x for x in runs if x not in ORDER)] if n in runs}
     sized = Sized(market, market.grid("1998-01-01", "2010-01-01")[::13])
     rows, kept = look(market, models, sized, "2010-01-01", "2027-01-01", True)
     del market
@@ -211,7 +212,7 @@ def main() -> None:
         held = list(pool.map(hold, kept, chunksize=8))
     days = Stocks()
     for text, (a, b) in PERIODS.items():
-        part = [f"\n{text}: portfolios, buy only, 5 % at most, no costs",
+        part = [f"\n{text}: portfolios, buy only, no costs",
                 "model | risks that weigh on the map, built | 3 months later | market % | EVEN volatility % "
                 "| return / volatility | fall % | LEAST MOVEMENT volatility % | return / volatility | fall % "
                 "| 2020 | 2022 | stocks that count"]
@@ -245,9 +246,9 @@ def main() -> None:
             some = np.random.default_rng(0).uniform(0.5, 1.5, len(h["s"]))
             vol = days.window(h["k"] - 252, h["k"], h["s"]).std(0) + 1e-3
             low = h["low"] * vol / (h["low"] * vol).sum()
-            draw(days, h["k"], h["s"], h["b"], {"any weights": some / some.sum(), "least movement": low, "even": h["x"]},
-                 h["later"],
-                 f"{OUT}/maps/{n.replace(' ', '_')}_{tag}.png", f"{n}. ")
+            held_by = {"any weights": some / some.sum(), "least movement": low, "even": h["x"]}
+            draw(days, h["k"], h["s"], h["b"], held_by,
+                 h["later"], f"{OUT}/maps/{n.replace(' ', '_')}_{tag}.png", f"{n}. ")
 
 
 if __name__ == "__main__":

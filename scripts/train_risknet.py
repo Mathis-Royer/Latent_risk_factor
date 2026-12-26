@@ -47,6 +47,8 @@ TRIALS = {
     "risks250": Config(latent=250),
     "library": Config(library=True),
     "vaelight": Config(latent=64, sample=True, kl_weight=0.05),
+    "vaelighter": Config(latent=64, sample=True, kl_weight=0.005),
+    "risks64links": Config(latent=64, links=True),
 }
 LINEAR = Recipe(steps=500, rate_heads=1e-2)
 

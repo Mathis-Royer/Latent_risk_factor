@@ -31,6 +31,15 @@ def test_quota_text_is_not_read_as_no_data() -> None:
     assert df is None and status == "rate_limited"
 
 
+def test_message_sent_as_an_object_is_not_a_price_table() -> None:
+    """The vendor also sends its messages as a JSON object, with the same HTTP 200."""
+    for text, expected in (('{"detail": "Request was throttled: hourly limit."}', "rate_limited"),
+                           ('{"detail": "Internal problem."}', "error")):
+        with patch.object(dt.requests, "get", return_value=_Resp(text)):
+            df, status = dt.fetch_ticker_prices("AAA", "k" * 8)
+        assert df is None and status == expected
+
+
 def test_empty_answer_is_no_data() -> None:
     """An empty body still means that the vendor holds no price."""
     with patch.object(dt.requests, "get", return_value=_Resp("[]")):

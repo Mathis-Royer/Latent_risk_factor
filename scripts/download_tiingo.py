@@ -582,6 +582,12 @@ def fetch_ticker_prices(
         if not data:
             return pd.DataFrame(), "ok"
 
+        # Prices come as a list. A JSON object is a message of the vendor, also sent with HTTP 200.
+        if not isinstance(data, list):
+            quota = is_quota_message(body)
+            logger.warning("%s for %s: %s", "Quota message" if quota else "Message", ticker, body[:200])
+            return None, "rate_limited" if quota else "error"
+
         df = pd.DataFrame(data)
         df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None)
         return df, "ok"
