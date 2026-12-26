@@ -1,0 +1,19 @@
+data 3331af script ea2703 seconds 2
+risks kept | moves of industries found % | industries above half | links of next year explained %
+3 | 17 | 3 | 18.7
+5 | 23 | 5 | 20.9
+10 | 31 | 10 | 21.5
+20 | 37 | 14 | 20.0
+40 | 41 | 18 | 17.2
+64 | 44 | 20 | 15.2
+100 | 46 | 22 | 13.5
+150 | 48 | 24 | 12.6
+250 | 49 | 28 | 12.6
+days per return | past links against next links (weekly returns) | years better than daily, of 12
+1 | 0.433 | 0
+2 | 0.415 | 4
+3 | 0.408 | 2
+5 | 0.370 | 0
+10 | 0.321 | 0
+21 | 0.271 | 0
+KEY past links against next year's: 1 d 0.433, 2 d 0.415, 3 d 0.408, 5 d 0.370, 10 d 0.321, 21 d 0.271

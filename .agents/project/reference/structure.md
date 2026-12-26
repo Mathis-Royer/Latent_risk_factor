@@ -7,8 +7,10 @@
 | `src/judge.py` | Sharpe ratio corrected for the number of trials |
 | `src/data_pipeline/tiingo_keys.py` | Reads the keys |
 | `scripts/download_tiingo.py`, `build_market.py`, `build_monthly.py` | From the vendors to the two data files |
-| `scripts/build_pretrain.py`, `build_panel.py` | Invented markets with planted risks, and the older panel that it starts from |
+| `src/world.py`, `scripts/build_world.py`, `download_world.py` | The single file of every asset and market, and how to read it |
+| `docs/latent/*.py`, `scripts/run_tests.py` | Quick tests, and the table of their answers (`docs/TESTS.md`, `docs/tests/`) |
+| `scripts/build_pretrain.py`, `build_panel.py` | Invented markets with planted risks; rules shared by the builders |
 | `scripts/train_risknet.py`, `evaluate_risknet.py`, `modal_risknet.py`, `watch_training.py` | Train, judge, rent a GPU, watch |
 | `docs/trials.csv` | One line per series of trials |
 
-Outside git: `data/panels/`, `data/tiingo_v2/`, `data/external/`, `results/`.
+Outside git: `data/world.duckdb`, `data/panels/`, `data/tiingo_world/`, `data/tiingo_v2/`, `data/external/`, `results/`.

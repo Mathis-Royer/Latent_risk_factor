@@ -76,6 +76,7 @@ def main() -> None:
     print("days per return | past links against next links (weekly returns) | years better than daily, of 12")
     for days, rows in b.items():
         print(days, f"| {np.mean(rows):.3f} | {(np.array(rows) > np.array(b[1])).sum()}")
+    print("KEY past links against next year's: " + ", ".join(f"{d} d {np.mean(v):.3f}" for d, v in b.items()))
 
 
 if __name__ == "__main__":

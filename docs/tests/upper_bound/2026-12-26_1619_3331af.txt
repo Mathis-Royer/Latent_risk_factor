@@ -1,0 +1,39 @@
+data 3331af script 8abded seconds 61
+case | rule | links | return % | volatility % | 2003-09 | 2010-18 | 2019-26 | fall 2008 % | 2020 | 2022 | stocks that count | money in and short
+base | equal | - | 12.0 | 22.0 | 25.5 | 17.7 | 23.2 | 58.8 | 41.5 | 27.1 | 500.0 | 1.0
+base | diversified | past | 9.9 | 17.7 | 19.2 | 14.7 | 19.5 | 54.4 | 36.9 | 38.7 | 45.6 | 1.0
+base | same risk | past | 11.5 | 19.6 | 22.6 | 15.9 | 20.6 | 55.7 | 40.6 | 23.2 | 434.5 | 1.0
+base | short | past | 10.5 | 15.9 | 15.0 | 13.7 | 19.1 | 45.9 | 38.1 | 40.6 | 12.7 | 5.0
+base | diversified | next year | 8.5 | 13.4 | 16.0 | 11.2 | 13.1 | 59.5 | 23.3 | 10.3 | 43.3 | 1.0
+base | same risk | next year | 11.5 | 19.3 | 22.5 | 15.6 | 20.1 | 55.3 | 40.0 | 21.2 | 428.0 | 1.0
+base | short | next year | 5.0 | 7.9 | 8.2 | 6.5 | 9.0 | 49.8 | 24.2 | 7.4 | 19.3 | 4.0
+200 stocks | equal | - | 12.3 | 21.4 | 25.6 | 17.1 | 21.7 | 58.5 | 38.4 | 27.0 | 200.0 | 1.0
+200 stocks | diversified | past | 10.4 | 18.3 | 19.3 | 14.7 | 21.2 | 53.7 | 33.9 | 39.7 | 35.9 | 1.0
+200 stocks | diversified | next year | 7.2 | 16.4 | 18.6 | 12.6 | 17.9 | 58.3 | 25.5 | 21.3 | 35.0 | 1.0
+1500 stocks | equal | - | 11.5 | 22.7 | 25.7 | 18.2 | 24.6 | 60.1 | 42.4 | 30.5 | 1485.5 | 1.0
+1500 stocks | diversified | past | 6.9 | 17.6 | 17.6 | 14.5 | 20.9 | 63.5 | 35.2 | 47.9 | 62.7 | 1.0
+1500 stocks | diversified | next year | 8.7 | 11.0 | 13.4 | 9.0 | 10.8 | 70.3 | 14.3 | 8.0 | 59.5 | 1.0
+no limit per stock | equal | - | 12.0 | 22.0 | 25.5 | 17.7 | 23.2 | 58.8 | 41.5 | 27.1 | 500.0 | 1.0
+no limit per stock | diversified | past | 9.7 | 17.2 | 18.8 | 14.1 | 19.1 | 54.6 | 37.1 | 36.9 | 40.4 | 1.0
+no limit per stock | diversified | next year | 9.2 | 12.8 | 15.2 | 10.7 | 12.5 | 58.6 | 22.4 | 9.4 | 39.1 | 1.0
+1 % at most | equal | - | 12.0 | 22.0 | 25.5 | 17.7 | 23.2 | 58.8 | 41.5 | 27.1 | 500.0 | 1.0
+1 % at most | diversified | past | 11.1 | 21.0 | 23.0 | 17.3 | 23.1 | 58.0 | 39.5 | 35.5 | 126.4 | 1.0
+1 % at most | diversified | next year | 6.9 | 18.8 | 21.7 | 15.3 | 19.6 | 58.9 | 37.2 | 22.3 | 130.8 | 1.0
+0.4 % at most | equal | - | 12.0 | 22.0 | 25.5 | 17.7 | 23.2 | 58.8 | 41.5 | 27.1 | 500.0 | 1.0
+0.4 % at most | diversified | past | 11.8 | 21.6 | 24.7 | 17.5 | 22.9 | 58.5 | 40.9 | 28.5 | 416.0 | 1.0
+0.4 % at most | diversified | next year | 10.8 | 21.1 | 24.4 | 17.0 | 22.0 | 58.7 | 40.0 | 25.4 | 416.8 | 1.0
+China, 150 stocks | equal | - | 7.2 | 27.9 | nan | 33.1 | 24.5 | nan | 51.0 | 46.6 | 150.0 | 1.0
+China, 150 stocks | diversified | past | 0.3 | 24.4 | nan | 29.5 | 21.0 | nan | 54.5 | 59.4 | 34.9 | 1.0
+China, 150 stocks | same risk | past | 7.4 | 26.4 | nan | 32.3 | 22.4 | nan | 48.6 | 42.0 | 136.2 | 1.0
+China, 150 stocks | short | past | -5.5 | 23.1 | nan | 27.0 | 20.5 | nan | 57.5 | 70.7 | 12.6 | 2.5
+China, 150 stocks | diversified | next year | 31.9 | 20.0 | nan | 21.6 | 19.0 | nan | 12.9 | 17.3 | 32.8 | 1.0
+China, 150 stocks | same risk | next year | 9.9 | 26.0 | nan | 31.7 | 22.2 | nan | 43.3 | 32.1 | 133.3 | 1.0
+China, 150 stocks | short | next year | 50.2 | 15.9 | nan | 15.5 | 16.2 | nan | 8.4 | 12.5 | 14.7 | 2.5
+America, 150 stocks | equal | - | 11.5 | 19.8 | nan | 14.8 | 22.1 | nan | 37.2 | 29.8 | 150.0 | 1.0
+America, 150 stocks | diversified | past | 7.7 | 19.1 | nan | 13.3 | 21.6 | nan | 37.1 | 38.5 | 34.0 | 1.0
+America, 150 stocks | same risk | past | 10.7 | 17.4 | nan | 13.4 | 19.3 | nan | 36.7 | 22.9 | 132.0 | 1.0
+America, 150 stocks | short | past | 4.1 | 17.8 | nan | 13.8 | 19.7 | nan | 36.0 | 43.4 | 10.7 | 2.9
+America, 150 stocks | diversified | next year | 9.4 | 15.3 | nan | 11.2 | 17.2 | nan | 31.6 | 19.0 | 34.1 | 1.0
+America, 150 stocks | same risk | next year | 11.0 | 17.1 | nan | 13.1 | 19.0 | nan | 36.2 | 21.2 | 129.2 | 1.0
+America, 150 stocks | short | next year | 8.5 | 12.6 | nan | 10.0 | 13.8 | nan | 19.2 | 20.0 | 15.4 | 2.6
+KEY volatility, past links then true ones: base 17.7 then 13.4 %; 200 stocks 18.3 then 16.4 %; 1500 stocks 17.6 then 11.0 %; no limit per stock 17.2 then 12.8 %; 1 % at most 21.0 then 18.8 %; 0.4 % at most 21.6 then 21.1 %; China, 150 stocks 24.4 then 20.0 %; America, 150 stocks 19.1 then 15.3 %

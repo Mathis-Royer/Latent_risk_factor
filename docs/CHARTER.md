@@ -12,12 +12,15 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
   training. We expect many more risks than those that have a name. VAE, attention or anything else: the choice is open.
 - **Two stages, both learned.** Stage 1: a stable, balanced portfolio of stocks. Stage 2: shares of stocks, government bonds and
   cash, more stocks when the risk of the whole market is low, fewer when it rises.
-- **By hand, only the limits**: buy only, 5 % at most in a stock, costs.
+- **By hand, only the limits**: buy only, 5 % at most in a stock, costs. These limits are themselves questioned: each portfolio is measured
+  with and without them (costs always paid), until the facts are enough to decide.
 
 ## Data
 - **As many assets, markets and years as possible, provided the data are complete, of quality and comparable** (DVT, section 6).
 - The models read prices and what is computed from prices. Volumes serve for costs and to leave out stocks that hardly trade.
   Accounts, sectors and countries serve to understand the risks found, afterwards.
+- **Every kind of asset may be used to learn** if it passes the rule of entry. All data live in one file, `data/world.duckdb`, where
+  raw prices are kept next to the cleaned returns, so that any cleaning can be undone.
 - Another input needs a written reason and the agreement of the owner.
 
 ## Rules of proof
@@ -32,18 +35,32 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
 8. **All the indicators, every time**: what 100 dollars become over every ten years (worst, median, best), yearly compound return,
    volatility, Sharpe, largest fall, time to recover, balance of risks, number of stocks, trades, costs, error of the forecast.
 9. **Paper trading before any money.**
+10. **A result is a start, not an end.** Good or bad, it is taken apart until its cause is known: which years, which stocks, which part of the
+    model. No lead is dropped because of a bare result.
+11. **No hasty conclusion.** Each one states its period, its market, its number of stocks, its limits, and what could overturn it. A
+    quick test finds errors and leads; it never closes a question that a long test could answer otherwise.
+12. **A market never seen** in every evaluation: a model trained on America is also judged on China, and the other way round, to follow what
+    is general in what it learned.
+13. **What changes is tested again.** When data or training change, the tests that depend on them are marked out of date and run again; old answers are
+    kept beside the new ones ([TESTS.md](TESTS.md)).
 
 ## Working together
 - **The agent is an objective critic, not an assistant who agrees.** It looks for what is wrong in the ideas, questions and solutions of
   the owner, says it plainly, and proposes something better. An objection comes with a reason, a figure or the test that would
-  settle it; none is invented for the sake of it, and an agreement is explained too.
+  settle it; none is invented for the sake of it, and an agreement is explained too. It is no more attached to prudence than to
+  novelty.
 - **It criticises itself as much**: each report says what may be wrong in its own work and what was not checked, since nobody else may
   see it.
 - **It is proactive and questions everything**, settled points included. Any lead (exploration, improvement, correction, thought) is good
-  to follow, even far from the request. It follows by itself what is free and can be undone, and says so; it asks before spending
-  money, launching a paid training, publishing, deleting, or changing the aim.
+  to follow, even far from the request. It follows by itself what is free and can be undone, and says so.
+- **A quick test that answers a question is run at once. Anything paid, or longer than 30 minutes, waits for the owner's agreement.** So do publishing,
+  deleting what cannot be recovered, and changing the aim.
+- **From the general to the particular**: the questions that decide the most come first, few at a time. The list is in the DVT; what cannot be done now
+  goes there, so that nothing is lost.
 - **The DVT is the only document between the owner and the agent.** Each discussion rewrites the sections it concerns, so that it always says
   what is agreed today. It is not a diary: no dates, no record of who said what. What is not settled is listed as an open question,
   with the reasons on both sides. The owner reads it, answers, and it improves step by step.
 - A change of aim, data or rule is discussed before it is done. A choice is explained when it is made.
-- One charter, one DVT, one result page per study; a study's protocol is copied from the DVT once agreed. The rest goes to the history of the repository.
+- **At each exchange** the agent answers every remark, reads all the documents again, updates those that are touched, and commits.
+- **At the end of each piece of work** it says which files changed, and where in each, so that nobody reads again what did not move.
+- One charter, one DVT, one table of tests, one result page per study; a study's protocol is copied from the DVT once agreed. The rest goes to the history of the repository.

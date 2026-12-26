@@ -1,6 +1,6 @@
 # Strategy Philosophy — Latent Risk Factor Discovery
 
-*Synthesized from DVT v4.1 — Methodological Synthesis Document*
+*Synthesized from DVT v4.1 — Methodological Synthesis Document. Kept as written: what the tests confirmed, corrected or refuted is in section 11 of [DVT.md](DVT.md).*
 
 ---
 

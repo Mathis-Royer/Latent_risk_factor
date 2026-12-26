@@ -1,0 +1,7 @@
+question,answer,state,where
+Which model forecasts links best (2014-2026)?,"attention without latent layer 0.1848, VAE with 64 daily risks 0.2008, with latent layer 0.2018, linear 0.2096, PCA 0.2264, textbook VAE 0.2972",**to run again**: failed companies added since,[risknet](risknet/INDEX.md)
+Does its better forecast make a better balanced portfolio?,"No: largest fall 25 % against 23 % for the linear model, 18.4 independent bets against 19.4. One rule of portfolio only",**to run again**: other rules of portfolio,[risknet](risknet/INDEX.md)
+Balanced stocks over 1973-2025 against the index?,"10.3 % a year, volatility 12.5 %, Sharpe 0.51, largest fall 39 %; index 10.7, 15.5, 0.46, 51",up to date (monthly file unchanged),[balance](balance/INDEX.md)
+Can returns be forecast?,"Not from prices alone after costs; accounts add 1.4 % a year, probability 52 % once trials are counted",closed,[signal](signal/INDEX.md)
+Does learning first on invented markets help?,"Error 3 % lower, but these models also learned for longer",**to run again** with equal lengths,archive tag
+How often should a model be trained again?,Quick test only: rules learned before 2010 lose little (transfer.py),**never run**,DVT section 10

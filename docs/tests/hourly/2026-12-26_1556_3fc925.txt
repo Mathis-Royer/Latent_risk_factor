@@ -1,0 +1,20 @@
+data 3fc925 script b9f7f8 seconds 3
+120 stocks, 1605 days from 2020-08-06; hours filled: 85%
+memory in days | length | agreement with the next 126 days | market removed | better than daily
+504 | day | 0.593 | 0.601 |
+1260 | day | 0.540 | 0.568 |
+21 | day | 0.379 | 0.324 | 0 of 20
+21 | half day | 0.420 | 0.375 | 19 of 20
+21 | 2-3 hours | 0.466 | 0.444 | 19 of 20
+21 | hour | 0.494 | 0.468 | 20 of 20
+63 | day | 0.524 | 0.486 | 0 of 20
+63 | week | 0.328 | 0.245 | 0 of 20
+63 | half day | 0.554 | 0.527 | 19 of 20
+63 | 2-3 hours | 0.583 | 0.579 | 20 of 20
+63 | hour | 0.595 | 0.591 | 20 of 20
+252 | day | 0.614 | 0.598 | 0 of 20
+252 | week | 0.497 | 0.449 | 0 of 20
+252 | half day | 0.619 | 0.619 | 19 of 20
+252 | 2-3 hours | 0.618 | 0.632 | 20 of 20
+252 | hour | 0.623 | 0.635 | 20 of 20
+KEY agreement, market removed, one year of past: week 0.449, day 0.598, hour 0.635; three months of past: day 0.486, hour 0.591

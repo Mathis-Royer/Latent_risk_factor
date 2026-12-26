@@ -1,0 +1,29 @@
+data 3fc925 script e87552 seconds 116
+stocks per date: 110 to 328 | dates: {'America': 52, 'China': 52}
+
+1. Each model on the years that follow its training | gain on no link | against PCA (t)
+America | market only | -0.1297 | +0.0545 (+18.8) | better on 0%
+America | PCA | -0.1842 | +0.0000 (+0.0) | better on 0%
+America | shrinkage | -0.1884 | -0.0042 (-5.1) | better on 81%
+America | linear | -0.2017 | -0.0175 (-16.5) | better on 100%
+America | attention | -0.2096 | -0.0255 (-13.4) | better on 98%
+America | bottleneck | -0.2071 | -0.0229 (-13.4) | better on 100%
+America | student | -0.2071 | -0.0229 (-13.2) | better on 100%
+America | vae | -0.1609 | +0.0232 (+10.9) | better on 2%
+America | everything | -0.1815 | +0.0027 (+0.6) | better on 48%
+China | market only | -0.1753 | +0.0279 (+7.2) | better on 19%
+China | PCA | -0.2032 | +0.0000 (+0.0) | better on 0%
+China | shrinkage | -0.2087 | -0.0055 (-6.0) | better on 83%
+China | linear | -0.2191 | -0.0159 (-14.7) | better on 96%
+China | attention | -0.2234 | -0.0202 (-11.2) | better on 92%
+China | bottleneck | -0.2194 | -0.0161 (-8.1) | better on 83%
+China | student | -0.2195 | -0.0163 (-7.9) | better on 87%
+China | vae | -0.1930 | +0.0103 (+3.9) | better on 40%
+China | everything | -0.2087 | -0.0054 (-1.9) | better on 65%
+KEY attention against linear: America -0.0080 (t -5.8); China -0.0043 (t -2.8)
+
+2. Same dates (2022-2026), trained before 2010, 2014, 2018, 2022 | gain on no link
+America | linear | -0.2108 | -0.2133 | -0.2136 | -0.2140
+America | attention | -0.2249 | -0.2226 | -0.2297 | -0.2290
+China | linear | -0.2365 | -0.2382 | -0.2383 | -0.2388
+China | attention | -0.2457 | -0.2483 | -0.2496 | -0.2500

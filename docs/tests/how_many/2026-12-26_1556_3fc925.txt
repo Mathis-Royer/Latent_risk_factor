@@ -1,0 +1,25 @@
+data 3fc925 script 123bf4 seconds 3
+risks kept | raw | learned | known   (% of next year's links explained, 2008-2025)
+3 | 18.8 | 22.5 | 27.7
+5 | 21.1 | 25.3 | 30.7
+10 | 21.9 | 27.1 | 32.7
+20 | 20.6 | 27.5 | 33.3
+40 | 18.4 | 27.6 | 33.4
+64 | 16.7 | 27.7 | 33.5
+100 | 15.3 | 27.7 | 33.5
+150 | 14.6 | 27.7 | 33.5
+250 | 14.7 | 27.7 | 33.5
+400 | 15.3 | 27.6 | 33.5
+at most, for a perfect model: 73 (the rest is the luck of a year)
+KEY links explained with 10 then 250 risks: raw 21.9 then 14.7 %; learned 27.1 then 27.7 %; known 32.7 then 33.5 %
+
+rank of the risk | size in the past | size next year | what is left of it
+1-5 | 29.68 | 23.30 | 79%
+6-10 | 10.18 | 5.80 | 57%
+11-20 | 5.85 | 1.99 | 34%
+21-40 | 3.72 | 0.63 | 17%
+41-64 | 2.59 | 0.21 | 8%
+65-100 | 1.79 | 0.06 | 3%
+101-150 | 1.08 | -0.04 | -4%
+151-250 | 0.31 | -0.12 | -39%
+251-400 | -0.41 | -0.20 | 48%
