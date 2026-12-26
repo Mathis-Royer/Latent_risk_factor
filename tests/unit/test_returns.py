@@ -45,6 +45,9 @@ def test_a_perfect_forecast_beats_the_index_by_more_than_its_costs(base: Base) -
     x = indicators(out, market["ret"], base.next_bill[first:end])
     assert x["minus index"] > 50 and x["minus same size"] > 50 and 20 <= x["stocks"] <= 60
     assert x["costs"] == pytest.approx(1200 * trading_cost(np.array([1e7]))[0] * x["traded"] / 12, rel=1e-6)
+    brought = np.zeros(base.n_stocks)  # what each company adds makes up the whole gain
+    free = follow(base, score, first, end, Rule(cost=0.0), brought)
+    assert brought.sum() == pytest.approx((free["ret"] - index(base, first, end, 0.0)["ret"]).sum(), rel=1e-6)
 
 
 def test_money_is_neither_created_nor_lost(base: Base) -> None:

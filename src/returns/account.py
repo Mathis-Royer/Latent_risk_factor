@@ -29,7 +29,8 @@ def rank(x: np.ndarray) -> np.ndarray:
     return (x.argsort().argsort() + 0.5) / len(x)
 
 
-def follow(base: Base, score: np.ndarray, first: int, end: int, rule: Rule = Rule()) -> dict[str, np.ndarray]:
+def follow(base: Base, score: np.ndarray, first: int, end: int, rule: Rule = Rule(),
+           brought: np.ndarray | None = None) -> dict[str, np.ndarray]:
     """
     Buy the best forecasts of the month, keep what stays good, sell the rest; the money of the sales buys the newcomers.
 
@@ -37,6 +38,7 @@ def follow(base: Base, score: np.ndarray, first: int, end: int, rule: Rule = Rul
     :param score (np.ndarray): Forecast of every line of the file
     :param first, end (int): Decisions at the end of months first..end-1, results of the following months
     :param rule (Rule): Purchases, sales and costs
+    :param brought (np.ndarray): Filled, when given, with what each company adds to the gain on the list (n_stocks,)
 
     :return out (dict): Per month: `ret` after costs, `cost`, `traded` (fractions of capital), `n` stocks, `even` number
         of equal positions that would be as spread, `twin` what companies of the same sizes earned before costs
@@ -66,6 +68,8 @@ def follow(base: Base, score: np.ndarray, first: int, end: int, rule: Rule = Rul
         for x, v in zip(("cost", "traded", "n", "even", "twin"),
                         (paid / wealth, (sold + bought.sum()) / wealth, len(share), 1 / (share @ share), mine @ usual)):
             out[x].append(v)
+        if brought is not None:
+            brought += held / wealth * (base.next[k] - size @ base.next[k, j])
         held *= 1 + base.next[k]
         cash *= 1 + base.next_bill[k]
         gone = base.last == k

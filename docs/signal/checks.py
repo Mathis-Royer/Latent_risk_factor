@@ -4,6 +4,8 @@
     python docs/signal/checks.py luck       # how good the best of them would look if none was worth anything
     python docs/signal/checks.py abroad     # do the families that still pay in America pay elsewhere?
     python docs/signal/checks.py simple     # the plainest portfolios of these families, with their costs
+    python docs/signal/checks.py giants     # does a gain come from a few companies or from many? (after `forecast`)
+    python docs/signal/checks.py weekly     # do prices alone pay one week ahead, where trades are cheap? (2004-2013)
     python docs/signal/checks.py missing    # how much the companies missing from the daily file flatter a portfolio
 
 `published` and `luck` need PredictorAltPorts_DecilesVW.parquet, from the same library as the monthly file. `abroad`
@@ -12,6 +14,7 @@ https://jkpfactors.s3.amazonaws.com/public/[all_countries]_[cop_at]_[monthly]_[v
 """
 
 import argparse
+import copy
 import csv
 import glob
 import io
@@ -24,11 +27,15 @@ import pyarrow.parquet as pq
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from src.returns.account import Rule, follow, index, indicators, t_stat  # noqa: E402
+from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
 from src.returns.monthly import START, Base, month  # noqa: E402
+from src.risknet.backtest import trading_cost  # noqa: E402
+from src.risknet.data import Market  # noqa: E402
 
 DEVELOPED = "aus aut bel can che deu dnk esp fin fra gbr hkg irl isr ita jpn nld nor nzl prt sgp swe".split()
 FAMILIES = ("RealizedVol", "High52", "Mom12m", "CBOperProf")
+# Apple, Microsoft, Alphabet (two shares), Amazon, Nvidia, Meta, Tesla
+GIANTS = (14593, 10107, 90319, 14542, 84788, 86580, 13407, 93436)
 END = month(2025, 11)
 
 
@@ -135,6 +142,83 @@ def simple(a: argparse.Namespace) -> None:
                 print(f"{y0}-{y1 - 1} {q}, by {how}: " + ", ".join(f"{n} {v:.2f}" for n, v in x.items()))
 
 
+def giants(a: argparse.Namespace) -> None:
+    """The gain since 2014 with and without the seven largest companies, removed from the portfolio and the index."""
+    base = Base(a.base)
+    column = [str(x) for x in base.names].index("CBOperProf")
+    scores = {"cash profitability": base.signals[:, column] + 1e-3 * np.random.default_rng(0).random(len(base.stock))}
+    if os.path.exists(a.forecasts):
+        with np.load(a.forecasts) as z:
+            for name, x in zip(z["names"], z["scores"]):
+                scores[str(name)] = np.zeros(len(base.stock), np.float32)
+                scores[str(name)][base.start[z["first"]]:base.start[z["end"]]] = x
+    keep = ~np.isin(base.permno[base.stock], GIANTS)
+    few = copy.copy(base)
+    few.stock, few.signals, few.start = base.stock[keep], base.signals[keep], np.append(0, keep.cumsum())[base.start]
+    for name, f in scores.items():
+        for rule, how in ((Rule(), "root of value"), (Rule(power=1.0), "value")):
+            brought = np.zeros(base.n_stocks)
+            follow(base, f, month(2014) - 1, END, rule, brought)
+            brought *= 1200 / (END - month(2014) + 1)
+            best = np.argsort(-brought)[:10]
+            print(f"{name}, by {how}: {brought.sum():+.1f} % a year before costs, of which {brought[best].sum():+.1f} "
+                  f"from ten companies, numbers {', '.join(str(base.permno[i]) for i in best[:5])}...")
+            for y0, y1 in ((2014, 2026), (2014, 2018), (2018, 2022), (2022, 2026)):
+                k0, k1, out = month(y0) - 1, min(month(y1) - 1, END), []
+                for b, g in ((base, f), (few, f[keep])):
+                    x = indicators(follow(b, g, k0, k1, rule), index(b, k0, k1)["ret"], b.next_bill[k0:k1])
+                    out.append(f"{x['minus index']:+.1f} ({x['t index']:+.1f}), Sharpe {x['sharpe']:.2f}")
+                print(f"    {y0}-{y1 - 1}: {out[0]} | without the seven giants {out[1]}")
+
+
+def weekly(a: argparse.Namespace) -> None:
+    """Linear model on prices only, one week ahead, learned every January on all the weeks since 1997; 2004-2013."""
+    market, since = Market(a.market, held_out=0), 1997
+    days, ret, n = market.reb, np.nan_to_num(market.ret), market.ret.shape[1]
+    year = market.dates[days].astype("datetime64[Y]").astype(int) + 1970
+    path = np.vstack([np.zeros(n), np.cumsum(np.log1p(np.clip(ret, -0.95, 3)), 0)])
+    weeks = np.flatnonzero((year >= since) & (year < 2014)).tolist()
+    fee = {g: trading_cost(np.median(np.nan_to_num(market.dollars[days[g] - 63:days[g]]), 0),
+                           market.price[days[g] - 1]) for g in weeks if year[g] >= 2004}
+    print("stocks | kept while in the best | link (t) | minus the list before costs, % a year (t) | costs | after (t)")
+    for top in (1000, market.universe.shape[1]):
+        size = market.x.shape[2] + 2
+        x, y = {}, {}
+        xx, xy, count = np.zeros((17, size, size)), np.zeros((17, size)), np.zeros(17)
+        for g in weeks:
+            u, k, q = market.members(g)[:top], days[g], year[g] - since
+            recent = [2 * rank(v) - 1 for v in (ret[k - 5:k][:, u].sum(0), ret[k - 1, u])]
+            x[g] = np.column_stack([market.x[g, :len(u)].float().numpy(), *recent])
+            y[g] = np.expm1(path[days[g + 1] + 1, u] - path[k + 1, u])  # bought at the close after the decision
+            if year[g + 1] == year[g]:  # the last week of December is not known yet in January
+                target = np.clip(y[g], -0.5, 0.5)
+                xx[q] += x[g].T @ x[g] / len(u)
+                xy[q] += x[g].T @ (target - target.mean()) / len(u)
+                count[q] += 1
+        for keep in (0.1, 0.3, 0.5):
+            held, links, gain, cost = np.zeros(n), [], [], []
+            for g in fee:
+                q, u, place = year[g] - since, market.members(g)[:top], np.zeros(n)
+                w = np.linalg.solve(xx[:q].sum(0) / count[:q].sum() + 0.01 * np.eye(size),
+                                    xy[:q].sum(0) / count[:q].sum())
+                place[u] = rank(x[g] @ w)
+                links.append(np.corrcoef(place[u], rank(y[g]))[0, 1])
+                before = held.copy()
+                held[place <= 1 - keep] = 0
+                new = (held == 0) & (place > 0.9)
+                held[new] = min(1 - held.sum(), new.sum() / (new.sum() + (held > 0).sum())) / max(new.sum(), 1)
+                cost.append(np.abs(held - before) @ fee[g])
+                r = np.zeros(n)
+                r[u] = y[g]
+                gain.append(held @ r - held.sum() * y[g].mean())
+                held *= 1 + r
+                held /= max(held.sum(), 1)
+            link, gross, paid = np.array(links), np.array(gain), np.array(cost)
+            print(f"{top} | {keep:.0%} | {link.mean():.4f} ({t_stat(link):+.1f}) | {5040 * gross.mean():+.1f} "
+                  f"({t_stat(gross):+.1f}) | {5040 * paid.mean():.1f} | {5040 * (gross - paid).mean():+.1f} "
+                  f"({t_stat(gross - paid):+.1f})", flush=True)
+
+
 def missing(a: argparse.Namespace) -> None:
     """The same portfolios with every company listed for two years, and with those of the daily file only."""
     base = Base(a.base)
@@ -165,12 +249,13 @@ def missing(a: argparse.Namespace) -> None:
 def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    todo = {f.__name__: f for f in (published, luck, abroad, simple, missing)}
+    todo = {f.__name__: f for f in (published, luck, abroad, simple, giants, weekly, missing)}
     p.add_argument("action", choices=todo)
     p.add_argument("--base", default="data/panels/monthly.npz")
     p.add_argument("--market", default="data/panels/market.npz")
     p.add_argument("--library", default="data/external/osap")
     p.add_argument("--countries", default="data/external/jkp")
+    p.add_argument("--forecasts", default="results/signal/forecast_2014.npz")
     a = p.parse_args()
     todo[a.action](a)
 
