@@ -25,6 +25,10 @@ the moves are recognised by `misread` in `scripts/build_market.py`, and every fi
 computed again. The models were not trained again: these instruments were 0.2 % at most of what they learned from (0.5 % of
 the tradable list in 2010, 1.1 % in 2024). The development trials below were left on the first version.
 
+**Corrected again on the same day, after the results.** Every month of every stock was compared with a second source that
+keeps the dead companies ([docs/signal](../signal/protocol.md)): 15,533 daily returns changed and one more fund left the
+file (6,353 stocks). The accounts were followed again on these prices; the models, forecasts and portfolios are the same.
+
 One company in five, drawn from its identifier, is never shown to a model while it learns.
 
 ## What the models forecast

@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
 from src.returns.daily import orders  # noqa: E402
 from src.returns.models import apply, level, linear, moments, predict, train  # noqa: E402
-from src.returns.monthly import LEARN, Base, month  # noqa: E402
+from src.returns.monthly import LEARN, START, Base, month  # noqa: E402
 from src.risknet import backtest  # noqa: E402
 
 LINEAR = {"linear, prices only": ("Price", "Trading"), "linear": ()}
@@ -115,7 +115,7 @@ def daily(a: argparse.Namespace) -> None:
     print("| Model | " + " | ".join(DAILY) + " | Minus index, % a year (t) |\n" + "|---" * (len(DAILY) + 2) + "|")
     for q, f in score.items():
         o = orders(base, f, first, end, market)
-        stop = int(np.searchsorted(market["dates"], np.datetime64("2025-12-01")))
+        stop = int(np.searchsorted(market["dates"], np.datetime64(f"{START}-01") + end + 1))  # end of the last month
         out = backtest.simulate(market["ret"], market["price"], market["dollars"], bill, o, o[0].row + 1, stop)
         days = slice(o[0].row + 1, stop)
         x = backtest.indicators(out, 0, bill[days], index_day[days])
