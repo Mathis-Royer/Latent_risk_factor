@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from scripts.build_market import CORRECTIONS, HISTORY, by_hand, choose, misread
+from scripts.build_market import CORRECTIONS, HISTORY, by_hand, choose, misread, once
 
 
 def test_large_moves_need_a_reason() -> None:
@@ -40,3 +40,8 @@ def test_corrections_made_by_hand_have_the_last_word() -> None:
     with open(CORRECTIONS) as f:
         lines = [x.split(" | ") for x in f if not x.startswith("#")]
     assert all(len(x) == 4 and np.datetime64(x[1]) and float(x[2]) > -1 for x in lines)
+
+
+def test_a_company_with_two_symbols_is_held_once():
+    kept = once(np.array([7, 3, 9, 4, 5]), np.array([10, 0, 10, 0, 20]))
+    assert kept.tolist() == [7, 3, 4, 5]

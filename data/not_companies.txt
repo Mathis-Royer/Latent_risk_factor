@@ -179,3 +179,5 @@ DTE 6.25 | preferred share, equity unit or right
 IFF 6 | preferred share, equity unit or right
 SJI 7.25 | preferred share, equity unit or right
 SO 6.75 08-01-22 | preferred share, equity unit or right
+SECT | exchange-traded fund or note | Main Sector Rotation ETF
+SIVPQ | preferred share, equity unit or right | SVB Financial Group, preferred stock

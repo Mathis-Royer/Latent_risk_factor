@@ -62,7 +62,7 @@ This is a reaction to the market, which v4.1 refused. The refusal stays for stag
 ## 6. Data and periods
 | Data | Years | Used for | Defect |
 |---|---|---|---|
-| Daily stocks (`market.npz`) | 1997-2026 | Learning stage 1; judging risk forecasts year by year from 2004, 2008 included | Bankrupt companies missing: none before 2008, 29 % present in 2014-2024. No return judged before this is repaired |
+| Daily stocks (`market.npz`) | 1997-2026 | Learning stage 1; judging risk forecasts year by year from 2004, 2008 included | Bankrupt companies: 1 % present before 2008, 14 % in 2008-2013, 59 % in 2014-2024 (31 % before the download of 26 December 2026). The file still flatters equal weights by 1.3 % a year since 2014: no return is judged on it alone |
 | Monthly stocks (`monthly.npz`), dead included | 1973-2025 | Judging portfolios in every fall | No daily detail |
 | Daily American groups of stocks (K. French) | 1926-2026 | Learning stage 2; long tests | Groups made from known criteria: they hide the risks inside them, so **they do not serve to discover latent risks** |
 | Ten-year bond rate, bills | 1953-, 1926- | Stage 2 | Bonds missing for 1929 |
@@ -78,7 +78,8 @@ Written before each run in the study; by default:
 - **Known groups found again**: the risks of the model, combined freely, must rebuild the moves of the 49 American industries (market
   removed) in the following year at least as well as PCA does with as many risks. PCA with 64 risks: 45 % of these moves on average,
   21 industries of 49 above half (six years between 2005 and 2025). Banks, oil, utilities are easy; toys or farming hardly move as
-  groups, so no model is asked to find all of them. Necessary, not sufficient: PCA passes by definition.
+  groups, so no model is asked to find all of them. Risks drawn at random: 5 %.
+  Necessary, not sufficient: PCA passes by definition.
 - **Stage 1**: smaller error than PCA and the linear model on the movements left after known risks (t > 3), and a balanced portfolio that
   falls less than the index in most great falls.
 - **Stage 2**: better corrected Sharpe ratio than the fixed mix, with a probability above 95 %, and no deeper fall.
@@ -108,8 +109,9 @@ Newest first. *Open* = to be argued again; *settled* = both agree.
 | 2026-12-26 | Capacity | More capacity may make training harder, given the size of the data | Agreed, and the danger is larger than the number of lines suggests: 20 million returns, but only about 117 separate quarters since 1997. A network three times wider did no better (0.1825 against 0.1799). *Number of risks* and *learned numbers* are two things: allow many risks with few learned numbers, by sharing the same small network between all stocks | Settled on the principle; size chosen on the past |
 | 2026-12-26 | Known groups must be found again | A condition: known groups by merging or splitting the learned ones | Right as an alarm, wrong if every group is required: some do not move together. It proves nothing about new risks, PCA passes it | Settled: test in section 7 |
 | 2026-12-26 | Pretraining on known risks | It only gives a direction, it does not lock the model | Plausible, not proven: the only trial had no control for its longer training. Compare three arms: none, invented markets, known groups, all with the same number of steps | Settled: to be tested |
-| 2026-12-26 | Not only American stocks | Add Europe, Asia, everything of good quality | Three problems. (a) The sealed test is made of those markets: what is learned there can no longer judge. (b) Closing hours differ: the same shock shows a day apart, and links look weaker than they are; weekly returns or shifted days needed. (c) No free source keeps the dead companies. More stocks on the same days also make small groups harder to see | **Open.** Proposal: begin with foreign companies listed in America (same hours, same currency, already in our files); then a paid source, if it proves its dead companies |
+| 2026-12-26 | Not only American stocks | Add Europe, Asia, everything of good quality | Three problems. (a) The sealed test is made of those markets: what is learned there can no longer judge. (b) Closing hours differ: the same shock shows a day apart, and links look weaker than they are; weekly returns or shifted days needed. (c) No free source found that keeps the dead companies; paid ones to check: QuantRocket (EDI), EODHD, EUROFIDAI. More stocks on the same days also make small groups harder to see | **Open.** Proposal: begin with foreign companies listed in America (same hours, same currency, already in our files); then a paid source, if it proves its dead companies |
 | 2026-12-26 | The agent as critic | Always criticise, until nothing is left to say | Agreed, but criticism on demand becomes noise. And an agent judges itself badly: proposal, a fresh agent that has not seen the discussion reviews each important result | Settled, except the outside review: **open** |
+| 2026-12-26 | Dead companies | Can the gap be closed? | Only in part: Tiingo gives 59 % of the failures since 2014 (31 % before), almost none before 2008. The 2000 and 2008 falls cannot be judged on daily stocks for returns, only on the monthly file | Settled: risk on the daily file, returns on the monthly one |
 | 2026-12-26 | Two stages | Yes | The learned shares must beat a fixed mix, with 16 great falls in a century to learn from: failure is likely | Settled: to be tested |
 | 2026-12-26 | Prices only | Accounts are already in the price | True for value, not proven for risk; measured here, accounts did not help balance | Settled |
 | 2026-12-26 | Order of aims | Risk first, then return for the risk, then the index | None | Settled |

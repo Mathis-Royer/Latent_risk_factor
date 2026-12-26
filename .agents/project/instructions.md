@@ -18,7 +18,7 @@ in `docs/DVT.md`, section 9, the same day, and update the sections it changes. N
 
 ## Commands that work
 - Environment: `uv sync --all-extras`.
-- Tests: `.venv/bin/python -m pytest tests -q` (62 tests, 40 s).
+- Tests: skill `run-targeted-tests`; the whole suite (62 tests, 40 s) through `heavy_lock.py`.
 - Lint/type check: `.venv/bin/pyright <file>` and `.venv/bin/flake8 <file> --max-line-length=120`.
 - Data: `scripts/download_tiingo.py` (API, only on explicit request), then `scripts/build_market.py`; see
   [reference/data.md](reference/data.md).

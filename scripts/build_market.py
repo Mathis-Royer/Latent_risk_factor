@@ -14,7 +14,7 @@ every 5 days from earlier rows only. A stock is on it when it
 - is as volatile as a stock: 30 % of the median volatility at least (listed bonds, bond funds and shells are not);
 - does not move against the market, as an inverse fund does;
 - still moves: a stock whose usual daily move falls under 20 % of last year's is waiting for an agreed takeover;
-- is not a second share class of a more traded line (correlation above 0.95).
+- is not a second share class of a more traded line (correlation above 0.95), nor the same company under another symbol.
 Funds, notes and preferred shares that Tiingo files as stocks are left out (data/not_companies.txt). The large moves
 that are errors of the vendor count as zero (misread), then every monthly return is compared with the reference and
 repaired when it is wrong; last come the corrections made by hand (data/corrections.txt).
@@ -122,6 +122,12 @@ def choose(ret: np.ndarray, dollars: np.ndarray, k: int, floor: float) -> np.nda
     return order[~twin & (market @ z > -0.3 * np.linalg.norm(market))]
 
 
+def once(stocks: np.ndarray, company: np.ndarray) -> np.ndarray:
+    """Keep the first line of each company (0 = unknown, always kept): its old and new symbols can both have a file."""
+    first = np.unique(company, return_index=True)[1]
+    return stocks[(company == 0) | np.isin(np.arange(len(stocks)), first)]
+
+
 @np.errstate(divide="ignore", invalid="ignore")
 def check(wide: dict[str, np.ndarray], days: np.ndarray, path: str) -> dict[str, np.ndarray]:
     """
@@ -207,6 +213,8 @@ def main() -> None:
     reb = np.arange(HISTORY + 1, len(days), REFRESH)
     with ThreadPoolExecutor(4) as pool:
         sets = list(pool.map(lambda k: choose(wide["ret"], wide["dollars"], int(k), a.floor), reb))
+    month = np.searchsorted(known["months"], days[reb - 1].astype("datetime64[M]"))
+    sets = [once(s, known["company"][m, s]) for s, m in zip(sets, month)]
     used = np.unique(np.concatenate(sets))
     universe = np.full((len(reb), max(map(len, sets))), -1, np.int32)
     for i, s in enumerate(sets):

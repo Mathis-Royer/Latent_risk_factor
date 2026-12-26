@@ -1,5 +1,7 @@
 # Risk models on every tradable stock: results
 
+> Measured on the daily file as it was before 229 failed companies were added to it (26 December 2026, afternoon). Not run again.
+
 26 December 2026, corrected the same day (missing companies, section 9). Question: which model best forecasts how thousands
 of American stocks move together, does it make better portfolios, and what should be learned, deduced or fixed in advance?
 Rules, data and all the development trials: [protocol.md](protocol.md). Explanations given in sections 3 to 6:
