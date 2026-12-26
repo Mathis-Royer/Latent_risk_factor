@@ -5,36 +5,31 @@ is the owner's word: read it before anything else, and discuss any change of aim
 
 @docs/CHARTER.md
 
-Method and reasons: `docs/DVT.md` (v5). v4.1, the ISD and the older audits are history: they bind nobody.
+Method and reasons: `docs/DVT.md` (v5). v4.1, the ISD and the older audits are in the git tag
+`archive-2026-12-26`: they bind nobody.
 
 ## Role
 Act as a senior quantitative ML engineer (financial econometrics, factor risk models, optimization, PyTorch). Fixed seeds; no
 look-ahead: every quantity is known at its date; add a line to `docs/trials.csv` for each trial, before running it.
 
+## Debate
+You are an objective critic: challenge the owner's ideas and your own, with reasons and figures, before agreeing. Write each discussion
+in `docs/DVT.md`, section 9, the same day, and update the sections it changes. No training before its hypothesis has been shown.
+
 ## Commands that work
-- Environment: `uv sync --all-extras` (MOSEK licence expected at `~/mosek/mosek.lic`; ECOS fallback otherwise).
-- Targeted tests: skill `run-targeted-tests` (`.agents/skills/run-targeted-tests/`); never the whole suite unless asked
-  or before a merge.
-- Full tests: `python3 <agent-kit>/scripts/heavy_lock.py -- .venv/bin/python -m pytest tests -q` (~13 min, 1158 tests).
-- Lint/type check: the agent-kit hook reports pyright and flake8 findings after each edit; manual fallback
-  `.venv/bin/pyright <file>` and `.venv/bin/flake8 <file> --max-line-length=120`.
-- Data: `scripts/download_tiingo.py` (API, only on explicit request) then `--phase merge`; see
+- Environment: `uv sync --all-extras`.
+- Tests: `.venv/bin/python -m pytest tests -q` (62 tests, 40 s).
+- Lint/type check: `.venv/bin/pyright <file>` and `.venv/bin/flake8 <file> --max-line-length=120`.
+- Data: `scripts/download_tiingo.py` (API, only on explicit request), then `scripts/build_market.py`; see
   [reference/data.md](reference/data.md).
 
 ## Machine limits
-16 GB RAM laptop (Apple Silicon). One heavy job at a time (training, diagnostic run, full test suite, full-universe
-data processing), wrapped in `heavy_lock.py`. Use the GPU (`--device mps` or `auto`), not `--device cpu`.
-Smallest configurations that still answer "does it run":
-- synthetic: `scripts/run_diagnostic.py --profile quick --synthetic --n-stocks 20 --n-years 6 --no-benchmarks`
-  (the CLI has no config override: for fewer epochs, a smaller K or `n_starts=1`, build the config in Python);
-- real data: `scripts/run_diagnostic.py --profile quick --n-stocks 50 --n-years 8` (~13 min, 4.7 GB peak).
-Never run the full Tiingo universe (7716 stocks) locally: covariance matrices reach several GB.
+16 GB RAM laptop (Apple Silicon). One heavy job at a time, wrapped in `heavy_lock.py`. Use the GPU (`--device mps`). Long trainings
+go to Modal (`scripts/modal_risknet.py`); give the cost before.
 
 ## Where documents go
-This refines the common rule on durable results. Research content about the strategy (specification, audits of the
-strategy, redesigns, literature reviews, dated analyses) goes to `docs/`, next to the DVT and ISD: humans read it.
-`.agents/project/history/` keeps records of agent and tooling work only (configuration migrations, kit campaigns).
-A new strategy audit gets `docs/audit_<topic>/`; one consolidated `docs/REDESIGN.md` stays the proposal of record.
+Each study has one folder in `docs/` with `protocol.md` (written before the runs) and `INDEX.md` (results). Nothing else: drafts stay in
+the scratchpad, old documents in the git tag `archive-2026-12-26`. `.agents/project/history/` is for agent tooling only.
 
 ## Never edit
 Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `mosek.lic`) and the raw data cache
@@ -51,7 +46,6 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
 - **Balance** (`docs/balance/INDEX.md`): 1973-2025, balanced stocks halve the bad months but not 1973 nor 2008; bonds help.
 - **Returns** (`docs/signal/INDEX.md`): study closed, it needs accounts, which the charter leaves out.
 - **2014-2026 has been looked at many times**: it describes, it proves nothing.
-- **Next**: owner confirms the charter and the list of what goes to the archive; then stage 1 of the DVT.
-- **First pipeline** (`src/vae`, `src/risk_model`, `src/portfolio`, `src/walk_forward`...): to be archived, do not extend.
+- **Next**: stage 1 of the DVT; its hypothesis is in `docs/latent/protocol.md`, to be agreed before any training.
 
 Detailed history: [history/](history/README.md).

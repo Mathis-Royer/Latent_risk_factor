@@ -357,7 +357,7 @@ Sharpe ratio / worst fall):
 5. **No new search on 2014-2025.** Each new idea tested there is worth less than the one before (section 6).
 
 ## 12. How far this is from the initial thesis
-| | Initial thesis ([DVT v4.1](../DVT_strategie_facteurs_risque_latents_v4_1.md)) | This model |
+| | Initial thesis (DVT v4.1) | This model |
 |---|---|---|
 | Aim | Spread the risk; no forecast of returns | Forecast returns, to earn more than the index |
 | Question | Who moves with whom? | Who will do better than the others next month? |
@@ -377,7 +377,7 @@ What became of each idea of the thesis:
 - **Refuted: going through hidden factors.** Forced through 64 shared risks, the same network loses more than half of its lead
   (0.202); as a textbook VAE it ends behind PCA (0.297). For returns, a latent layer of 8 did no better either (link 0.046 against
   0.050 on the development years, one run). The very VAE of the thesis was not trained again on the repaired data: it reads one
-  stock at a time, and cannot see directly which stocks move together ([audit](../audit_forecast_vae/INDEX.md)).
+  stock at a time, and cannot see directly which stocks move together (audit in the git tag `archive-2026-12-26`).
 - **Reached, but not paid: balancing the risks.** Since 2014 the balanced portfolio held 19 independent bets against 2 for the index
   of the 500 largest and fell 23 % at worst against 34 %, but it earned 5.2 % a year against 13.6 %. Until the end of 2022 it did as
   well as a mix of index and Treasury bills of the same volatility; the gap dates from 2023. One period proves little.

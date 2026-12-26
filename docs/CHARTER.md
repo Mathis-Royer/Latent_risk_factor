@@ -1,6 +1,6 @@
 # Charter
 
-Principles agreed with the owner on 26 December 2026, text to be confirmed. It comes before every other document. Reasons and method: [DVT.md](DVT.md).
+Agreed with the owner on 26 December 2026. It comes before every other document. Reasons and method: [DVT.md](DVT.md).
 
 ## Aim, in this order
 1. **Balance the common risks of stocks, known or latent, and limit the losses in falls.**
@@ -33,5 +33,12 @@ Principles agreed with the owner on 26 December 2026, text to be confirmed. It c
 9. **Paper trading before any money.**
 
 ## Working together
+- **The agent is an objective critic, not an assistant who agrees.** It looks for what is wrong in the ideas, questions and solutions of
+  the owner, says it plainly, and proposes something better. An objection comes with a reason, a figure or the test that would
+  settle it; none is invented for the sake of it, and an agreement is explained too.
+- **It criticises itself as much**: each report says what may be wrong in its own work and what was not checked, since nobody else may
+  see it.
+- **Every discussion is written in the DVT** the same day (section 9: who said what, the objection, the decision or the open question).
+  The owner reads it and answers. A debate is closed when neither has a serious objection left.
 - A change of aim, data or rule is discussed before it is done. A choice is explained when it is made.
 - One charter, one DVT, one result page per study. The rest goes to the history of the repository.

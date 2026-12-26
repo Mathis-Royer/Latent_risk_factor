@@ -1,91 +1,30 @@
 # Latent Risk Factor
 
-Portfolio construction based on latent risk factors discovered by a 1D-CNN
-Variational Autoencoder. The VAE learns non-linear factor exposures from equity
-return windows; portfolios then maximise the Shannon entropy of factor risk
-contributions. Walk-forward validation compares the strategy against six
-benchmarks (1/N, inverse-vol, min-variance, ERC, PCA risk parity, PCA + vol)
-plus the S&P 500.
+A deep model that finds the common risks of stocks, known or latent, from prices only, and balances them in a portfolio of
+stocks, government bonds and cash that only buys. Research in progress: nothing here is proven yet, and it is not advice.
 
-Methodology: [`ISD_methodology.md`](ISD_methodology.md) and [`docs/`](docs/).
+- Rules agreed with the owner: [docs/CHARTER.md](docs/CHARTER.md)
+- Method and open debates: [docs/DVT.md](docs/DVT.md)
+- Results: [risk models](docs/risknet/INDEX.md), [balanced portfolios, 1973-2025](docs/balance/INDEX.md),
+  [forecasts of returns, closed](docs/signal/INDEX.md)
+- Defects of the data: [data/findings.md](data/findings.md)
 
 ## Setup
-
-Requires Python 3.11 and [uv](https://docs.astral.sh/uv/).
-
+Python 3.11 and [uv](https://docs.astral.sh/uv/).
 ```bash
-git lfs install            # the Tiingo dataset is stored with Git LFS
-git clone https://github.com/Mathis-Royer/Latent_risk_factor.git
-cd Latent_risk_factor
-uv sync --all-extras       # core + dev (pytest, pyright, pylint, flake8) + notebook
+uv sync --all-extras
+uv run pytest tests -q
 ```
-
-**MOSEK licence** (portfolio solver; ECOS/Clarabel are used as fallback):
-place `mosek.lic` at `~/mosek/mosek.lic`. Academic licences are free at
-<https://www.mosek.com/products/academic-licenses/>.
-
-### Data
-
-| File | Source | How to get it |
-| ---- | ------ | ------------- |
-| `data/tiingo_us_equities.parquet` | Tiingo, 1995 → 2026-02 | Included (Git LFS) |
-| `data/tiingo_meta/` | Tiingo ticker metadata | Included |
-| `data/sp500_index.parquet` | Yahoo Finance (`^GSPC`) | `uv run python scripts/download_sp500.py` (also auto-downloaded on first use) |
-
-Optional credentials (environment variables, never commit them):
-
-- `TIINGO_API_KEYS` — only to refresh/extend the equity dataset
-  (`scripts/download_tiingo.py --phase all`). Resolved by
-  `src/data_pipeline/tiingo_keys.load_tiingo_keys()`, first source found wins:
-  1. environment variable (`export TIINGO_API_KEYS=key1,key2`, e.g. in `~/.zshrc`);
-  2. Colab Secrets — key icon in the Colab sidebar, secret named `TIINGO_API_KEYS`,
-     with notebook access enabled;
-  3. `keys.txt` at the repo root, one key per line (gitignored).
-
-  The dashboard never calls the API unless `DOWNLOAD_TIINGO = True` in its
-  configuration cell, even when keys are available.
-- `FRED_API_KEY` — VIX series for crisis labels (`src/data_pipeline/crisis.py`).
-  The CLI scripts currently run without it (crisis weighting disabled).
-
-## Usage
-
-```bash
-# Quick end-to-end check on synthetic data (no external data needed)
-uv run python scripts/run_diagnostic.py --profile quick --synthetic
-
-# Diagnostic on real data (full profile: 1-3 h)
-uv run python scripts/run_diagnostic.py --profile full --data-dir data/
-
-# Walk-forward validation / benchmarks only
-uv run python scripts/run_walk_forward.py --data-dir data/
-uv run python scripts/run_benchmarks.py --data-dir data/
-```
-
-Each script accepts `--help`. Outputs go to `results/` and TensorBoard logs to `runs/`.
-
-Notebooks (`notebooks/dashboard.ipynb`, `notebooks/diagnostic_experiments.ipynb`)
-run locally or on Google Colab (Drive persistence is enabled only on Colab).
-Select the `.venv` kernel.
-
-## Tests
-
-```bash
-uv run pytest            # ~1160 tests, ~11 min
-```
+Tiingo keys, only to download prices: `TIINGO_API_KEYS` or `keys.txt` (ignored by git), see
+`src/data_pipeline/tiingo_keys.py`.
 
 ## Layout
-
 ```text
-src/
-  data_pipeline/   loading, returns, features, crisis labels
-  vae/             model and loss
-  training/        training loop
-  inference/       composite profiles → exposure matrix B
-  risk_model/      rescaling, factor covariance, Sigma_assets
-  portfolio/       entropy objective, SCA solver
-  benchmarks/      reference strategies
-  walk_forward/    folds, phase A/B, OOS rebalancing
-  integration/     end-to-end pipeline, diagnostics, reporting
-scripts/           CLI entry points
-tests/             unit and integration tests
+docs/       charter, method, one folder per study
+src/        risknet (risk models, daily account), returns (monthly file and account), judge.py (luck of many trials)
+scripts/    download and build the data, train, evaluate
+data/       register of defects and corrections; the panels are built locally
+tests/
 ```
+The first pipeline (a VAE that read one stock at a time), its specification and its audits are in the git tag
+`archive-2026-12-26`: `git show archive-2026-12-26:docs/ISD_vae_latent_risk_factors.md`.

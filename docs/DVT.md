@@ -1,6 +1,6 @@
 # Strategy: finding and balancing latent risks (DVT v5)
 
-26 December 2026. Replaces v4.1. Rules: [CHARTER.md](CHARTER.md). What changed and why: section 8.
+26 December 2026. Replaces v4.1 (kept in the git tag `archive-2026-12-26`). Rules: [CHARTER.md](CHARTER.md). What changed and why: section 8.
 
 ## 1. Vision
 Two stocks can belong to different sectors and countries and still fall together. Whoever spreads money over known categories may
@@ -14,6 +14,10 @@ weighs too much. We do not forecast which stock will win.
 - **Latent risk**: a common movement that remains once the known ones are removed. It counts as found only if it still exists (a) in
   the following months, (b) among companies that the model never saw. Otherwise it is noise.
 - Some risks sleep for years, then dominate (credit in 2008). The model must keep the memory of old crises.
+
+How small a group can prices reveal? With 2,800 stocks and five years, a group whose members are correlated at 0.1 needs about 16
+companies before a method like PCA can start to see it, clearly more in practice; with one year, 35. Below that, it drowns in
+noise.
 
 How many? One year of prices lets 11 to 13 common movements stand clearly above noise, five years 22 to 28; many smaller groups
 exist below. A layer of 64 shared risks lost useful links. So the number is not fixed low: large capacity, or links kept pair by
@@ -32,9 +36,10 @@ who moves with whom.
 
 **Training in three steps, from known to unknown:**
 1. **Invented markets**, where we planted the risks, of all sizes and some asleep. We know the answer and can check that the model
-   finds them. Already tried: error down 3 % (t = 3.8).
-2. **Check on known risks**: without being told, does the model find the market and the sectors? Labels are used to look, not to
-   teach. Teaching them is a variant to compare, since it may lock the model on what is already known.
+   finds them. Tried once: error down 3 % (t = 3.8), but the pretrained models had also learned for longer, without a control: **not
+   proven**.
+2. **Check on known groups, a condition to pass**: by merging or splitting its risks, one must find the best-known groups again (test in
+   section 7). Labels are used to look. A light pretraining on known groups is a variant to compare.
 3. **Real stocks, no label**: the only target is how stocks move together afterwards.
 
 **What proves that a risk is new**: remove market, sectors and styles; the model must still forecast the movements that remain, better
@@ -70,6 +75,10 @@ forecast, judge the years after Y, then move on.
 
 ## 7. When is it a success?
 Written before each run in the study; by default:
+- **Known groups found again**: the risks of the model, combined freely, must rebuild the moves of the 49 American industries (market
+  removed) in the following year at least as well as PCA does with as many risks. PCA with 64 risks: 45 % of these moves on average,
+  21 industries of 49 above half (six years between 2005 and 2025). Banks, oil, utilities are easy; toys or farming hardly move as
+  groups, so no model is asked to find all of them. Necessary, not sufficient: PCA passes by definition.
 - **Stage 1**: smaller error than PCA and the linear model on the movements left after known risks (t > 3), and a balanced portfolio that
   falls less than the index in most great falls.
 - **Stage 2**: better corrected Sharpe ratio than the fixed mix, with a probability above 95 %, and no deeper fall.
@@ -89,3 +98,18 @@ If a network does not beat the simple model, we say so and decide together.
 
 Unchanged: risk before return, no a priori on the risks, prices for discovery, memory of crises, one model against simple ones, complexity
 must earn its place.
+
+## 9. Debates between the owner and the agent
+Newest first. *Open* = to be argued again; *settled* = both agree.
+
+| Date | Subject | The owner | The agent's objection | State |
+|---|---|---|---|---|
+| 2026-12-26 | Is a better risk model useful? | Find the latent risks, then balance them | **The weakest point of the project.** The attention network already forecast common movements 12 % better than the linear model, yet its balanced portfolio, which only buys, was no better (18.4 independent bets against 19.4; fall 25 % against 23 %). Finding more risks may change nothing for the money | **Open.** Proposal: judge stage 1 on the portfolio from the first run, and stop early if nothing moves |
+| 2026-12-26 | Capacity | More capacity may make training harder, given the size of the data | Agreed, and the danger is larger than the number of lines suggests: 20 million returns, but only about 117 separate quarters since 1997. A network three times wider did no better (0.1825 against 0.1799). *Number of risks* and *learned numbers* are two things: allow many risks with few learned numbers, by sharing the same small network between all stocks | Settled on the principle; size chosen on the past |
+| 2026-12-26 | Known groups must be found again | A condition: known groups by merging or splitting the learned ones | Right as an alarm, wrong if every group is required: some do not move together. It proves nothing about new risks, PCA passes it | Settled: test in section 7 |
+| 2026-12-26 | Pretraining on known risks | It only gives a direction, it does not lock the model | Plausible, not proven: the only trial had no control for its longer training. Compare three arms: none, invented markets, known groups, all with the same number of steps | Settled: to be tested |
+| 2026-12-26 | Not only American stocks | Add Europe, Asia, everything of good quality | Three problems. (a) The sealed test is made of those markets: what is learned there can no longer judge. (b) Closing hours differ: the same shock shows a day apart, and links look weaker than they are; weekly returns or shifted days needed. (c) No free source keeps the dead companies. More stocks on the same days also make small groups harder to see | **Open.** Proposal: begin with foreign companies listed in America (same hours, same currency, already in our files); then a paid source, if it proves its dead companies |
+| 2026-12-26 | The agent as critic | Always criticise, until nothing is left to say | Agreed, but criticism on demand becomes noise. And an agent judges itself badly: proposal, a fresh agent that has not seen the discussion reviews each important result | Settled, except the outside review: **open** |
+| 2026-12-26 | Two stages | Yes | The learned shares must beat a fixed mix, with 16 great falls in a century to learn from: failure is likely | Settled: to be tested |
+| 2026-12-26 | Prices only | Accounts are already in the price | True for value, not proven for risk; measured here, accounts did not help balance | Settled |
+| 2026-12-26 | Order of aims | Risk first, then return for the risk, then the index | None | Settled |

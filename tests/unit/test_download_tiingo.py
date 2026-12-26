@@ -8,7 +8,6 @@ import numpy as np
 import pandas as pd
 
 from scripts import download_tiingo as dt
-from src.data_pipeline.data_loader import load_tiingo_data
 
 
 class _Resp:
@@ -86,5 +85,5 @@ def test_price_filter_uses_the_price_of_the_day(tmp_path) -> None:  # type: igno
     (tmp_path / "tiingo_meta").mkdir()
     mgr = dt.PermnoManager(str(tmp_path / "tiingo_meta" / "ticker_to_permno.json"))
     dt.phase_merge(str(tmp_path), mgr, min_price=1.0)
-    df = load_tiingo_data(str(tmp_path))
+    df = pd.read_parquet(tmp_path / "tiingo_us_equities.parquet")
     assert df["permno"].unique().tolist() == [mgr.mapping["SPLIT"]] and len(df) == 600
