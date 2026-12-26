@@ -155,6 +155,18 @@ What could have broken it, main model, gain on the index of the same companies a
   Prices, volumes and accounts are enough: they can be had for free (Tiingo and the American regulator). Forecasts of analysts,
   holdings of funds and options add nothing sure.
 
+What the main model looks at (`checks.py portrait`):
+- **It mixes known recipes; it discovers no hidden factor.** In its linear part, 51 % of the forecast comes from prices, 35 % from
+  accounts, 6 % from volumes, 5 % from options. It likes calm stocks (correlation of ranks +0.40), with high cash flows for their
+  price (+0.36), near their yearly high (+0.36), that issue no shares (+0.35), profitable (+0.34), rising over the year (+0.33).
+- **Since 2014 it knows the losers better than the winners.** By value, before costs, minus the index: worst tenth of the
+  forecasts -12 % a year, second -13 %, third -5 %, the next six between -0.4 and +1.8 %, best +8.6 % (+4.9 % without the giants).
+  Among the 500 largest companies, the second rule owes 1.2 % a year to what it holds less and 0.6 % to what it holds in excess.
+  In 2004-2013 it was the reverse: 1.0 and 1.8 %.
+- **The three models agree in part**: 0.85 between the linear one and the network, 0.6 between either and attention.
+- **It is barely better than a coin, thousands of times.** Of two companies of the same month, the one with the better forecast
+  earns more 52.7 times in 100; 51.2 among the 500 largest.
+
 ## 4. Why the first rule fails and the second does not
 - **Size.** Companies of the same size as those that the first rule bought earned 2.6 % a year less than the index: seven giants
   made the market. The forecasts do not ask for small companies; the rule did, by giving weights proportional to the square
@@ -319,6 +331,18 @@ Volatilities and falls are measured day by day here, month by month above. The l
 | balanced, attention | 4.7 | 11.4 | 0.30 [-0.20, 0.88] | 25 | -11 | 0.37 | 60 | 18.2 | 3.5 | 0.31 | -9.0 (-2.3) |
 | balanced, linear | 5.2 | 11.2 | 0.35 [-0.15, 0.90] | 23 | -8 | 0.31 | 50 | 19.3 | 3.2 | 0.27 | -8.5 (-2.1) |
 
+The version proposed below, by period, against the index of the same 500 companies, monthly account (return / volatility /
+Sharpe ratio / worst fall):
+
+| Years | Index | Leaning index | Gain after costs, % a year (t) | Stocks | Traded a year | Costs % |
+|---|---|---|---|---|---|---|
+| 2004-2008 (tuning) | -1.4 / 13.2 / -0.27 / 42 | 1.8 / 12.9 / -0.02 / 36 | +3.2 (2.6) | 341 | 7.7 | 0.32 |
+| 2009-2013 (tuning) | 17.3 / 15.7 / 1.10 / 17 | 19.6 / 15.4 / 1.24 / 16 | +1.9 (2.6) | 343 | 7.3 | 0.24 |
+| 2014-2017 | 11.3 / 9.5 / 1.16 / 9 | 12.6 / 10.2 / 1.20 / 9 | +1.3 (1.5) | 347 | 7.0 | 0.21 |
+| 2018-2021 | 17.8 / 17.1 / 0.98 / 19 | 19.0 / 17.9 / 1.00 / 20 | +1.1 (1.2) | 340 | 7.0 | 0.19 |
+| 2022-2025 | 11.6 / 16.2 / 0.53 / 25 | 14.6 / 16.2 / 0.69 / 24 | +2.6 (2.4) | 334 | 6.6 | 0.15 |
+| **2014-2025** | 13.6 / 14.7 / 0.83 / 25 | 15.4 / 15.2 / 0.91 / 24 | +1.7 (3.0) | 340 | 6.9 | 0.18 |
+
 1. **To earn more than the market: the index of the 500 largest companies, leaning towards the forecasts.** Main model: +1.7 % a
    year on their index since 2014 (t = 3.0), +2.6 % in 2004-2013 (t = 3.4), 340 stocks. This list is proposed because a person
    can hold it; the others give about the same. Moved a third of the way each month, it trades 2.0 times the capital a year
@@ -332,11 +356,42 @@ Volatilities and falls are measured day by day here, month by month above. The l
    its last year, then follow the portfolio on paper without changing anything.
 5. **No new search on 2014-2025.** Each new idea tested there is worth less than the one before (section 6).
 
-## 12. Run it again
+## 12. How far this is from the initial thesis
+| | Initial thesis ([DVT v4.1](../DVT_strategie_facteurs_risque_latents_v4_1.md)) | This model |
+|---|---|---|
+| Aim | Spread the risk; no forecast of returns | Forecast returns, to earn more than the index |
+| Question | Who moves with whom? | Who will do better than the others next month? |
+| Data | Daily prices only; accounts kept for interpretation | 209 monthly signals: prices, accounts, volumes, options |
+| Factors | Discovered by the model, without a priori | Recipes already published by researchers |
+| Model | VAE with up to 200 latent factors | Weighted sum, small network, attention; no latent layer |
+| Portfolio | Every source of risk contributes as much | Index leaning towards the forecasts; no risk model |
+| Test | Learned on the past, judged on what follows, against simple methods | The same |
+
+The aim changed when the owner chose, on 26 December 2026, a portfolio that only buys and a signal that covers its costs. The data
+changed because prices and volumes alone did not pay (section 3). The model changed because of the measurements below.
+
+What became of each idea of the thesis:
+- **Confirmed: a deep network fed with prices alone sees better than the classical methods which stocks move together.** Error
+  0.185 against 0.210 for the linear model and 0.226 for PCA; it also wins on companies that it never met
+  ([risk models](../risknet/INDEX.md)).
+- **Refuted: going through hidden factors.** Forced through 64 shared risks, the same network loses more than half of its lead
+  (0.202); as a textbook VAE it ends behind PCA (0.297). For returns, a latent layer of 8 did no better either (link 0.046 against
+  0.050 on the development years, one run). The very VAE of the thesis was not trained again on the repaired data: it reads one
+  stock at a time, and cannot see directly which stocks move together ([audit](../audit_forecast_vae/INDEX.md)).
+- **Reached, but not paid: balancing the risks.** Since 2014 the balanced portfolio held 19 independent bets against 2 for the index
+  of the 500 largest and fell 23 % at worst against 34 %, but it earned 5.2 % a year against 13.6 %. Until the end of 2022 it did as
+  well as a mix of index and Treasury bills of the same volatility; the gap dates from 2023. One period proves little.
+
+The thesis had planned for both failures: drop the VAE if it does not beat PCA (principle 10 of
+[the philosophy](../strategy_philosophy.md)), and add forecasts of returns, as a removable layer above the risk model, if the
+portfolio spreads the risk well but earns too little (DVT, section 6.4). This model is that layer alone, without the risk model
+beneath it. The two have never been put together; 2014-2025 being spent, only new months could judge the result.
+
+## 13. Run it again
 ```
 python scripts/build_monthly.py             # 1 minute, needs data/external/osap (see data/findings.md)
 python scripts/build_market.py              # 1 minute, needs data/tiingo_v2
 python scripts/evaluate_signal.py forecast  # 30 minutes on a laptop, no cloud
 python scripts/evaluate_signal.py report    # every table, every model; then daily, fairness
-python docs/signal/checks.py lean           # then sources, together, published, luck, hindsight, abroad, calm, formula...
+python docs/signal/checks.py lean           # then sources, portrait, together, published, luck, hindsight, abroad, calm, formula...
 ```

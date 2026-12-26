@@ -10,6 +10,7 @@
     python docs/signal/checks.py formula    # the best-known recipe that only buys, before and after it was published
     python docs/signal/checks.py lean       # does the gain of the second rule hang on a setting, on a few companies?
     python docs/signal/checks.py sources    # which data does it need?
+    python docs/signal/checks.py portrait   # what the main model is made of, looks at, last decided
     python docs/signal/checks.py giants     # does a gain come from a few companies or from many? (after `forecast`)
     python docs/signal/checks.py weekly     # do prices alone pay one week ahead, where trades are cheap? (2004-2013)
     python docs/signal/checks.py missing    # how much the companies missing from the daily file flatter a portfolio
@@ -32,14 +33,15 @@ from collections import defaultdict
 import numpy as np
 import pyarrow.parquet as pq
 import torch
+from scipy.stats import kendalltau
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from scripts.evaluate_risknet import BILLS, log_bets  # noqa: E402
 from src.returns import account  # noqa: E402
-from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
+from src.returns.account import Rule, follow, index, indicators, leaning, rank, t_stat  # noqa: E402
 from src.returns.daily import leaning_orders, orders  # noqa: E402
-from src.returns.models import apply, linear, moments  # noqa: E402
+from src.returns.models import Net, apply, linear, moments  # noqa: E402
 from src.returns.monthly import LEARN, START, Base, month  # noqa: E402
 from src.risknet import backtest  # noqa: E402
 from src.risknet.backtest import Order, trading_cost  # noqa: E402
@@ -412,6 +414,78 @@ def sources(a: argparse.Namespace) -> None:
             leaned(f"{name}, {y0}-{y1 - 1}", base, f, month(y0) - 1, min(month(y1) - 1, END))
 
 
+def portrait(a: argparse.Namespace) -> None:
+    """What the main model is made of, what it looks at, where its gain comes from, what it last decided."""
+    base = Base(a.base)
+    first, end, score = judged(a, base)
+    f, names, every = score["average"], [str(x) for x in base.names], np.ones(len(base.names), bool)
+    print("learned numbers: linear " + str(len(names)) + "".join(
+        f", {q} {sum(x.numel() for x in Net(np.zeros(len(names)), q == 'attention').parameters()):,}"
+        for q in ("network", "attention")) + f"; examples before the first year judged "
+        f"{base.start[first] - base.start[LEARN]:,}, before the last one {base.start[end - 11] - base.start[LEARN]:,}")
+
+    # The linear part, as learned before the last January, split by family of signals.
+    w = linear(moments(base, base.target()), np.arange(LEARN, end - 11), [0], every)
+    share, like = {str(q): 0.0 for q in np.unique(base.kind)}, np.zeros(len(names))
+    tenths, small = np.zeros((2, 10, end - first)), np.isin(base.permno, GIANTS)
+    for k in range(first, end):
+        s, j, v = base.rows(k), base.stock[base.rows(k)], base.weights(k)
+        x, place, r = base.signals[s].astype(np.float32) / 127, rank(f[s]), base.next[k, j]
+        x, whole = x - x.mean(0), (x - x.mean(0)) @ w
+        for q in share:
+            share[q] += float(x[:, base.kind == q] @ w[base.kind == q] @ whole / (whole @ whole)) / (end - first)
+        like += (place - place.mean()) @ x / (len(j) * place.std() * np.maximum(x.std(0), 1e-9)) / (end - first)
+        for i, held in enumerate((v, np.where(small[j], 0, v))):
+            group = np.minimum((place * 10).astype(int), 9)
+            tenths[i, :, k - first] = np.bincount(group, held * r, 10) / np.bincount(group, held, 10)
+            tenths[i, :, k - first] -= held @ r / held.sum()
+    print("share of the linear forecast, %: " + ", ".join(f"{q} {100 * x:.0f}" for q, x in sorted(
+        share.items(), key=lambda y: -y[1])))
+    print("signals most like the main forecast: " + ", ".join(
+        f"{names[i]} {like[i]:+.2f}" for i in np.argsort(-np.abs(like))[:16]))
+    for name, x in zip(("", " without the giants"), tenths):
+        print(f"by tenth of the forecast{name}, worst to best, by value, before costs, minus the index, % a year (t): "
+              + ", ".join(f"{1200 * y.mean():+.1f} ({t_stat(y):+.1f})" for y in x))
+    print("agreement of the ranks: " + ", ".join(f"{p} and {q} " + format(np.mean([np.corrcoef(
+        rank(score[p][base.rows(k)]), rank(score[q][base.rows(k)]))[0, 1] for k in range(first, end)]), ".2f")
+        for p, q in (("linear", "network"), ("linear", "attention"), ("network", "attention"))))
+
+    # The version that a person can hold: 500 largest companies.
+    keep = np.concatenate([(-base.value[k, base.stock[base.rows(k)]]).argsort().argsort() < 500
+                           for k in range(base.n_months)])
+    few, g, sides, empty = restrict(base, keep), f[keep], np.zeros(2), 0.0
+    for name, b, h in (("all", base, f), ("500 largest", few, g)):
+        pairs = np.array([kendalltau(h[b.rows(k)], b.next[k, b.stock[b.rows(k)]])[0] for k in range(first, end)])
+        print(f"of two companies of the same month, {name}: the better forecast earns more "
+              f"{50 + 50 * pairs.mean():.1f} times in 100")
+    for k in range(first, end):
+        j, size = few.stock[few.rows(k)], few.weights(k)
+        w = leaning(size, rank(g[few.rows(k)]), 2.0)
+        gap, r = w - size, few.next[k, j] - size @ few.next[k, j]
+        sides += np.array([gap[gap > 0] @ r[gap > 0], gap[gap < 0] @ r[gap < 0]]) * 1200 / (end - first)
+        empty += (w == 0).mean() / (end - first)
+    print(f"500 largest: gain before costs from what is held in excess {sides[0]:+.1f}, from what is held less "
+          f"{sides[1]:+.1f} % a year; companies left out {100 * empty:.0f} %")
+    cuts = [first, *[month(y) - 1 for y in (2009, 2018, 2022) if first < month(y) - 1 < end], end]
+    market, bent = index(few, first, end), index(few, first, end, score=g)
+    for x, y in (*zip(cuts, cuts[1:]), (first, end)):
+        part = slice(x - first, y - first)
+        for name, whole in (("index", market), ("leaning", bent)):
+            i = indicators({q: v[part] for q, v in whole.items()}, market["ret"][part], base.next_bill[x:y])
+            print(f"500 largest, {START + (x + 1) // 12}-{START + y // 12}, {name}: {i['return']:.1f} / "
+                  f"{i['volatility']:.1f} / {i['sharpe']:.2f} / {i['worst fall']:.0f}, gain {i['minus index']:+.1f} "
+                  f"({i['t index']:.1f}), stocks {i['stocks']:.0f}, traded {i['traded']:.1f}, costs {i['costs']:.2f}")
+    with np.load(a.market) as z:
+        row = int(np.searchsorted(z["months"], np.datetime64(f"{START}-01") + end - 1))
+        symbol = dict(zip(z["company"][row].tolist(), z["ticker"].tolist()))
+    s = few.rows(end - 1)
+    size, who = few.weights(end - 1), [symbol.get(int(n), str(n)) for n in few.permno[few.stock[s]]]
+    w = leaning(size, rank(g[s]), 2.0)
+    order = np.argsort(size - w)
+    print("last decision, % of the index then of the portfolio: " + ", ".join(
+        f"{who[i]} {100 * size[i]:.1f} {100 * w[i]:.1f}" for i in (*order[:8], *order[::-1][:8])))
+
+
 def giants(a: argparse.Namespace) -> None:
     """The gain since 2014 with and without the seven largest companies, removed from the portfolio and the index."""
     base = Base(a.base)
@@ -515,7 +589,7 @@ def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, together, formula, lean, sources,
-                                    giants, weekly, missing)}
+                                    portrait, giants, weekly, missing)}
     p.add_argument("action", choices=todo)
     p.add_argument("--base", default="data/panels/monthly.npz")
     p.add_argument("--market", default="data/panels/market.npz")
