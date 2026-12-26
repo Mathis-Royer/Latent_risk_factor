@@ -4,6 +4,7 @@
     python docs/gap/tilt.py linear attention  # several models: from 2010, the settings kept only
 """
 
+import glob
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -58,6 +59,8 @@ def main() -> None:
                  "same risk": 1 / vol / (1 / vol).sum()}
         for j, m in enumerate(models):
             table |= {(f"{m}: " if several else "") + n: w for n, w in made[i * len(models) + j].items()}
+        for path in sorted(glob.glob(f"{LINKS}/direct_*/{k}.npy")) if several else []:  # weights without links
+            table[os.path.basename(os.path.dirname(path)).replace("_", " ")] = np.load(path)
         names = list(table)
         orders.append(Order(k, s, np.stack(list(table.values()))))
     show(accounts(world, orders, names), "docs/gap/tilt" + ("_models" if several else ""))

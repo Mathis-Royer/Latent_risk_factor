@@ -46,6 +46,22 @@ past volatilities for every model. The cause was found on a matrix that belongs 
 | vaelighter | A VAE whose information costs 200 times less than the textbook. If the price is what kills the risks, it joins the 64 risks without draw | A VAE stays in the campaign only if it beats the 64 risks |
 | attentionlong, risks250long | 3,000 steps in place of 1,000: is the pilot too short to rank? | The order must hold |
 
+# Third wave
+
+Written after the second wave and before these runs, 27 December 2026, 1 am. Same data, same judge, same choosing years.
+
+**What the second wave showed.** Three times more steps improve attention on 2010-2013 (-0.0149 against -0.0066 to -0.0101 in three draws of 1,000 steps), and as much in China. Its error on companies never met stops falling
+after about 1,500 steps, so still longer runs are not worth their hours: the next limits to try are the size of the network and the luck of the draw. Two runs, vaelighter and risks250long, stopped on a rounding error
+in the search for the main directions (`main_directions`); corrected, same directions, before this wave.
+
+| Run | Question | Decision on 2010-2013 |
+|---|---|---|
+| attentionlong, draws 1 and 2 | Does the gain of longer training hold? | Kept if the three draws beat the three short ones |
+| risks250long, risks64linkslong | Does the map gain as much from longer training? | Kept as the map if within the spread of the draws of attentionlong |
+| widelong | A network three times wider (96) | Kept if better than the best draw of attentionlong |
+| vaelighter | The run that stopped | As in the second wave |
+| average | The mean of the links of the three draws of attentionlong; nothing trained | Kept if it beats the mean of the three draws |
+
 # Portfolios
 
 Written before the accounts, 26 December 2026. The judge gives volatility without costs; here is the money. Choice among the 1,000 most traded American stocks (failed companies included as far

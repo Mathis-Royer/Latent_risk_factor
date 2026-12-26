@@ -19,3 +19,9 @@ Written before the runs, night of 26 to 27 December 2026. Free, on the laptop. I
   1997-2009, which matters little; networks are compared from 2010.
 - Before 2014 most failed companies are missing from the file: portfolios of small companies are flattered, those weighted by value hardly.
 - What counts: Sharpe ratio, with the interval of its difference with the index, and the largest falls. Every setting tried is given.
+
+## Added during the night, before running
+| | Question | Expected | Refuted if |
+|---|---|---|---|
+| G6 | `whole.py`: both stages day by day after costs, beside the same mix made with the S&P 500 itself | The index less its risks also helps inside the mix | The same mix with the plain S&P 500 does as well |
+| G7 | `robust.py`: is the gain of the mix due to falling rates, to gold, or to "three times"? | Part of it to falling rates | It holds in 1954-1981, when rates rose from 2.5 to 15 % |

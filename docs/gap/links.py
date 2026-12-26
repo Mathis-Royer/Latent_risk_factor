@@ -3,6 +3,7 @@ graphics chip.
 
     python docs/gap/links.py 1998 linear            # results/gap/linear/<row>.npy
     python docs/gap/links.py 2010 attention risks250
+    python docs/gap/links.py mean attentionlong     # mean of its draws 0, 1 and 2, already kept
 """
 
 import os
@@ -20,9 +21,19 @@ from src.risknet.train import load  # noqa: E402
 TOP, STEP, OUT = 1000, 6, "results/gap"
 
 
+def average(name: str) -> None:
+    """Mean of the links of three draws of one model: still a table of correlations."""
+    os.makedirs(f"{OUT}/{name}_mean", exist_ok=True)
+    for f in os.listdir(f"{OUT}/{name}"):
+        three = [np.load(f"{OUT}/{name}{s}/{f}").astype(np.float32) for s in ("", "_s1", "_s2")]
+        np.save(f"{OUT}/{name}_mean/{f}", np.mean(three, 0).astype(np.float16))
+
+
 @torch.no_grad()
 def main() -> None:
     """One file per model and date: links between the 1,000 most traded stocks, in their order in the market file."""
+    if sys.argv[1] == "mean":
+        return average(sys.argv[2])
     first, names, device = sys.argv[1], sys.argv[2:], "mps" if torch.backends.mps.is_available() else "cpu"
     market = Market("data/panels/market.npz", device)
     models = {n: load(f"results/risknet/pilot/cross2010_{n if '_s' in n else n + '_s0'}/model.pt",

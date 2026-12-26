@@ -72,7 +72,11 @@ def forecasts(b: Batch, models: dict, sized: Sized) -> dict[str, torch.Tensor]:
     """Links of every model for one batch."""
     out = {"pca": pca(b, 40, 1260), "pca sized": sized(b), "shrinkage": shrinkage(b, 1260)}
     seen = fixed_kernels(b, ("daily", "night", "intraday"))
-    return out | {name: m(b, seen=seen).C for name, m in models.items()}
+    out |= {name: m(b, seen=seen).C for name, m in models.items()}
+    for name in ("attention", "attentionlong"):  # the mean of three draws
+        if f"{name}_s2" in out:
+            out[f"{name} mean"] = (out[name] + out[f"{name}_s1"] + out[f"{name}_s2"]) / 3
+    return out
 
 
 def look(market: Market, models: dict, sized: Sized, first: str, last: str, maps: bool) -> tuple[list, list]:
@@ -197,7 +201,7 @@ def main() -> None:
     china.remember()
     far, _ = look(china, models, sized, "2010-01-01", "2027-01-01", False)
     del china
-    names = ["pca", "pca sized", "shrinkage", *models]
+    names = [k[1] for k in rows[0] if k[0] == "next"]
     for text, (a, b) in PERIODS.items():
         some, other = ([r for r in x if a <= r["date"][:4] < b] for x in (rows, far))
         say.append(f"\n{text}: surprise against the linear model (t), {len(some)} dates; China {len(other)} dates")

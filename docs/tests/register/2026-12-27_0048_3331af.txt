@@ -1,0 +1,12 @@
+data 3331af script 7e3850 seconds 9
+95 dates, 2003-01-02 to 2026-07-20; 20 touch a fall. Share of the movements of the next 63 days, %; t: against the next 20 movements of two years
+directions | all dates | t | falls | t
+map of the day, 60 | 29.25 | +39.2 | 33.84 | +24.2
+next 20 of two years | 2.31 | +0.0 | 2.26 | +0.0
+past 63 days | 2.21 | -4.3 | 2.05 | -5.3
+register, moved most in 63 days | 2.20 | -5.3 | 2.18 | -1.6
+register, moved most in a year | 2.25 | -3.2 | 2.21 | -1.2
+register, at random | 2.02 | -14.6 | 1.97 | -5.7
+control: names exchanged | 1.50 | -34.8 | 1.38 | -18.1
+luck | 2.00 | -16.8 | 2.00 | -6.7
+KEY Added to a map of 60 risks, 20 risks of an old register hold 2.20 % of the movements of the next 63 days (2.18 % in falls), 20 more risks of the past two years 2.31 % (2.26 %), 20 of the past 63 days 2.21 % (2.05 %), luck 2.00 %
