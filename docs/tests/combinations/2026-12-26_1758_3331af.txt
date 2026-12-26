@@ -1,0 +1,12 @@
+data 3331af script ac0158 seconds 33
+crossing | groups a year | with a movement of their own, two years in a row | share | mean link inside them
+two | 72 | 18 | 25% | 0.027
+three | 61 | 21 | 34% | 0.044
+
+smallest group visible by PCA, by theory (size), for a link of 0.02 | 0.05 | 0.1 | 0.2
+500 stocks, 2 years | 50 | 20 | 10 | 5
+3000 stocks, 2 years | 122 | 49 | 24 | 12
+3000 stocks, 5 years | 77 | 31 | 15 | 8
+3000 stocks, 30 years | 31 | 13 | 6 | 3
+10000 stocks, 30 years | 58 | 23 | 12 | 6
+KEY crossings of two: 18 of 72 have their own movement, link 0.027; crossings of three: 21 of 61 have their own movement, link 0.044

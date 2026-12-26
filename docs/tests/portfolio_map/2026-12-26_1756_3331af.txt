@@ -1,0 +1,15 @@
+data 3331af script 14951b seconds 69
+rule | market % of risk | found risks % | risks that weigh, when built | next 3 months | largest risk then % | stocks that count | volatility % | return over volatility | fall 2008 | 2020 | 2022
+equal | 98.6 | 1.0 | 8.7 | 7.9 | 39.8 | 445.8 | 19.7 | 0.67 | 55.4 | 40.3 | 21.9
+neutral | 99.6 | 0.0 | 15.3 | 12.8 | 24.0 | 451.4 | 21.5 | 0.64 | 57.8 | 40.9 | 23.6
+even | 96.7 | 2.6 | 30.0 | 27.4 | 8.3 | 187.0 | 19.6 | 0.69 | 52.9 | 39.8 | 21.0
+with market | 61.5 | 18.4 | 12.3 | 11.3 | 28.7 | 27.8 | 18.7 | 0.51 | 57.9 | 35.4 | 25.6
+decoration | 96.4 | 3.1 | 11.1 | 9.8 | 33.4 | 220.4 | 19.5 | 0.68 | 55.0 | 40.2 | 22.9
+least | 66.1 | 14.0 | 11.6 | 10.7 | 30.1 | 29.6 | 17.6 | 0.59 | 57.9 | 35.4 | 21.2
+return over volatility of each draw: equal 0.68, 0.67, 0.66; neutral 0.66, 0.64, 0.63; even 0.75, 0.65, 0.67; with market 0.51, 0.55, 0.46; decoration 0.68, 0.70, 0.65; least 0.63, 0.59, 0.55
+neutral against equal, at equal volatility: t of the mean gap -1.7
+even against equal, at equal volatility: t of the mean gap 1.2
+with market against equal, at equal volatility: t of the mean gap -1.3
+decoration against equal, at equal volatility: t of the mean gap 0.5
+least against equal, at equal volatility: t of the mean gap -0.8
+KEY risks that weigh when built, then after, volatility, fall of 2008: equal 9, 8, 19.7 %, 55 %; neutral 15, 13, 21.5 %, 58 %; even 30, 27, 19.6 %, 53 %; with market 12, 11, 18.7 %, 58 %; decoration 11, 10, 19.5 %, 55 %; least 12, 11, 17.6 %, 58 %

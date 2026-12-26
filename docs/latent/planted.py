@@ -29,10 +29,11 @@ SIZES, LINKS = (4, 8, 16, 32), (0.05, 0.1, 0.2, 0.4)
 ARMS = ("linear", "attention", "bottleneck", "student", "vae")
 
 
-def invent(seed: int, path: str) -> tuple[dict[tuple, np.ndarray], np.ndarray]:
+def invent(seed: int, path: str, days: int = DAYS, asleep: int = 1008) -> tuple[dict[tuple, np.ndarray], np.ndarray]:
     """
     Write one market.
 
+    :param asleep (int): Days since the sleeping groups woke up, for one year
     :return groups (dict): (kind, size, link) -> members
     :return truth (np.ndarray): True correlations over the days to come; a sleeping group stays asleep
     """
@@ -46,16 +47,16 @@ def invent(seed: int, path: str) -> tuple[dict[tuple, np.ndarray], np.ndarray]:
     beta, vol = np.clip(g.normal(1, 0.3, STOCKS), 0.2, 2), np.exp(g.normal(np.log(0.018), 0.35, STOCKS))
     parts, truth = [], np.eye(STOCKS)
     for share in (0.3, 0.7):  # night, then day: the same groups in both
-        own = g.standard_t(5, (DAYS, STOCKS)) / (5 / 3) ** 0.5
+        own = g.standard_t(5, (days, STOCKS)) / (5 / 3) ** 0.5
         for (kind, _, link), who in groups.items():
-            on = np.ones(DAYS, bool)
-            now = DAYS - AHEAD
+            on = np.ones(days, bool)
+            now = days - AHEAD
             if kind != "awake":
                 on[:] = False
-                on[slice(now - 1008, now - 756) if kind == "asleep" else slice(now - 126, DAYS)] = True
-            common = (g.standard_t(5, DAYS) / (5 / 3) ** 0.5)[:, None]
+                on[slice(now - asleep, now - asleep + 252) if kind == "asleep" else slice(now - 126, days)] = True
+            common = (g.standard_t(5, days) / (5 / 3) ** 0.5)[:, None]
             own[:, who] = np.where(on[:, None], link ** 0.5 * common + (1 - link) ** 0.5 * own[:, who], own[:, who])
-        m = g.standard_t(5, DAYS)[:, None] / (5 / 3) ** 0.5
+        m = g.standard_t(5, days)[:, None] / (5 / 3) ** 0.5
         parts.append(share ** 0.5 * vol * (0.5 * beta * m + (1 - 0.25 * beta ** 2).clip(0.1) ** 0.5 * own))
     for (kind, _, link), who in groups.items():
         if kind != "asleep":
@@ -65,8 +66,8 @@ def invent(seed: int, path: str) -> tuple[dict[tuple, np.ndarray], np.ndarray]:
     truth = np.outer(load_, load_) + truth * np.outer(rest, rest)
     np.fill_diagonal(truth, 1)
     night, ret = parts[0], np.clip(parts[0] + parts[1], -0.6, 0.6)
-    dates = np.arange(DAYS) + np.datetime64("2010-01-01")
-    np.savez(path, dates=dates, reb=np.array([DAYS - AHEAD]), universe=np.arange(STOCKS)[None].astype(np.int32),
+    dates = np.arange(days) + np.datetime64("2010-01-01")
+    np.savez(path, dates=dates, reb=np.array([days - AHEAD]), universe=np.arange(STOCKS)[None].astype(np.int32),
              permno=np.arange(STOCKS), ticker=np.arange(STOCKS).astype(str), ret=ret.astype(np.float32),
              night=night.astype(np.float32), price=np.full_like(ret, 50, np.float32),
              span=(ret ** 2).astype(np.float32),

@@ -85,8 +85,26 @@ companies alive through both falls, seven falls, and no fall before 2000 to anno
 - About **6 risks at a time, and at least ten times more over a century**; new ones come faster than chance explains (77 against 48), and they never stop coming.
 - The error of the method is large (the control should stay near 6), so only the gap counts. That most risks *sleep and wake* rather than die is **not
   proven**: 78 % are awake less than half of the years, but 77 % in the control as well.
-- *Order of magnitude, not a measurement*: 15 to 32 awake among stocks, multiplied by 5 to 13, gives a memory of **100 to 400 risks**. This sets
-  the sizes to try (none, 64, 250). The literature finds fewer at a time: 4 to 7 on windows of one to two years [1].
+- **These counts are floors.** 153 groups cannot show more than 153 movements, nor anything inside a group. The literature finds even fewer at a time, 4 to 7 on
+  windows of one to two years [1]: it counts what is *visible*, not what exists.
+
+**Do combinations of risks make new risks?** Two cases. If a small bank simply adds the risk of banks and that of small companies, nothing is new: two columns of the map say it. If small
+banks *also* have a movement of their own, that is one more risk. Measured on America (2005-2025, up to 2,000 stocks, returns cleaned of market, sector, size and volatility, two years in a row above
+99 % of random groups):
+| Crossings | Groups a year | With a movement of their own | Mean link inside |
+|---|---|---|---|
+| Two descriptions (small + bank) | 72 | **18** | 0.027 |
+| Three (small + bank + agitated) | 61 | **21** | 0.044 |
+
+A quarter to a third of the crossings are real risks, with only three descriptions (11 sectors, 3 sizes, 3 volatilities); part of it may be finer industries hidden in a sector. With countries, age or debts, the total goes **well
+beyond a few hundreds**. But they are weak, and the data set a limit: a group is visible only if *size x link* exceeds √(stocks / days).
+| Smallest group visible, for a link of 0.05 | 2 years | 5 years | 30 years |
+|---|---|---|---|
+| 3,000 stocks | 49 stocks | 31 | 13 |
+
+So three things move together: the number of risks, the length of the past and the number of stocks that share the same risk. **More risks to learn asks for more days, not only for more
+stocks**, unless the model learns from *other* stocks and years what such a group looks like: the reason to try a network. No number is imposed: 16, 64 and 250 are
+compared, with all the companies and with a quarter of them (section 10, pilot).
 
 **More risks do no harm if each has its right size.** (America, 900 stocks, 2008-2025, share of next year's links explained)
 | | 10 risks | 64 | 250 |
@@ -180,6 +198,19 @@ each date**: the map of the stocks, the map of the portfolio when built, and the
 - **Counting the market as one risk among others is worse**: to escape it, the portfolio takes 18 odd stocks, and falls more.
 - *Consequence*: either a better map finds large risks that PCA hides in the "market", or protection comes from stage 2. This decides the value of
   stage 1. *Limits*: one kind of map, America, few dead companies before 2014.
+
+**Should every risk weigh the same, or according to its impact?** "Even" already counts the impact: the weight of a risk is its exposure squared times its strength, so that a strong risk
+gets a smaller exposure. Six aims were compared on the same map (three draws, 2003-2026):
+| Aim | Volatility | Return / volatility | Fall in 2008 | Worst tenth of quarters |
+|---|---|---|---|---|
+| Same exposure to each risk, whatever its strength | 20.0 % | 0.68 | 54 % | -14.3 % |
+| **Same weight for each (kept)** | 19.6 % | 0.67 | 52 % | -14.4 % |
+| Same weight on the days when the market falls | 19.7 % | 0.69 | 53 % | -14.1 % |
+| Less weight for risks that grow in falls | 19.6 % | 0.67 | 53 % | -14.4 % |
+| Weight in proportion to strength | 19.9 % | 0.67 | 55 % | -14.5 % |
+
+No difference that counts (t from 0.1 to 1.5), for two reasons: the market makes 97 % of the risk, and **the harm of a risk hardly repeats**: those that grew on the bad days of the past two years are
+not those that grow in the next three months (correlation 0.06). We keep the simplest aim, and ask again when a map leaves less to the market.
 
 A sale can follow a change of volatility or of links, never the price alone.
 

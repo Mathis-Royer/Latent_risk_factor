@@ -83,9 +83,10 @@ def even(b: np.ndarray, own: np.ndarray, x: np.ndarray, rounds: int = 400, aim: 
     return best
 
 
-def draw(m: Stocks, k: int, s: np.ndarray, b: np.ndarray, x: dict[str, np.ndarray], later: np.ndarray) -> None:
+def draw(m: Stocks, k: int, s: np.ndarray, b: np.ndarray, x: dict[str, np.ndarray], later: np.ndarray,
+         path: str = "docs/latent/portfolio_map.png", title: str = "") -> None:
     """Picture: forty stocks and their risks, then the portfolios seen on the same risks."""
-    days, names, group = baskets(("industry",), "2020-01-01")
+    days, names, group = baskets(("industry",), "2005-01-01")
     z = without_market(m.window(k - PAST, k, s), PAST)
     move = z @ np.linalg.solve(b.T @ b, b.T).T
     g = without_market(np.nan_to_num(group[np.searchsorted(days, m.dates[k - PAST:k]).clip(max=len(days) - 1)]), PAST)
@@ -96,24 +97,25 @@ def draw(m: Stocks, k: int, s: np.ndarray, b: np.ndarray, x: dict[str, np.ndarra
     shown = np.argsort(-(np.abs(b) > 0.3).sum(1), kind="stable")[:40]
     shown = shown[np.argsort(np.abs(b[shown][:, order]).argmax(1))]
     fig, (up, low) = plt.subplots(2, 1, figsize=(13, 13), height_ratios=(40, 9), constrained_layout=True)
-    fig.suptitle(f"America, {m.dates[k]}: exposure of stocks, then of portfolios, to 30 risks found without any label",
+    fig.suptitle(f"{title}America, {m.dates[k]}: stocks, then portfolios, on 30 risks found without label",
                  fontsize=13)
     up.imshow((b * sign)[shown][:, order], cmap="RdBu_r", vmin=-0.8, vmax=0.8, aspect="auto")
     up.set_yticks(range(40), m.ticker[s][shown], fontsize=7)
     up.set_xticks(range(RISKS), label, rotation=60, ha="right", fontsize=7)
     up.set_title("40 stocks among 500. Colour: link between the stock and the risk. Under each risk, the nearest "
                  "industry and its link: a low figure means a risk that looks like no single industry", fontsize=8)
-    lines = [100 * shares(b, x[r])[order] for r in ("equal", "neutral", "even")] + [100 * later[order]]
-    text = ["equal weights", "neutral", "even", "even, 3 months later"]
+    lines = [100 * shares(b, v)[order] for v in x.values()] + [100 * later[order]]
+    text = [*x, "even, 3 months later"]
     low.imshow(np.array(lines), cmap="Greens", vmin=0, vmax=15, aspect="auto")
     for i, row in enumerate(lines):
         for j, v in enumerate(row):
             low.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=7, color="white" if v > 9 else "black")
-    low.set_yticks(range(4), text, fontsize=8)
+    low.set_yticks(range(len(text)), text, fontsize=8)
     low.set_xticks([])
     low.set_title("Portfolios: share of each risk, in % of what the 30 risks weigh together (3.3 everywhere = even)",
                   fontsize=8)
-    fig.savefig("docs/latent/portfolio_map.png", dpi=110)
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
 
 
 def follow(seed: int) -> tuple[dict[str, list], np.ndarray]:
@@ -152,7 +154,8 @@ def follow(seed: int) -> tuple[dict[str, list], np.ndarray]:
             path[name].append(ahead)
         kept = k, s, b, x, after["even"]
     if seed == 0:
-        draw(m, *kept)
+        k, s, b, x, later = kept
+        draw(m, k, s, b, {n: x[n] for n in ("equal", "neutral", "even")}, later)
     days, row = m.dates[first:first + STEP * len(path["equal"])], {}
     for name in RULES:
         p = np.concatenate(path[name])
