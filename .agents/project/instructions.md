@@ -48,6 +48,9 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
 (`data/tiingo_raw/`). Listed as regexes in `protected-paths.txt`.
 
 ## Current state (2026-12-26)
+- **Aim, set by the owner on 2026-12-26**: identify the risks that stocks are exposed to, known or latent, with a VAE or any
+  other model, and balance them so that the portfolio stands up to every situation, takes part in rises and suffers least
+  in falls. Return and Sharpe come second. First long test, 1973-2025: `docs/balance/INDEX.md`.
 - **Owner's decisions**: the portfolio only buys and must earn more than its costs; shares under 1 dollar are kept;
   the old Colab results are no evidence; train again only what proved relevant.
 - **Data**: every new study starts from `data/panels/market.npz` (daily) or `data/panels/monthly.npz` (monthly, dead
@@ -59,8 +62,7 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
 - **Returns** (`docs/signal/INDEX.md`): the test written down beforehand failed against the index. The index leaning
   towards the forecasts gains 1.4 % a year after costs on 2014-2025 (t = 3.4); it is a second look, to be confirmed on
   new data. Prices alone do not pay. **The years 2014-2025 are spent: no new search on them.**
-- **Next, not decided yet**: compute the signals of prices and accounts every month, then follow the portfolio on
-  paper.
+- **Next, not decided yet**: whether bonds and gold may be held besides stocks (`docs/balance/INDEX.md`).
 - **First pipeline** (`src/vae`, `src/risk_model`, `src/portfolio`, `src/walk_forward`...): unchanged since the
   November audits (`docs/audit_v5/`, `docs/audit_theory/`) and the redesign that nobody ran (`docs/REDESIGN.md`, owner
   decision OD1 open). Full test suite last run on 2026-11-07 (1158 passed). Known open defects:
