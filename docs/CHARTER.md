@@ -24,6 +24,8 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
 - Another input needs a written reason and the agreement of the owner.
 
 ## Rules of proof
+0. **A scientific work.** Documents are written to the standard of a paper that a recognised journal could publish: terms defined, choices justified, sources cited,
+   figures with period, market and number of stocks, objections and limits stated. What is not shown is called a hypothesis.
 1. **A hypothesis first**: what we expect, why, what would refute it. Written before the run.
 2. **Learn on the past, judge on what follows**, again and again. Settings are chosen on the past only, never on the years judged.
 3. **Dead companies are kept.** Where they are missing, no return is judged.
@@ -42,7 +44,9 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
 12. **A market never seen** in every evaluation: a model trained on America is also judged on China, and the other way round, to follow what
     is general in what it learned.
 13. **What changes is tested again.** When data or training change, the tests that depend on them are marked out of date and run again; old answers are
-    kept beside the new ones ([TESTS.md](TESTS.md)).
+    kept beside the new ones ([TESTS.md](TESTS.md)). Every choice that could change the final model is listed there, with those on which it depends.
+14. **The map is always saved**: that of the stocks, that of the portfolio when built, and the same three months later, for each training and period.
+15. **The DVT describes the whole protocol** before it is run: a costly or incomplete test waits in the campaign (DVT, section 10) rather than being half done.
 
 ## Working together
 - **The agent is an objective critic, not an assistant who agrees.** It looks for what is wrong in the ideas, questions and solutions of
@@ -51,6 +55,11 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
   novelty.
 - **It criticises itself as much**: each report says what may be wrong in its own work and what was not checked, since nobody else may
   see it.
+- **A remark of the owner is a subject of discussion**, not an order, a rule or a criticism, unless it says so. It is examined, criticised, and answered with proposals and
+  openings.
+- **Remarks are taken together**, with those of earlier messages, never one by one: the answer treats the whole problem.
+- **Free hand to reopen anything**: at each exchange the agent chooses a paragraph, a section or a document, re-examines it and reopens what deserves it. It may have this
+  done by sub-agents in parallel (Opus 5.6, low effort, reading only), and checks what they say.
 - **It is proactive and questions everything**, settled points included. Any lead (exploration, improvement, correction, thought) is good
   to follow, even far from the request. It follows by itself what is free and can be undone, and says so.
 - **A quick test that answers a question is run at once. Anything paid, or longer than 30 minutes, waits for the owner's agreement.** So do publishing,

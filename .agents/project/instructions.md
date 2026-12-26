@@ -17,7 +17,9 @@ You are an objective critic: challenge the owner's ideas and your own, with reas
 everything and follow any lead, even far from the request, when it is free and can be undone. Quick tests: run them at once. Paid, or longer
 than 30 minutes: ask first. Never stop at a result: find its cause. Never conclude without period, market, number of stocks and
 limits. At each exchange: answer every remark, reread all of `docs/`, update what is touched, commit. **End each work with the list of
-files changed and where in each.**
+files changed and where in each.** A remark of the owner is a subject to discuss and criticise, not an order; treat all remarks together. At each
+exchange, have part of the documents attacked by read-only sub-agents (Opus, low effort, in parallel; the owner allows it) and check their claims.
+Write documents to the standard of a research paper.
 `docs/DVT.md` is the only document between the owner and you: after each discussion, rewrite the sections concerned (never a diary) and
 keep its open questions and next experiment up to date. No training before its hypothesis has been shown there.
 
@@ -26,7 +28,8 @@ keep its open questions and next experiment up to date. No training before its h
 - Tests: skill `run-targeted-tests`; the whole suite (62 tests, 40 s) through `heavy_lock.py`.
 - Lint/type check: `.venv/bin/pyright <file>` and `.venv/bin/flake8 <file> --max-line-length=120`.
 - Quick tests of the DVT: `.venv/bin/python scripts/run_tests.py --run stale` through `heavy_lock.py` (4 min for all); it rewrites
-  `docs/TESTS.md`. A new quick test is a script of `docs/latent/` ending with a `KEY` line, listed in `QUICK`; long ones go to `docs/tests/long.csv`.
+  `docs/TESTS.md`. A new quick test is a script of `docs/latent/` ending with a `KEY` line, listed in `QUICK`; long ones go to `docs/tests/long.csv`,
+  choices of method to `docs/tests/choices.csv` (after measuring one: `--measured "its name"`).
 - Data: `scripts/download_tiingo.py` and `scripts/download_world.py` (API, only on explicit request), then `scripts/build_market.py` and `scripts/build_world.py`; see
   [reference/data.md](reference/data.md).
 
@@ -52,8 +55,9 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
   buys, the linear model is enough.
 - **Balance** (`docs/balance/INDEX.md`): 1973-2025, balanced stocks halve the bad months but not 1973 nor 2008; bonds help.
 - **Returns** (`docs/signal/INDEX.md`): study closed, it needs accounts, which the charter leaves out.
-- **Latent risks** (`docs/TESTS.md`): eight quick tests; the attention network carries over to China; no model remembers sleeping risks.
+- **Latent risks** (`docs/TESTS.md`): twelve quick tests; the attention network carries over to China; no model remembers
+  sleeping risks; a buy-only portfolio can be even on 30 risks but the market keeps 97 % of its risk.
 - **2014-2026 has been looked at many times**: it describes, it proves nothing.
-- **Next**: stage 1 of the DVT; priorities in section 9, next experiment in section 10, to be agreed before any training.
+- **Next**: free questions of DVT section 9, then the campaign of section 10, to be agreed before any training.
 
 Detailed history: [history/](history/README.md).

@@ -1,0 +1,7 @@
+data 3331af script b4d047 seconds 17
+risks | an industry explained by the nearest risk % (median) | five | all | industries above half: nearest | all | risks above half: one industry | all industries
+10 | 11 | 22 | 25 | 8 | 18 | 36 | 67
+30 | 16 | 29 | 38 | 11 | 34 | 18 | 25
+64 | 19 | 34 | 46 | 13 | 46 | 10 | 12
+150 | 19 | 35 | 55 | 14 | 59 | 5 | 6
+KEY industries more than half explained by one risk, then by all together: 10 risks 8 then 18 %; 30 risks 11 then 34 %; 64 risks 13 then 46 %; 150 risks 14 then 59 %; risks near one industry: 36, 18, 10, 5 %

@@ -12,6 +12,10 @@ Written by `scripts/run_tests.py`: do not edit. Older answers are kept in `docs/
 | Do hours do better than days (2020-2026)? | agreement, market removed, one year of past: week 0.449, day 0.598, hour 0.635; three months of past: day 0.486, hour 0.591 |  | up to date | [hourly.py](latent/hourly.py) |
 | How fast do links change, is an old memory useful? | agreement: ten equal years 0.331, fading over a year 0.379; links three months old lose 5%, one year old 14% |  | up to date | [ageing.py](latent/ageing.py) |
 | Do models trained on America work in China? How fast do they age? | attention against linear: America -0.0183 (t -13.1); China -0.0136 (t -10.8) | attention against linear: America -0.0080 (t -5.8); China -0.0043 (t -2.8) | up to date | [transfer.py](latent/transfer.py) |
+| Weak permanent risks or strong rare ones: who sees them, does the memory of past falls help? | links of a fall foreseen by: two years 0.475, fading 0.500, previous falls 0.366, 3/4 fading and 1/4 falls 0.501 (calm: 0.420, 0.436, 0.325, 0.431); seen by average, fading, library: always there 6.5, 1.6, 0.2; one day in four 7.1, 2.1, 0.4; one quarter, three years ago 6.8, 0.1, 13.4 |  | up to date | [crises.py](latent/crises.py) |
+| How many risks exist in one, ten, a hundred years? | distinct risks among 153 groups (control): 1 year 6 (5), 5 years 20 (13), 10 years 32 (18), 30 years 54 (31), 50 years 64 (38), 100 years 77 (48); awake less than half of the years 78 % (77); stocks: 63 days 8, 126 days 12, 252 days 15, 504 days 21, 1260 days 32 |  | up to date | [lifetimes.py](latent/lifetimes.py) |
+| Is a known group one risk found, or a combination of several? | industries more than half explained by one risk, then by all together: 10 risks 8 then 18 %; 30 risks 11 then 34 %; 64 risks 13 then 46 %; 150 risks 14 then 59 %; risks near one industry: 36, 18, 10, 5 % |  | up to date | [naming.py](latent/naming.py) |
+| Can a portfolio be even on every risk found, does it last, does it protect? | risks that weigh when built, then after, volatility, fall of 2008: equal 9, 8, 19.7 %, 55 %; neutral 15, 13, 21.5 %, 58 %; even 30, 27, 19.6 %, 53 %; with market 13, 12, 21.2 %, 62 %; decoration 11, 10, 19.5 %, 55 %; least 12, 11, 17.6 %, 58 % | risks that weigh when built, then after, volatility, fall of 2008: equal 9, 8, 19.7 %, 55 %; neutral 15, 13, 21.5 %, 58 %; even 30, 27, 19.6 %, 53 %; decoration 11, 10, 19.5 %, 55 %; least 12, 11, 17.6 %, 58 % | up to date | [portfolio_map.py](latent/portfolio_map.py) |
 | Which hidden risks are found in an invented market? | truth captured: PCA 10 94 %, linear 91 %, attention 93 %, vae 86 %; group asleep, link 0.4: PCA 10 4.7, attention 0.1 spreads | truth captured: PCA 10 94 %, linear 91 %, attention 93 %, vae 86 %; group asleep, link 0.4: PCA 4.7, attention 0.1 spreads | up to date | [planted.py](latent/planted.py) |
 | What would a perfect knowledge of links bring to a portfolio? | volatility, past links then true ones: base 17.7 then 13.4 %; 200 stocks 18.3 then 16.4 %; 1500 stocks 17.6 then 11.0 %; no limit per stock 17.2 then 12.8 %; 1 % at most 21.0 then 18.8 %; 0.4 % at most 21.6 then 21.1 %; China, 150 stocks 24.4 then 20.0 %; America, 150 stocks 19.1 then 15.3 % | volatility, past links then true ones: base 17.7 then 13.4 %; 200 stocks 18.3 then 16.4 %; 1500 stocks 17.6 then 11.0 %; no limit per stock 17.2 then 12.8 %; 1 % at most 21.0 then 18.8 %; 0.4 % at most 21.6 then 21.1 %; China, 150 stocks 24.3 then 20.4 %; America, 150 stocks 19.1 then 15.3 % | up to date | [upper_bound.py](latent/upper_bound.py) |
 
@@ -25,5 +29,104 @@ Run only with the agreement of the owner. A question is never closed by a quick 
 | Does its better forecast make a better balanced portfolio? | No: largest fall 25 % against 23 % for the linear model, 18.4 independent bets against 19.4. One rule of portfolio only | **to run again**: other rules of portfolio | [risknet](risknet/INDEX.md) |
 | Balanced stocks over 1973-2025 against the index? | 10.3 % a year, volatility 12.5 %, Sharpe 0.51, largest fall 39 %; index 10.7, 15.5, 0.46, 51 | up to date (monthly file unchanged) | [balance](balance/INDEX.md) |
 | Can returns be forecast? | Not from prices alone after costs; accounts add 1.4 % a year, probability 52 % once trials are counted | closed | [signal](signal/INDEX.md) |
-| Does learning first on invented markets help? | Error 3 % lower, but these models also learned for longer | **to run again** with equal lengths | archive tag |
+| Does learning first on invented markets help? | Lower loss, but these models also learned for longer | **to run again** with equal lengths | archive tag |
 | How often should a model be trained again? | Quick test only: rules learned before 2010 lose little (transfer.py) | **never run** | DVT section 10 |
+
+## Every choice of method that may change the final model
+
+Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already made. Paid: needs a training. The order of the campaign is in the [DVT](DVT.md), section 10.
+
+### 1. Learning data
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| markets learned | America; America + China; + certificates; China alone | America | paid | stocks per step, size of the network | campaign, factor A | Rules learned in America keep three quarters of their lead in China |
+| other assets | none; bonds, raw materials, currencies as extra columns | none | paid | markets learned | later | Too few to form groups; carry rates and oil |
+| first year | 1997; 2004; 2010 | 1997 | paid | past given to the model | measured once | 2004-2009 alone did as well as 1997-2009 on 2010-2013 |
+| companies in the file | dead ones kept; survivors only | dead kept where they exist | rule |  | rule | Charter. Holes before 2014 |
+| volume needed to be held | 0.5; 1; 5 M$ a day | 1 M$ | free | stocks to choose from, costs | to do |  |
+| cleaning | strict; light; none | strict | paid | loss | later | Measures how much the results owe to our corrections |
+| time step | day; night and day; half day; hour | night and day | paid | past given to the model | campaign, factor H | The hour is better since 2020, history too short |
+| other inputs | prices only; + volumes; + accounts | prices only | rule |  | rule | Charter |
+
+### 2. What the model receives and aims at
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| past given to the model | 1; 2; 5 years; fading | 5 years | paid | time step | measured in part | For links measured directly, fading over a year is best |
+| memory of old risks | none; links of the whole past; library of past episodes | none | paid | latent layer, past given to the model | campaign, factor B | Only a library keeps a risk seen during one quarter three years ago |
+| what is guessed in training | hidden days of the same period; next 63; next 126 days | next 63 days | paid | loss, memory of old risks | campaign, factor E | The first keeps to the map of today; never tried |
+| market | kept; removed; its own column | kept | paid | loss | to do | 97 % of the risk of a spread portfolio |
+| descriptions of stocks | 22 ranks; none | 22 ranks | paid | markets learned | measured in part | In invented markets, removing them leaves as many false links |
+| loss | ordinary; each day counts the same; fat tails; falls count more | ordinary | paid | what is guessed in training | campaign, factor G | Decides between weak lasting risks and strong rare ones |
+
+### 3. Learning before learning
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | campaign, factor D | 3 % lower loss once, but it had learned longer |
+| invented markets | neat blocks; overlapping risks, awake and asleep; drawn from real residues | neat blocks | paid | first lessons | to write first | Neat blocks favour PCA |
+| what is kept of the first lessons | all free; first layers frozen; slower rate | all free | paid | first lessons | after factor D |  |
+
+### 4. Model
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| family | PCA well sized; shrinkage; DCC + shrinkage; linear; linear autoencoder; attention; VAE; student VAE | attention | paid | stocks per step, loss | measured, to run again | Attention first, linear second, textbook VAE last |
+| latent layer | none; 64; 250 risks | none | paid | memory of old risks, first lessons | campaign, factor C | Gives the map directly; 64 lost some links |
+| few risks per stock | free; pushed to zero; varimax afterwards | varimax afterwards | paid | latent layer | after factor C | Decides whether the map can be read |
+| size of the network | small; medium; large | medium | paid | markets learned, steps of training | later |  |
+| strength of each risk | past size; learned size; follows the state of the market | learned size | paid | latent layer, memory of old risks | measured for PCA | Sizing repairs PCA: 14.7 to 27.7 % with 250 risks |
+| volatility | apart; learned together | apart | paid | loss | later |  |
+
+### 5. Training
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| stocks per step | 512; 1,024; all | 512 | paid | markets learned, size of the network | campaign, factor F | The lead of attention doubles from about 200 to 500 stocks when judged |
+| steps of training | 2,000; 4,000; 8,000 | 4,000 | paid | first lessons, size of the network | later | Same for all models compared |
+| runs averaged | 1; 3; 5 | 3 | paid | family | measured in part | Averaging three helps attention: 0.1904 to 0.1848 |
+| training again | never; 10 years; yearly; monthly; weekly; daily | never within a test | paid | markets learned, first year | measured by ageing only | 12 years old: 2 % of the gain lost |
+| history when training again | all; last 10 years | all | paid | training again | later |  |
+
+### 6. Map
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| how the map is drawn | layer of the model; taken from the links | taken from the links | free | latent layer | to do | Attention gives links, no map |
+| number of risks shown | 10; 30; 64; 150 | 30 | free | how the map is drawn | measured | More risks: known groups become combinations |
+| turning of the axes | none; varimax; least torsion | varimax | free | how the map is drawn | measured in part | Changes what even means; random axes undo the balance |
+| links refreshed | daily; monthly; quarterly; yearly | monthly | free | past given to the model | measured | Three months cost 5 %, a year 14 % |
+
+### 7. Portfolio of stocks
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| rule | same money; same risk per stock; least movement; even on the map; neutral on the map; most bets | not chosen | free | family, how the map is drawn, number of risks shown, most in a stock, direction, stocks to choose from | measured with PCA only | Even holds afterwards, but does not protect |
+| market in the balance | apart; one risk among the others; capped | apart | free | rule, direction | measured with PCA only | Counted as one risk among others: 18 stocks, more volatile, deeper fall |
+| stocks to choose from | 200; 500; 1,500; all | 500 | free | rule | measured | Links are worth more with more stocks |
+| most in a stock | none; 5 %; 1 %; tied to volume | 5 % | free | rule, stocks to choose from | measured | 5 % costs little, 1 % kills the gain |
+| least in a stock | none; 0.1 % | none | free | costs | to do |  |
+| most in a group | none; 20 % per industry | none | free | rule | to do | What the map must do by itself |
+| number of stocks held | free; 30; 100 | free | free | rule | later | A result, not an aim |
+| direction | buy only; short up to 30 %; short up to 100 % | buy only | free | rule, costs | measured | Halves the movement again with perfect links |
+| life of the portfolio | held; monthly; quarterly; when it drifts; daily | quarterly | free | costs, links refreshed, rule | to do | Passive against active |
+| costs | none; by size and volume; doubled | by size and volume | rule |  | rule | Doubled as a check |
+| day of trading | several starting days | one | free | life of the portfolio | to do | Luck of the calendar |
+
+### 8. Stocks, bonds, cash
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| mix | none; fixed; by volatility; small network | none | free | rule, market in the balance | to do | The first cash rule failed in 2023-2026 |
+| shelters | long bonds; short bonds; cash; gold | long bonds and cash | free | mix | measured in part | Bonds fell with stocks in 2022 |
+
+### 9. Judging (fixed before, never tuned)
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| judge of the map | likelihood of hidden days; of the next days; agreement of links | next days | free | what is guessed in training | to do | All three given; one decides |
+| market never seen | China; America; hidden companies | China and hidden companies | free | markets learned | rule |  |
+| years judged | 2006-2013 to choose; 2014-2026 to describe; after 2026 to prove | as listed | rule |  | rule |  |
+| benchmarks | S&P 500; same money; index + bills at equal volatility; fixed mix; least movement on shrinkage; map with random axes | all | rule |  | rule |  |
+| loss when a company fails | 30 %; 100 % | 30 % | free | rule | to do |  |

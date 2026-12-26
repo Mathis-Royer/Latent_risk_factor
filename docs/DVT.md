@@ -1,97 +1,187 @@
-# Strategy: finding and balancing latent risks (DVT)
+# Finding and balancing the latent risks of stocks: model and protocol (DVT)
 
-The one document between the owner and the agent. It says what we agree on today, not how we got there: each discussion rewrites the
-section it concerns. The rules that do not move are in [CHARTER.md](CHARTER.md), every test and its answer in [TESTS.md](TESTS.md); older
-versions are in git.
+**What this document is.** The exact description of the model that we want, of the way we want to build it, and of every test that will
+choose it. It is written to the standard of a research paper: each statement has a definition, a measurement with its period, market and
+number of stocks, a reference, or the label *hypothesis*. It says what holds today, not how we got there: each discussion rewrites it.
+Rules that do not move: [CHARTER.md](CHARTER.md). Every test, its answer, and every choice still open: [TESTS.md](TESTS.md), written by a
+script. Older versions are in git.
 
-| To react to | Read |
+| Section | Content |
 |---|---|
-| Aim and method | 1 to 5 |
-| Assets, markets, years | 6 |
-| How models are trained and compared | 7 |
-| How they are judged | 8 |
-| **Priorities, and what waits for your opinion** | **9** |
-| **Next experiment** | **10** |
-| What became of the first philosophy | 11 |
+| 1 | Question and hypotheses |
+| 2 | Definitions: link, risk, map, awake, asleep; what is known of them |
+| 3 | Why prices only; is deep learning the right tool? |
+| 4 | Stage 1: the model, its memory, its training, its portfolio |
+| 5 | Stage 2: stocks, bonds, cash |
+| 6 | Data |
+| 7 | Rules of comparison |
+| 8 | How we judge; how the error is computed |
+| **9** | **Open questions, in order** |
+| **10** | **The campaign: all the tests to run together, and how** |
+| 11 | What became of the first philosophy |
+| 12 | What may be wrong; references |
 
-## 1. Vision
+## 1. Question and hypotheses
 Two stocks can belong to different sectors and countries and still fall together. Whoever spreads money over known categories may
-hold the same hidden risk ten times. We let the data show which stocks share a risk, then build a portfolio in which no risk
-weighs too much. We do not forecast which stock will win.
+hold the same hidden risk ten times. **We draw, at a given date, the map of the exposure of every stock to every common risk that prices
+reveal, then build a portfolio whose own map is even.** We do not forecast which stock will win.
 
-## 2. What we call a risk
-- **Common risk**: a movement shared by several stocks. What is proper to one company is not looked for; holding many stocks
-  dilutes it.
-- **Link**: the correlation between the daily returns of two stocks. 1: always together; 0: unrelated. A common risk is what
-  creates links, and the links of all pairs are the raw material of every model here.
-- **Latent risk**: everything the model finds is latent. It learns movements, never names. **Names come afterwards**, by comparison with
-  known groups (sectors, size, momentum...). A risk either resembles something known, or resembles nothing known.
-- **A risk counts as found only if it still exists** (a) in the following months, (b) among companies that the model never saw. Otherwise
-  it is noise. This holds with or without a name.
-- Some risks sleep for years, then dominate (credit in 2008). The model must keep the memory of old crises.
+| | Hypothesis | What would refute it | State |
+|---|---|---|---|
+| H1 | The map is real: the risks drawn at a date exist on days, and among companies, that did not serve to draw it | No better than a map drawn from shuffled returns | Partly shown: 24 of 30 risks exist the next year, on the same companies |
+| H2 | A deep model draws a better map than the best simple method | Difference of error not below zero, or lost in the other market | Shown on links in past tests, against rivals that must be strengthened |
+| H3 | A model can keep the memory of risks asleep, and it helps when they wake | No gain in the falls that follow | Not shown: no network of ours remembers |
+| H4 | An even map means smaller losses, at equal volatility | No better than equal weights, or than a map whose axes are drawn at random | **Not shown with the simple map**: section 4 |
+| H5 | Moving between stocks, bonds and cash limits the great falls | No better than a fixed mix of the same average shares | Open |
 
-**Each stock carries many risks, each with its own intensity.** The result to obtain is a map: one line per stock, one column per risk, one
-intensity in each cell. A stock never belongs to one box. A first map, made with PCA turned so that each risk touches few stocks
-(America, 1,500 stocks, 21 years, no label used):
+H4 is the heart of the project, and the weakest today. If H2 holds and H4 fails, the model is good science and a useless product.
 
-| Company | Oil | Gold | Utilities | Chips | Food | Banks | Restaurants, travel | Insurance | House building |
-|---|---|---|---|---|---|---|---|---|---|
-| JPMorgan | +0.16 | -0.06 | 0.00 | -0.05 | +0.06 | **+0.39** | +0.11 | **+0.31** | -0.17 |
-| Exxon | **+0.76** | -0.01 | +0.06 | -0.11 | +0.13 | +0.05 | -0.02 | +0.09 | 0.00 |
-| Newmont | +0.02 | **+0.68** | **+0.23** | +0.04 | 0.00 | -0.11 | -0.06 | -0.07 | -0.01 |
-| Coca-Cola | -0.05 | -0.03 | **+0.48** | -0.14 | **+0.46** | -0.12 | 0.00 | +0.17 | -0.02 |
-| Nvidia | -0.10 | -0.01 | **-0.29** | **+0.46** | -0.03 | -0.15 | +0.03 | -0.05 | -0.06 |
+## 2. Definitions, and what is known of them
+At date *T*, the return of stock *i* on day *t* is written
 
-The model found these risks alone; the names were put afterwards, from the nearest industry. Of 30 risks asked, 24 exist again the
-next year; 18 of them resemble a known group, **6 resemble nothing we know**. 70 % of the stocks carry at least two risks. Limits: we know
-only 174 groups, so a "nameless" risk may have a name that we lack (a country, a currency, a fashion).
+`r(i,t) = b(i) · m(t) + Σk B(i,k) · f(k,t) + e(i,t)`
 
-**How small a group can prices reveal?** In invented markets of 600 stocks, where we know the answer, groups of 8 companies are found from a
-link of about 0.2 to 0.4, groups of 4 at 0.4 only.
+*m* is the market; *f(k)* the daily move of common risk *k*, of variance *s(k)*; *B(i,k)* the exposure of stock *i* to risk *k*; *e* what is proper to
+the company, which holding many stocks dilutes.
 
-**How many risks?** There is no good number to look for. **Allowing more risks does no harm, provided each is given its right size**:
+- **Map**: the table *B*, one line per stock, one column per risk. An exposure can be positive or negative; a stock carries many.
+- **Strength** *s(k)*: how much the risk moves now. **Awake**: beyond chance now. **Asleep**: near zero now, beyond chance once. The
+  exposure and the strength are two things: a risk that falls asleep keeps its line of exposures and only its strength goes to zero.
+- **Link**: correlation of the daily returns of two stocks. 1: always together; 0: unrelated. Map and strengths give all the links; the
+  opposite is not true, since **the axes can be turned without changing any link**. Two maps can thus describe the same market. A
+  fixed rule chooses the axes: each risk touches as few stocks as possible (varimax).
+- **Latent risk**: everything the model finds is latent; names come afterwards.
 
-| Share of next year's links explained (America, 2008-2025) | 10 risks | 64 | 250 |
+**Three kinds of risks found.** Asking every risk to exist in the following months would throw away 2008. Dropping every check would keep every accident.
+| Kind | Condition |
+|---|---|
+| Awake and confirmed | Beyond chance today, again on days not used, and among companies not used |
+| Asleep and confirmed | Beyond chance in a dated past episode, and among companies not used *in that episode*. Kept with its dates and its strength at the time |
+| Not confirmed | The rest: kept in the register, not used in the portfolio |
+
+**Weak and lasting, or strong and rare: no single memory sees both.** In invented markets (500 stocks, five years, groups of 16 with the same average link of
+0.06), a group is seen when it stands out by more than 2:
+| Memory | Always there, weak | One day in four | One single quarter, three years ago |
+|---|---|---|---|
+| Equal average of the past | 6.5 | 7.1 | 6.8 |
+| Fading memory, half after a year | 1.6 | 2.1 | **0.1** |
+| Library: each quarter apart, its strong movements kept for ever | **0.2** | 0.4 | **13.4** |
+
+So the model needs **several memories at once**: the recent past for the strengths of today, the long past for weak risks, a library of episodes for
+strong and rare ones. On real falls the gain is still small: links during seven falls (2008-2025, 696 to 871 American stocks) agree at 0.500 with a
+fading memory, 0.366 with those of earlier falls alone, 0.501 with three quarters of one and a quarter of the other. *Limits*: only
+companies alive through both falls, seven falls, and no fall before 2000 to announce 2008.
+
+**How many risks, and how many must be remembered?**
+| Common movements beyond chance | 63 days | 1 year | 2 years | 5 years |
+|---|---|---|---|---|
+| 800 American stocks, mean of 2002-2026 | 8 | 15 | 21 | 32 |
+
+| Distinct risks met among 153 groups of stocks followed since 1927 | 1 year | 10 years | 30 years | 50 years | 100 years |
+|---|---|---|---|---|---|
+| Real history | 6 | 32 | 54 | 64 | 77 |
+| Control: same days dealt at random among the years, nothing is born | 5 | 18 | 31 | 38 | 48 |
+
+- About **6 risks at a time, and at least ten times more over a century**; new ones come faster than chance explains (77 against 48), and they never stop coming.
+- The error of the method is large (the control should stay near 6), so only the gap counts. That most risks *sleep and wake* rather than die is **not
+  proven**: 78 % are awake less than half of the years, but 77 % in the control as well.
+- *Order of magnitude, not a measurement*: 15 to 32 awake among stocks, multiplied by 5 to 13, gives a memory of **100 to 400 risks**. This sets
+  the sizes to try (none, 64, 250). The literature finds fewer at a time: 4 to 7 on windows of one to two years [1].
+
+**More risks do no harm if each has its right size.** (America, 900 stocks, 2008-2025, share of next year's links explained)
+| | 10 risks | 64 | 250 |
 |---|---|---|---|
 | PCA as it is | 21.9 % | 16.7 % | 14.7 % |
-| Same risks, each at the size it will keep, learned on the past | 27.1 % | 27.7 % | 27.7 % |
-| Same risks at their true size of the next year | 32.7 % | 33.5 % | 33.5 % |
-| Perfect model | 73 % | 73 % | 73 % |
+| Sizes learned on the past | 27.1 % | 27.7 % | 27.7 % |
 
-Why: PCA believes that a small risk will be as strong next year as last year. In truth the first five keep 79 % of their size, the 11th
-to the 20th 34 %, those beyond the 65th 3 %. The fall came from this error of size, not from the number of risks. The great room, from 28 to
-73 %, is thus in **better risks**, not in more of them: this is what a deep model must bring.
+Measured along the directions of last year, the first five risks keep 79 % of their size, the 11th to the 20th 34 %, those beyond the 65th 3 %. This
+mixes two causes that we do not yet separate: risks that weaken, and directions badly estimated. Beyond twenty *linear* risks the gain is nil.
+A perfect forecast would reach about 73 %, a ceiling that also contains what nobody can foresee: it is not the room left for a model.
 
-## 3. Why prices only
-- If markets are efficient, prices hold the information. It follows that *past* prices say little about future *returns*; they do say
-  something about future *risk*, which persists. This is why we model risk.
-- Measured here: naming risks with accounts did not balance portfolios measurably better than prices alone (1973-2025).
-- Weak point: a common weakness that has never moved prices is invisible. Stage 2 and the limits per stock are there for that.
+**Known groups are combinations of risks, more and more so as risks are finer.** (America, 1,000 stocks, 2005-2025, following year)
+| Risks found | Industries explained above half by the nearest risk alone | By all the risks together | Risks close to one industry |
+|---|---|---|---|
+| 10 | 8 % | 18 % | 36 % |
+| 30 | 11 % | 34 % | 18 % |
+| 64 | 13 % | 46 % | 10 % |
+| 150 | 14 % | 59 % | 5 % |
 
-## 4. Stage 1: common risks and balanced stocks
-**Input**: daily returns and volatilities of all the tradable stocks, read together. A model that reads one stock at a time cannot see
-who moves with whom.
-**Output**: how stocks will move together over the coming months, and the map of section 2 drawn from it.
+So a known group is looked for among **combinations**, never one risk for one name. A risk that resembles nothing is not a discovery by itself, and the count of
+"new" risks is given with the share explained by all known groups together. In a first map of 30 risks (1,500 stocks), 24 existed again the next year, of which
+6 were less than half explained by the 174 groups that we know.
 
-**Memory, two different things:**
-- *The links measured, given to the model.* They must be fresh: three months old they lose 5 % of their value, a year old 14 %. The best
-  memory fades, a day of one year ago counting half as much as today (0.379), against 0.331 for ten years counted equally.
-- *The rules learned by the model.* They age very slowly: section 7.
-- *Sleeping risks*: a group that moved together long ago, then slept, is remembered by **none** of our networks; only PCA over the whole
-  past sees it, when it was strong. This is the clearest gap between the vision and what we have.
+**How small a group can prices show?** It depends on the model more than on prices: in invented markets of 600 stocks, PCA with 64 risks sees groups of 4 stocks
+from a link of 0.1, the attention network from 0.4 only. And with fewer false links (0.023 against 0.041). Networks thus miss small groups that prices do show.
 
-**Training in three steps, from known to unknown:**
-1. **Invented markets**, where we planted the risks, of all sizes and some asleep. We know the answer and can check that the model
-   finds them. Its benefit is not proven: section 9.
-2. **Check on known groups**: by merging or splitting its risks, one must find the best-known groups again, as many as possible. Labels are
-   used to look, never to learn. A light pretraining on known groups is a variant for later.
-3. **Real stocks, no label**: the only target is how stocks move together afterwards.
+## 3. Why prices only, and is deep learning the right tool?
+**Prices.** They are daily, without delay of publication, and hold what moves investors. They say little about future *returns*, something about
+*risk*, which lasts. A weakness that has never moved prices is invisible: stage 2 and the limits per stock are there for that. That naming risks with accounts would
+balance portfolios better is **neither shown nor excluded** (1973-2025: a gap exists, never tested in pairs).
 
-**What proves that a risk is new**: remove market, sectors and styles; the model must still forecast the movements that remain, better
-than PCA, in later months and on unknown companies.
+**Deep learning is a challenger, not a premise.** What the literature shows:
+| Source | Result | For or against |
+|---|---|---|
+| Small network on daily returns of 1,000 American stocks, 2000-2024, buy only [2] | Volatility 11.9 %, against 12.4 % for DCC and 12.6 % for the best shrinkage | For, modestly. It corrects sizes and finds no new direction |
+| Autoencoder against PCA, 100 stocks, 1980-2019 [3] | 3.22 % a month against 3.27 %; more layers do not help | Rather against |
+| Regression on past covariances with shrinkage, 1,500 stocks [4] | 8.9 % against 9.8 to 10.4 % for DCC | Against: a strong simple rival |
+| Autoencoder with characteristics [5] | Common moves explained: 12.6 %, against 13.3 % for its linear rival; better only on returns | Against, for risk |
+| Exposures that follow the state of the market [6] | PCA needs five more risks to do as well | For exposures that change, not for depth |
 
-**Portfolio**: buy only, 5 % at most in a stock, and the same without these limits, to know what they cost (section 9). All stocks carry the risk of the market, so buying alone cannot make it as small as
-the others. Balance is sought among the other risks; the market is the business of stage 2.
+- **Against**: many stocks but few independent crises; the axes of a network are not unique; most published gains concern returns.
+- **For**: one network, trained once on all markets and years, can draw the map of any date without starting again, and learn how risks appear.
+  PCA starts from nothing at each date. This is the only advantage specific to our aim, and it is untested in these sources.
+- **What will decide**: the ladder of section 10, from PCA to attention, each step adding one idea. Depth is kept only if it beats the best simple step.
+
+## 4. Stage 1: the model
+**One model for all markets and all years, applied to a date.** It learns once how prices reveal risks; at date *T* it reads the past prices of all the stocks
+that can be bought and gives:
+1. the **map** *B(T)*, stocks by risks;
+2. the **strength** of each risk today, zero or more: zero when it sleeps, never negative (only an exposure has a sign);
+3. what is proper to each stock.
+
+A later date changes the strengths, and slowly the exposures; no risk is erased. This separation is what the present networks lack: the best one
+gives links and no map at all.
+
+**Does it forecast? No: it describes date *T*, and the future is its examiner.** Every map is measured on past days, and a map that fits its own days perfectly may be
+pure luck. Two ways to examine it, both without any forecast of returns:
+- *hidden days*: some days of the same period are hidden, and the map must explain them. This is the map of the present, strictly;
+- *following days*: the 63 days after *T*. This also asks that the map last, which matters since the portfolio is held.
+
+Until now we trained on the second only. The two are compared in the campaign (factor E).
+
+**Memory.** Three inputs side by side: recent links, links of the long past, library of episodes (section 2). A memory attached to the name of a company
+fails: a bank of 2008 may have changed, a new one has no past. **It must be attached to resemblance**: which stocks behave today like those that fell
+together then. Today, networks read five years at most, so that 2008 left their sight in 2013; within these five years only PCA sees a strong group asleep for
+three years (link of 0.4), and new groups of six months are missed by all.
+
+**Freshness.** Links three months old lose 5 % of their value, a year old 14 % (500 stocks, 2005-2026): they are measured again each month.
+
+**What is learned, in order.** (a) *First lessons, optional, tested on equal terms*: invented markets where we know the answer, known groups, or both. They are a full
+factor of the campaign, not an accessory. (b) *Real stocks without any label.* (c) *Check on known groups*, as combinations.
+
+**Portfolio.** With *x* the weights, each multiplied by the volatility of its stock, the weight of risk *k* is `(B'x)(k)² · s(k)`; the market is shown apart. **Saved at each training and
+each date**: the map of the stocks, the map of the portfolio when built, and the same three months later.
+
+![Map of the stocks and of three portfolios](latent/portfolio_map.png)
+
+**First test of the idea, with the simplest map** (PCA, 30 risks; America, three draws of 500 stocks, 2003-2026, rebuilt every 63 days, 5 % at most, no costs):
+| Portfolio | Risks that weigh, when built | 3 months later | Market, % of risk | Volatility | Return / volatility | Fall in 2008 | 2020 | 2022 |
+|---|---|---|---|---|---|---|---|---|
+| Same risk from each stock | 9 | 8 | 99 | 19.7 % | 0.67 | 55 % | 40 % | 22 % |
+| **Even on the map** | **30** | **27** | 97 | 19.6 % | 0.69 | 53 % | 39 % | 21 % |
+| Even on a map with random axes | 11 | 10 | 96 | 19.5 % | 0.68 | 55 % | 40 % | 23 % |
+| Exposures as near zero as possible | 15 | 13 | 100 | 21.5 % | 0.64 | 58 % | 41 % | 24 % |
+| Even, market counted as one risk | 13 | 12 | 39 | 21.2 % | 0.37 | 62 % | 35 % | 27 % |
+| Least movement of the whole | 12 | 11 | 66 | 17.6 % | 0.59 | 58 % | 35 % | 21 % |
+
+- **The vision can be built.** A portfolio that only buys can be even on 30 risks, and it still is three months later. The map says something true.
+- **It does not protect yet.** Nothing separates it from equal weights (t = 0.8). Once 200 stocks are held, the market makes 97 % of the risk; being even on the
+  other 3 % changes little.
+- **Counting the market as one risk among others is worse**: to escape it, the portfolio takes 18 odd stocks, and falls more.
+- *Consequence*: either a better map finds large risks that PCA hides in the "market", or protection comes from stage 2. This decides the value of
+  stage 1. *Limits*: one kind of map, America, few dead companies before 2014.
+
+A sale can follow a change of volatility or of links, never the price alone.
 
 ## 5. Stage 2: stocks, government bonds, cash
 A small network reads the past prices of the three and the risk forecast by stage 1, and gives their shares. It learns directly what we
@@ -102,7 +192,7 @@ want: long growth of the money, costs paid, with a penalty for deep falls.
 - **To beat**: a fixed mix with the same average shares. Rules based on volatility often fail in real conditions, and our first cash
   rule failed in 2023-2026.
 
-Stage 2 reacts to the market; stage 1 does not: a stock is not sold because it fell.
+The table of section 4 makes this stage more important than we thought: it is the only one that touches the 97 %.
 
 ## 6. Assets, markets and years
 **Rule of entry.** An asset is used if it has (a) a price every working day, (b) real trading, at least 1 million dollars a day, (c) dead
@@ -116,7 +206,7 @@ learning data if it passes.** What fails stays in the file, marked unusable.
 | Foreign companies traded over the counter in America | About 2,100. 559 in the file so far, 74 usable: the others hardly trade | **Only those that trade** | Stage 1. Link with the S&P 500 of 0.70: little that is new |
 | Small companies over the counter, foreign lines | About 16,500, still downloading | Same filter; most will be refused | Stage 1 |
 | Government and company bonds | 40 funds, some since 1995 | **Yes** | Stage 2; naming the risks found (interest rates, credit) |
-| Gold, oil, metals, crops; currencies; real estate | 43 funds, from 2002-2007 | **Yes, as a variant** | Too few to form groups among themselves, but they carry risks that stocks share (oil, interest rates): to test as extra assets, once stocks work |
+| Gold, oil, metals, crops; currencies; real estate | 43 funds, from 2002-2007 | **Yes, as a variant** | Too few to form groups among themselves, but they carry risks that stocks share (oil, interest rates) |
 | Country funds | 45, from 1996 | **Set aside** | They hold the sealed markets |
 | Cryptocurrencies | 22, from 2011-2020 | **No** | Traded at weekends, wrong prices (one coin multiplied by 30,000 in a day), and we picked those that survived |
 | Stocks of Europe, Japan, Korea, India | Nothing at Tiingo | Missing | Other sources below |
@@ -152,23 +242,43 @@ for the variety of crises, not because a gain was measured.
 | Groups of stocks of Europe, Japan and Asia-Pacific (K. French) | Final test, opened once | Groups, not stocks; same world crises |
 | Every month after December 2026 | The only true proof | Slow |
 
-**Other sources, none bought**
-| Source | What it adds | Price | Opinion |
-|---|---|---|---|
-| [FinanceDatabase](https://github.com/JerBouma/FinanceDatabase) | Names, sectors, countries of 120,000 listings | Free | Used |
-| [Chinese stocks since 1990, about 350 dead](https://github.com/HongyuMaaa/Stock) | The years and the dead that Tiingo lacks | Free, right of use to check | To examine first |
-| [Sharadar](https://www.findmymoat.com/tools/sharadar-nasdaq-data-link) | America since 1998, dead included | About 270 $ a year, to confirm | **Best value**: it fills the hole of 2000 and 2008 |
-| [Norgate](https://norgatedata.com/stockmarketpackages.php) | America since 1950, dead included | About 790 $ a year | If older crises prove useful |
-| [EODHD](https://eodhd.com/financial-apis/delisted-stock-companies-data-2) | World, dead included, mostly from 2000 | To ask | Only source here for Europe and Japan |
-| CRSP, EUROFIDAI | The reference in America, in Europe | Universities | If you have access |
+**What Tiingo will have given at the end of the download**
+| Group | Listings | Of which gone | First year | Daily prices, millions |
+|---|---|---|---|---|
+| America, large exchanges (done) | 9,833 | 4,128 | 1995 | 32.6 |
+| China | 5,264 | 266 | 2000, mostly after 2010 | 16.2 |
+| Certificates of foreign companies | 2,116 | 614 | 1980, mostly after 2010 | 6.1 |
+| Small companies over the counter | 6,614 | 2,459 | 1972 | 21.1 |
+| Foreign lines over the counter | 9,839 | 3,248 | 1983 | 25.9 |
+| Funds of bonds, raw materials, currencies, countries, real estate | 132 | 4 | 1980 | 0.8 |
+| Cryptocurrencies | 22 | 0 | 2011 | 0.1 |
 
-## 7. How models are trained, so that results compare
-1. **One question, one change.** Two models differ by one thing only. If one learns longer, its rival gets the same number of steps.
+About 33,800 listings and 100 million daily rows (open, high, low, close, volume, dividends, splits): an estimate of 5 GB. Many of the last lines
+hardly trade: number is not information. **Missing**: exchanges of Europe, Japan, Korea and India, bonds one by one, futures, options, the dead before 2009.
+
+**Other sources, none bought.** No product gathers all assets, all regions, the dead and the minute for a private person. (Prices read on vendors' pages, December 2026.)
+| Source | Assets and regions | From | The dead | Finest step | Price | Opinion |
+|---|---|---|---|---|---|---|
+| [LSEG Datastream](https://www.lseg.com/en/data-analytics/datastream-and-macroeconomics) and [Tick History](https://www.lseg.com/en/market-data/data-feeds/tick-history) | All, about 175 countries | 1900s; ticks 1996 | 35,000 and more | Tick | Institutions, not found | **The nearest to the ideal**, out of reach without a university or a company |
+| [EODHD](https://eodhd.com/pricing) | Stocks, funds, currencies, coins, raw materials; 60 exchanges and more | "30 years"; dead mostly from 2000 | Yes, incomplete before 2018 | Minute, sure in America only | 20 to 30 € a month | **Best single purchase**: one month is enough to count the missing |
+| [Norgate](https://norgatedata.com/stockmarketpackages.php) | America, Canada, Australia; futures, currencies | 1950 or 1990 | Yes, 25,000 | Day | 630 to 790 $ a year, futures 270 | Best for the old dead; Windows only; access ends with the subscription |
+| [FirstRate](https://firstratedata.com/b/22/stock-complete-historical-intraday) | American stocks, futures, currencies, coins | 2000 | 7,000, incomplete | Minute | To ask; perpetual right | If minutes are needed |
+| [QuantConnect](https://www.quantconnect.com/docs/v2/writing-algorithms/datasets/algoseek/us-equities) | 27,500 American stocks | 1998 | Yes | Tick | Free inside their platform | Data cannot leave it |
+| [Chinese stocks since 1990](https://github.com/HongyuMaaa/Stock), [Binance](https://github.com/binance/binance-public-data) | China; coins | 1990; - | 350; ? | Day; second | Free, rights to check | To examine |
+| CRSP, Compustat, Eurofidai | America; world; Europe | 1925; 1986; 1977 | Yes | Day | Through a university | If you have access |
+
+Proposal: nothing before the campaign, since America and China are enough to choose the method; then one month of EODHD to test Europe and Japan. Minutes add little to a portfolio
+held for months; dead companies and old crises add much.
+
+## 7. Rules of comparison
+1. **Every effect is measured with everything else equal.** Same steps, same tuning effort. Several choices may change in the same series of runs if
+   the plan lets their effects be separated (section 10).
 2. **Same data file, same dates, same companies hidden, same portfolio rules, same costs.** The file is named in the results; if it
    changes, the reference models are run again.
 3. **Same effort of tuning**: as many settings tried for the simple model as for the network.
-4. **At least three runs** with different random draws. We give the mean and the spread; a gap smaller than the spread is no gap.
-5. **Forward in time**: learn until year Y, choose the settings on the last two years before Y, leave a gap as long as the forecast, judge
+4. **At least three runs** with different random draws, as many for each model. Two models are compared **date by date on the same stocks**: what counts is the interval
+   of the difference (blocks of a year), not the spread of each.
+5. **Forward in time**: learn until year Y, choose the settings on several earlier periods, never one, leave a gap as long as the forecast, judge
    the years after Y, move on. Nothing is chosen on the years judged.
 6. **Size chosen, not guessed**: three sizes, from small to large, on the past. The number of risks and the number of learned numbers are
    two different things: the same small network is shared by all stocks, so that more risks do not mean more to learn. There are 20
@@ -194,30 +304,38 @@ What is learned in America holds in China, in the same order of models. Of the l
 0.014, t of 13 and 11). **The network needs many stocks at once**: with 110 to 328 stocks per date instead of 500, the same models on the same
 years had less than half of this lead, in both markets (0.008 and 0.004).
 
-**How often to train again?** Rarely. On 2022-2026, a network that learned before 2010 keeps 98 % of the gain of one that learned before
-2022, in America as in China. Once a year is ample; each month, week or day would be paid for nothing. What must be refreshed is the
-input: links each month. *Limit*: seen by letting models age, not by training each month; to confirm with the next paid runs.
+**How often to train again?** *Known*: on 2022-2026, a network that learned before 2010 keeps 98 % of the gain of one that learned before 2022, in America as in
+China. *Expected*: training more often than yearly brings little. *Not tested*: ten years, year, month, week, day; it needs paid runs (section 10, step 4).
 
-**Quick tests and long tests.** Quick: no training, a minute or so, run at once, to find errors, causes and leads. Long: all the stocks, all the
-periods, three draws, run in groups with your agreement, and the only ones that decide. A quick test can bury an idea only if its reason is
-understood.
+**Quick tests and long tests.** Quick: no training, about a minute, run at once, to find errors, causes and leads. Long: all the stocks, all the
+periods, three draws, run together in the campaign, and the only ones that decide.
 
 ## 8. How we judge
-**Too many criteria decide nothing, and some contradict each other**: the highest return and the lowest volatility never choose the same model. So
-one measure decides at each level, and the others explain.
+**One measure decides at each level, the others explain.** The highest return and the lowest volatility never choose the same model.
 
 | Level | What decides | Why this one |
 |---|---|---|
-| Model of risks | **Error of forecast on the links** | The only one precise enough: it tells two models apart in ten years |
-| Portfolio of stocks | **Volatility and great falls**, same rules for all | It is what links can change |
-| Whole project | **Sharpe ratio**, corrected for the number of trials, with no deeper fall than the fixed mix | It joins return and risk; cash or bonds then set the level of risk |
+| Map and links | **Surprise of the returns** (below) | The most precise: tells two models apart in ten years |
+| Memory | Sleeping risks found again in invented markets, at an equal rate of false alarms; surprise during real falls | The first measure punishes memory: a risk that sleeps on the days judged looks like an error |
+| Portfolio of stocks | **Volatility and great falls**, then how even its map still is three months later | It is what the map can change |
+| Whole project | **Sharpe ratio**, corrected for the number of trials, with no deeper fall than the fixed mix | It joins return and risk |
 
-The Sharpe ratio is the aim, but a poor judge of models: to tell apart two portfolios that differ by 0.1 takes about 77 years. Choosing a
-model on it means choosing luck. **The numbers of risks and of stocks are not aims**: they are results, to be read. Costs are always
-taken off.
+**How is the error computed, and do we know the true links? No, nobody does.** We never compare a map with "the true links", which cannot be seen.
+1. The model gives, before the days judged, all the links *C* between *n* stocks.
+2. On each day judged, each return is divided by its volatility, the same for all models.
+3. We ask: *if C were true, how surprising would this day be?* In numbers, `(log det C + y' C⁻¹ y) / 2n`, averaged over days: the likelihood of a bell-shaped law. Two
+   stocks said to be linked that part company, or said unrelated that move together, cost points.
+4. This score has a proven property: on average, no wrong *C* beats the right one, whatever the noise. The noise of the days is the same for all models and cancels in
+   the difference between two of them.
 
-All the measures are given each time, in the order below. *To beat* comes from the last study (2014-2026, before the failed companies were
-added).
+*What it does not do*: say how far we are from the truth (its zero means nothing, **so percentages of it mean nothing either**; we give differences and their
+intervals); judge the axes of a map; treat great days fairly, since returns have fatter tails than a bell. Three checks go with it: invented markets, where the
+truth is known; agreement with the links measured afterwards; volatility of the portfolios. A model that wins the first and loses the three others has not won.
+
+The Sharpe ratio is the aim, but a poor judge of models: to tell apart two portfolios that differ by 0.1 takes about 77 years. The numbers of risks and of stocks are
+results, not aims. Costs are always taken off.
+
+All the measures are given each time. *To beat* comes from the last study (2014-2026, before the failed companies were added).
 
 | Measure | What it tells | To beat |
 |---|---|---|
@@ -227,16 +345,17 @@ added).
 | Same error, the other market | It is general | Same |
 | Sleeping risks found in invented markets | It remembers | PCA over the whole past |
 | Risks that resemble nothing known | Number of common movements, known ones removed, that exist again the next year and among hidden companies | More than PCA |
-| Known groups found | Share of the moves of 49 industries rebuilt the next year: the more, the better | PCA with as many risks: 44 % with 64 |
+| Known groups found | Share of the moves of 49 industries rebuilt the next year by combinations of risks: the more, the better | PCA with as many risks: 44 % with 64 |
+| Same map from two draws, and from two halves of the stocks | The axes are not arbitrary | Varimax on PCA |
 | **B. Portfolio of stocks** | | |
-| Largest fall, volatility, each great fall | **Decides whether it is useful**: a tenth less, in three periods of four | Linear: 23 %, 11.1 % |
-| Independent bets | Balance of the risks | Linear: 19.4 |
+| Largest fall, volatility, each great fall | **Decides whether it is useful**: a tenth less on average, interval below zero | Linear: 23 %, 11.1 % |
+| Independent bets; map when built and three months later | Balance of the risks | Linear: 19.4; random axes |
 | Sharpe ratio, and its probability corrected for the number of trials | Return for the risk taken | Linear 0.40; index 0.61 |
 | Yearly compound return; 100 dollars after every ten years: worst, median, best | The money | Linear 5.9 %; index 13.3 % |
 | Time to recover; worst quarter | What it is like to live with | |
 | Number of stocks, largest weight, trades, costs | Can it be done? | Linear: 51 stocks, 0.26 % a year |
 | **C. Whole, with bonds and cash** | | |
-| Corrected Sharpe ratio and largest fall | **Decides stage 2**: probability above 95 %, no deeper fall | Fixed mix with the same average shares |
+| Corrected Sharpe ratio and largest fall | **Decides stage 2**: better than the mix, no deeper fall. A probability of 95 % after hundreds of trials would ask for a Sharpe ratio near 1.3: given, not required | Fixed mix with the same average shares |
 | Worst ten years; return at equal volatility | Aim of the project | S&P 500 |
 | **D. Health of the model** | | |
 | Learned numbers, time, price; spread between runs | Does complexity earn its place? | The simplest wins ties |
@@ -245,38 +364,30 @@ added).
 | Learning error against choosing error | Learning by heart | |
 
 **Known groups: as many as possible.** Finding more industries never harms the forecast once each risk has its right size (section 2): the two aims do
-not fight. The opposite was written here before; it came from a PCA with wrong sizes.
-
+not fight. 
 If a network does not beat the simple model, we say so and decide together.
 
-## 9. Priorities
-From the most general to the most particular. A line is worked on only when those above are settled or blocked.
+## 9. Open questions, in order
+From the most general to the most particular.
 
-| | Question | What we know | What to do | Cost |
+| | Question | What we know | Next | Cost |
 |---|---|---|---|---|
-| 1 | **Can a network find better risks than simple methods?** | Yes on past tests (12 % better than the linear model), three quarters of it kept in China; room from 28 to 73 % | Section 10 | Paid |
-| 2 | **Does it make a better portfolio?** | Not with risks spread evenly. Room exists for a portfolio that chooses its stocks: see below | Measure each model on both portfolios, with and without limits | Free |
-| 3 | **Can a model remember sleeping risks?** | No network does | Give it, next to the recent links, those of the whole past and of old crises | Paid, small |
-| 4 | **Stage 2: stocks, bonds, cash** | No choice of stocks softened 2008 in America: this stage is the only shield | Can start without waiting for 1 to 3 | Free |
-| 5 | What creates the false links of the network? | In invented markets, those it invents are half as large again as those of the linear model. The descriptions of stocks are not the cause (removing them leaves as many) | Look at the smoothing between stocks, and at the length of the past | Free |
-| 6 | Does learning on China, then on other assets, help? | Rules carry over from America to China | An arm of section 10 | Paid |
-| 7 | Dead companies before 2009 | Missing for 2000 and 2008 | Buy Sharadar? | 270 $ a year |
-| 8 | Add hours to days | Better, history short | About 3,000 stocks to download, after the main list | Free, slow |
-| 9 | Does learning first on invented markets, or on known groups, help? | 3 % better, but learned longer | Equal lengths | Paid |
-| 10 | Judge risks on falls rather than on ordinary days; balance the worst days | Links rise in falls; the slow slide of 2008 hardly shows from day to day | Quick test to write | Free |
-| 11 | Train again each month or year | Ageing is slow | Confirm on the way | Paid |
-| 12 | Other funds, currencies, small foreign lines | Not used yet | Download after the rest | Free, slow |
-| 13 | Who checks the agent? | It judges its own work badly | A fresh agent reviews each important result | Small |
+| 1 | **Does an even map protect?** | Not with PCA: the market is 97 % of the risk | Same test with the links of the networks already trained; split the "market" (does it hide several risks in falls?) | Free |
+| 2 | **Can stage 2 take the 97 % in charge?** | First rules failed | Start now, does not depend on the rest | Free |
+| 3 | **Is a deep model better than the best simple one?** | Yes on links in past tests; the simple rivals were not at their best | Strengthen the rivals (sizes learned, fading memory, regression with shrinkage), then campaign | Free, then paid |
+| 4 | **Memory of rare and strong risks** | Three memories are needed; small gain on real falls | Attach the library to resemblance; test on the falls | Free, then paid |
+| 5 | Was 2008 a sleeping risk, or the whole market with rising volatility? | A perfect knowledge of links left a fall of 60 % | Look at which stocks fell most, and whether prices of 2006 told them apart | Free |
+| 6 | Is the map unique? | Never measured | Two halves of the stocks, two draws: same axes, same portfolio? | Free |
+| 7 | Invented markets less neat | Neat blocks favour PCA | To write before any paid first lesson | Free |
+| 8 | False links of the network | Half as large again as those of the linear model | Smoothing between stocks | Free |
+| 9 | Risks measured on falls rather than on all days | Links rise in falls | Two maps, ordinary days and bad days | Free |
+| 10 | Hours, Europe and Japan, bonds one by one, older dead | Section 6 | After the campaign | About 30 € |
 
-**Questions 1 and 2 decide whether the project goes on in this form.** If the network finds better risks but no portfolio gains from them, stage 2 and
-a simple model are enough, and we must say so.
+**Perfect links: what would they bring?** Every three months from 2003 to 2026 we build the portfolio that moves least, once with the links of the past two years, once
+with the links of the next year **read in the future**. No model can do this, since those links hold luck that nobody foresees: the gap is a ceiling, out of reach, and
+the returns mean nothing.
 
-**What would perfect links bring?** Before trying to foresee links better, one may ask what a perfect forecast would be worth. The simulation: every
-three months from 2003 to 2026, we build the portfolio that moves least given the links and volatilities, twice. Once with the links of the past
-two years, what anybody can know. Once with **the true links of the next year, which we read in the future**. The gap is the most that
-a better model of links can bring with this way of building. It is not a strategy, and its returns mean nothing, since the future was read.
-
-| Volatility of the portfolio, average of three draws of stocks | Past links | True links | Gain |
+| Volatility, average of three draws | Past links | Links read in the future | Gap |
 |---|---|---|---|
 | **America, 500 stocks, 5 % at most in each** | 17.7 % | 13.4 % | -24 % |
 | Choice among 200 stocks | 18.3 % | 16.4 % | -10 % |
@@ -284,48 +395,61 @@ a better model of links can bring with this way of building. It is not a strateg
 | No limit per stock | 17.2 % | 12.8 % | -26 % |
 | 1 % at most | 21.0 % | 18.8 % | -10 % |
 | 0.4 % at most | 21.6 % | 21.1 % | -2 % |
-| Same risk from each stock instead of least movement | 19.6 % | 19.3 % | -2 % |
+| Same risk from each stock | 19.6 % | 19.3 % | -2 % |
 | Selling short allowed | 15.9 % | 7.9 % | **-50 %** |
 | China, 150 stocks | 24.4 % | 20.0 % | -18 % |
 | America, 150 stocks, same dates | 19.1 % | 15.3 % | -20 % |
 
-- **The more stocks to choose from, the more links are worth.** Only about 45 stocks end up with a weight that counts, but this is the result of
-  the choice, not a reason to look at few.
-- **The limits**: 5 % per stock costs little; 1 % or less kills the gain; buying only halves it.
-- **2008**: the fall stays between 54 and 70 % in every case that only buys. In 2020 it goes from 37 to 23 %, in 2022 from 39 to 10 %.
-- **Critical point**: with the links known today, this portfolio of 45 stocks is no better than equal weights (return over volatility of 0.56
-  against 0.55) and fell more in 2022 (39 % against 27 %). It is the right instrument to tell models apart, not yet the product.
-- *Limits*: 2008 is seen in America only, with nearly no dead company of that time; no costs; one way of building.
+More stocks to choose from make links worth more; 5 % per stock costs little, 1 % kills the gap; buying only halves it. The fall of 2008 stays between 54 and 70 % in every
+case that only buys (America only, with few of the companies that died).
 
-## 10. Next experiment (nothing trained yet)
-**Hypothesis.** A network that reads the past prices of all stocks finds common risks that simple methods miss, in a market it never saw as well,
-and a portfolio that chooses its stocks with them moves less. **It would be refuted** if its error is not below that of the two simple rivals, in
-both markets, or if the volatility of the portfolio is not lower in three periods of four.
+## 10. The campaign: all the tests together, and comparable
+**The aim.** One day, with one version of the data and of the code, run every test that matters, so that all results compare. Until then, quick tests sharpen the questions.
+[TESTS.md](TESTS.md) lists the 50 choices that can change the final model, in nine groups: values to compare, value used today, cost, choices on
+which each depends, state. **When one of them moves, those that depend on it are marked "measure again", with the reason.** This is the pivot table.
 
-**Already done, free.** Networks trained earlier were tried on invented markets and on China:
+**Why not every combination?** They number 10²². A genetic search, as in MetaTrader 5, goes faster but keeps whatever scored best: with some 117 separate quarters
+of history, it would mostly find luck [7]. It suits the settings of one rule, not the choice of a method.
 
-| Invented markets: share captured of what can be known | |
-|---|---|
-| PCA with 10 risks | 94 % |
-| Attention network | 93 % |
-| Linear model | 91 % |
-| Textbook VAE | 86 % |
+**Can each effect be isolated, so that good choices simply add up?** Only in part.
+- *Isolating is right*: same data, dates, stocks and draws, so that a difference has one cause.
+- *Adding up is not guaranteed*, even with perfect isolation. Two real remedies can cancel out. We have seen it: reading the state of the market improved the linear model
+  (0.1977 to 0.1951) and spoiled attention (0.1799 to 0.2003). That one remedy undoes another does not mean that it was badly measured: it is a fact about the pair.
+- *The best of many measured gains shrinks* when measured again: part of it was luck.
 
-PCA wins there because these markets are made of neat blocks, its ideal case; on real stocks it is far behind. Such markets are thus good to find what a model
-cannot see (sleeping risks, very small groups), not to rank models. **To do before paying: invented markets less neat.**
+So: measure effects **and** the pairs likely to interact in the same plan, then measure the assembled model itself. This is the classical design of experiments [8]: with 8 choices of two
+values, 16 well-chosen runs out of 256 give each main effect free of any pair, using all 16 runs each time.
 
-**Proposed runs**, one change at a time, same steps, three draws, forward in time, judged on America and on China:
+**Step 0. Free, before paying.** Questions 1 to 9 of section 9; all the choices of map and portfolio, measured on saved forecasts; the ladder of simple rivals: same money,
+PCA, PCA with learned sizes, shrinkage, regression with shrinkage, linear autoencoder.
 
-| Run | What it tests |
-|---|---|
-| Rivals: PCA with the right sizes and a fading memory; linear model | A fair opponent. PCA was too weak until now |
-| A. Attention network, new data file | The reference |
-| B. A + links of the whole past and of old crises as input | Memory of sleeping risks |
-| C. A + China in the learning data | Does variety help both markets? |
-| D. The best of B and C with a layer of risks, each one's size learned | The map of section 2, straight from the model |
+**Step 1. Sixteen runs and four repeats of the reference**, to know the noise first. Learn before 2006 and before 2010, judge on 2006-2013, never on later years.
+| | Choice | Reference | Rival |
+|---|---|---|---|
+| A | Markets learned | America | America and China |
+| B | Memory | Five years | + long past and library of episodes |
+| C | Layer of risks (the map comes from the model) | None | 250, sizes learned |
+| D | First lessons | None | Invented markets, same total steps |
+| E | What is guessed | Next 63 days | Hidden days of the same period |
+| F | Stocks per step | 512 | 1,024 |
+| G | Days | Ordinary loss | Each day counts the same, however agitated |
+| H | Step of time | Night and day | Half days |
 
-The first study cost 9.30 $ of the 10 $ allowed: these runs need a new budget. The price will be measured on a short run, then
-submitted to you.
+**Step 2. About eight runs for pairs**: B with C (a narrow layer may erase sleeping risks), A with F, C with D, D with the number of steps, B with G; and known groups as first lessons. If China is
+learned, it is no longer a market never seen: we then judge on hidden Chinese companies, and a model trained on China alone is judged on America.
+**Step 3. Four finalists**, two more draws each. No model is dropped on a short training: that would favour those that learn fast.
+**Step 4. Undo the winner**: remove its parts one by one, about five variants, three draws; train again at several rhythms.
+**Step 5. Confirmation, frozen beforehand**: the winner, the reference and the best simple model, on three periods with three draws, America and China, hidden companies. One question only: is
+the winner better than the best simple model? Then all portfolios, with and without limits.
+
+**Cost**: about 80 runs. The last study cost 9.30 $ for at least 30 final runs; hence 13 to 25 $, *an estimate* to be corrected by timing one run. Nothing starts without your agreement, step by step. If step 1
+shows a noise larger than the effects, we drop choices, not repeats.
+
+**What proves in the end?** 2014-2026 has been looked at many times: step 5 describes. The proof is the sealed groups of Europe, Japan and Asia-Pacific, opened once, then paper trading.
+
+**MetaTrader or a broker?** Not for research: their data hold neither dead companies nor long history ([Interactive Brokers](https://interactivebrokers.github.io/tws-api/historical_limitations.html) refuses securities no longer traded,
+[Alpaca](https://docs.alpaca.markets/docs/about-market-data-api) starts in 2016), and the [Python package of MetaTrader](https://pypi.org/project/MetaTrader5/) exists for Windows only. Useful once the model is frozen: paper trading, real costs and
+real orders. Interactive Brokers fits best for several markets.
 
 ## 11. What became of the first philosophy
 [strategy_philosophy.md](strategy_philosophy.md) is kept as written. It was the starting point; several of its figures had no source.
@@ -335,11 +459,33 @@ submitted to you.
 | Diversify risk, do not predict returns | **Kept** | Forecasts of returns from prices did not pay their costs |
 | Let the data reveal the risks | **Kept** | Section 2 |
 | Map of exposures, continuous, many risks per stock | **Kept, and required** | A network that only gives links must also give this map |
-| Memory of sleeping risks | **Kept as an aim, method refuted** | The equal average over the whole past is worse than a fading memory; and no network remembers. Priority 3 |
+| Memory of sleeping risks | **Kept as an aim, method incomplete** | The equal average keeps old episodes but foresees the coming months less well than a fading memory (0.331 against 0.379). Both are needed, with a library: section 2 |
 | Industry risks stable above 0.90, styles with half-lives of 25 months | **No source found** | Measured: the first five risks keep 79 % of their size after a year, the next five 57 % |
 | Prices to discover, accounts to interpret | **Kept** | Section 3 |
-| The VAE finds the number of risks by itself, about 80 | **Refuted here** | It kept 2 risks of 64 and came last. Other VAE variants did as well as the linear model or better |
-| Same contribution from each risk, so large bets on weak risks | **Refuted in this form** | Weak risks are mostly noise (3 to 17 % of their size remains), and one cannot hold them alone when only buying |
+| The VAE finds the number of risks by itself, about 80 | **Not in the form tried** | One textbook VAE, one draw: it kept 2 risks of 64 and came last. Other VAEs did better than the linear model: the family stays in the race |
+| Same contribution from each risk, so large bets on weak risks | **Possible, benefit not shown** | We had called it impossible: buying only, one can be even on 30 risks. It does not reduce losses so far: section 4 |
 | Diversify between risks, and between stocks in each risk | **Kept** | |
 | Model of risk and opinion on returns kept apart | **Kept** | |
 | Complexity must earn its place | **Kept** | Charter, rule 7 |
+
+## 12. What may be wrong, and references
+**Threats to what is written here**
+- *Same years seen many times*: about 400 trials are registered, most on 2003-2026.
+- *Missing companies*: nearly none of those that died before 2008, 59 % of the failures since 2014. Falls are underestimated.
+- *Few crises*: seven falls since 2008. No statement on rare risks can be statistically strong; invented markets help to reject a model, not to prove one.
+- *Invented markets* are ours: neat blocks, one market, known tails.
+- *The market removed* is the mean of the stocks: whatever moves all of them is called market, perhaps wrongly.
+- *One judge*: the agent writes the code, the tests and this text. Four other agents reviewed it once and found about twenty faults, corrected here or listed in section 9.
+
+**References** (read in full or in the relevant part, unless marked *a*: abstract only)
+1. Fortin, Gagliardini, Scaillet, [number of common factors in short windows](https://arxiv.org/abs/2210.16042).
+2. Bongiorno and others, [covariance cleaning by a network, end to end](https://arxiv.org/html/2507.01918v3) (preprint).
+3. Conlon and others, [autoencoders and PCA for portfolios](https://arxiv.org/abs/2107.13866).
+4. Honig, Kircher, [covariances by regression and shrinkage](https://epub.uni-regensburg.de/77199/1/1-s2.0-S0378426625001256-main-1.pdf).
+5. Gu, Kelly, Xiu, [autoencoder asset pricing](https://papers.ssrn.com/abstract=3335536) (*a*); its [replication](https://library.utia.cas.cz/separaty/2025/E/nechvatalova-0639180.pdf).
+6. Pelger, Xiong, [factors that follow a state](https://arxiv.org/abs/1807.02248).
+7. Bailey and others, [probability of backtest overfitting](https://escholarship.org/uc/item/4w1110bb) (*a*); Bailey, López de Prado, [deflated Sharpe ratio](https://papers.ssrn.com/abstract=2460551) (*a*).
+8. NIST, [handbook of the design of experiments](https://itl.nist.gov/div898/handbook/pri/section3/pri335.htm); Bouthillier and others, [variance in comparisons of learning methods](https://arxiv.org/abs/2103.03098) (*a*).
+9. On balance: Lohre and others, [equal risk over principal portfolios](https://eprints.lancs.ac.uk/id/eprint/161074) (*a*); Meucci and others, [least-torsion bets](https://risk.net/node/2433224) (*a*); DeMiguel and others, [same money
+   in each asset is hard to beat](https://econpapers.repec.org/RePEc:oup:rfinst:v:22:y:2009:i:5:p:1915-1953) (*a*).
+10. On rare risks: [quantile factors](https://arxiv.org/abs/1911.02173) (*a*); Kelly, Jiang, [common tail risk](https://www.nber.org/papers/w19375) (*a*).

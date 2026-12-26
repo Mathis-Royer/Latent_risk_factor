@@ -1,0 +1,17 @@
+data 3331af script 271195 seconds 15
+153 groups, 1927-2026
+ | real history | control: nothing ever changes
+1 year | 6.1 | 5.4
+5 years | 20.1 | 13.0
+10 years | 32.2 | 18.3
+30 years | 54.3 | 31.3
+50 years | 64.0 | 38.0
+100 years | 77.0 | 48.0
+awake 9 years in 10, % | 5.2 | 14.6
+awake half the years or more, % | 16.9 | 8.3
+awake less than half, % | 77.9 | 77.1
+sleeps of 3 years or more that ended, per risk | 4.5 | 2.2
+
+stocks (800), movements beyond chance by length of the window, mean of the dates
+63 days 8, 126 days 12, 252 days 15, 504 days 21, 1260 days 32
+KEY distinct risks among 153 groups (control): 1 year 6 (5), 5 years 20 (13), 10 years 32 (18), 30 years 54 (31), 50 years 64 (38), 100 years 77 (48); awake less than half of the years 78 % (77); stocks: 63 days 8, 126 days 12, 252 days 15, 504 days 21, 1260 days 32

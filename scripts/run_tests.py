@@ -8,6 +8,10 @@ Usage:
 A quick test is a script of docs/latent that needs no training and ends with a line "KEY ...". Each run is kept in
 docs/tests/<test>/<date>_<data>.txt: an old answer is never erased. A test is out of date when the data or its script
 changed since its last run. Long tests are described by hand in docs/tests/long.csv.
+
+docs/tests/choices.csv lists every choice of method that could change the final result, and the value used today. `with`
+names the choices on which its answer depends; `measured_with` is the state of those choices when it was last measured
+(written by --measured CHOICE). When one of them moves, the choice is marked to measure again, and by which change.
 """
 
 import argparse
@@ -28,6 +32,10 @@ QUICK = {
     "hourly": "Do hours do better than days (2020-2026)?",
     "ageing": "How fast do links change, is an old memory useful?",
     "transfer": "Do models trained on America work in China? How fast do they age?",
+    "crises": "Weak permanent risks or strong rare ones: who sees them, does the memory of past falls help?",
+    "lifetimes": "How many risks exist in one, ten, a hundred years?",
+    "naming": "Is a known group one risk found, or a combination of several?",
+    "portfolio_map": "Can a portfolio be even on every risk found, does it last, does it protect?",
     "planted": "Which hidden risks are found in an invented market?",
     "upper_bound": "What would a perfect knowledge of links bring to a portfolio?",
 }
@@ -65,6 +73,37 @@ def run(name: str, data: str) -> None:
     print(f"{name}: {time.time() - start:.0f} s", flush=True)
 
 
+def choices(measured: list[str]) -> list[str]:
+    """Lines of the table of choices; those just measured take the present state of the choices they depend on."""
+    path = "docs/tests/choices.csv"
+    with open(path) as f:
+        rows = list(csv.DictReader(f))
+    now = {x["choice"]: x["today"] for x in rows}
+    lines, group = [], ""
+    for x in rows:
+        need = [c.strip() for c in x["with"].split(";") if c.strip()]
+        unknown = [c for c in need if c not in now]
+        if unknown:
+            raise ValueError(f"{x['choice']}: unknown choices {unknown}")
+        if x["choice"] in measured:
+            x["measured_with"] = "; ".join(f"{c}={now[c]}" for c in need)
+            x["state"] = "measured"
+        old = dict(p.split("=", 1) for p in x["measured_with"].split("; ") if "=" in p)
+        moved = [c for c in need if c in old and old[c] != now[c]]
+        state = f"**measure again**: {', '.join(moved)} changed" if moved else x["state"]
+        if x["group"] != group:
+            group = x["group"]
+            lines += ["", f"### {group}", "", "| Choice | Values to compare | Today | Cost | Depends on | State | "
+                      "What we know |", "|---|---|---|---|---|---|---|"]
+        lines.append(f"| {x['choice']} | {x['values']} | {x['today']} | {x['cost']} | {', '.join(need)} | {state} | "
+                     f"{x['known']} |")
+    with open(path, "w", newline="") as f:
+        out = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
+        out.writeheader()
+        out.writerows(rows)
+    return lines
+
+
 def answers(name: str) -> list[tuple[str, str, str, str]]:
     """Every kept answer, newest first: day, data, script, key line."""
     out = []
@@ -81,6 +120,7 @@ def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--run", nargs="*", default=[], choices=[*QUICK, "stale", "all"])
+    p.add_argument("--measured", nargs="*", default=[], metavar="CHOICE")
     a = p.parse_args()
     data = version()
 
@@ -105,6 +145,10 @@ def main() -> None:
               "|---|---|---|---|"]
     with open("docs/tests/long.csv") as f:
         lines += [f"| {x['question']} | {x['answer']} | {x['state']} | {x['where']} |" for x in csv.DictReader(f)]
+    lines += ["", "## Every choice of method that may change the final model", "", "Filled by hand in "
+              "`docs/tests/choices.csv`. Free: measured on forecasts already made. Paid: needs a training. "
+              "The order of the campaign is in the "
+              "[DVT](DVT.md), section 10.", *choices(a.measured)]
     with open("docs/TESTS.md", "w") as f:
         f.write("\n".join(lines) + "\n")
     print("out of date:", [n for n in QUICK if stale(n)] or "none")

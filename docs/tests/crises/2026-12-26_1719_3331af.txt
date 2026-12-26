@@ -1,0 +1,19 @@
+data 3331af script fc567c seconds 6
+1. agreement with the links of the fall
+fall | stocks | two years | fading | previous falls | 3/4 two years + 1/4 falls | 3/4 fading + 1/4 falls
+2008 | 853 | 0.543 | 0.535 | 0.356 | 0.557 | 0.544
+2011 | 771 | 0.450 | 0.478 | 0.450 | 0.486 | 0.485
+2015-2016 | 696 | 0.595 | 0.621 | 0.455 | 0.611 | 0.625
+end of 2018 | 770 | 0.474 | 0.505 | 0.401 | 0.499 | 0.514
+2020 | 801 | 0.199 | 0.204 | 0.183 | 0.207 | 0.212
+2022 | 851 | 0.594 | 0.657 | 0.425 | 0.594 | 0.649
+2025 | 871 | 0.470 | 0.496 | 0.292 | 0.470 | 0.479
+mean of the falls | | 0.475 | 0.500 | 0.366 | 0.489 | 0.501
+mean of 31 calm quarters | | 0.420 | 0.436 | 0.325 | 0.424 | 0.431
+
+2. how far a group stands out, in spreads (found above 2)
+kind of risk | average | fading | library
+always there | 6.5 | 1.6 | 0.2
+one day in four | 7.1 | 2.1 | 0.4
+one quarter, three years ago | 6.8 | 0.1 | 13.4
+KEY links of a fall foreseen by: two years 0.475, fading 0.500, previous falls 0.366, 3/4 fading and 1/4 falls 0.501 (calm: 0.420, 0.436, 0.325, 0.431); seen by average, fading, library: always there 6.5, 1.6, 0.2; one day in four 7.1, 2.1, 0.4; one quarter, three years ago 6.8, 0.1, 13.4

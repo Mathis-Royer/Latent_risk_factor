@@ -18,3 +18,7 @@ date,study,question,trials,years looked at,where
 2026-12-26,latent,planted risks in invented markets (nothing trained),10,invented,docs/latent/planted.py
 2026-12-26,latent,upper bound again: eight cases of market and size and limits (nothing trained),56,2003-2026,docs/latent/upper_bound.py
 2026-12-26,latent,map of exposures and risks near a known group (nothing trained),1,2005-2025,docs/latent/heatmap.py
+2026-12-26,latent,weak lasting risks against strong rare ones: memories (nothing trained),8,2008-2025 and invented,docs/latent/crises.py
+2026-12-26,latent,number of distinct risks over a century (nothing trained),2,1927-2026,docs/latent/lifetimes.py
+2026-12-26,latent,known groups as combinations of risks (nothing trained),4,2005-2025,docs/latent/naming.py
+2026-12-26,latent,portfolios even on the map of PCA (nothing trained),7,2003-2026,docs/latent/portfolio_map.py
