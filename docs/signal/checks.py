@@ -2,6 +2,7 @@
 
     python docs/signal/checks.py published  # what the published signals earned, before and after 2014, before costs
     python docs/signal/checks.py luck       # how good the best of them would look if none was worth anything
+    python docs/signal/checks.py hindsight  # how flattering the development years are: most signals were found on them
     python docs/signal/checks.py abroad     # do the families that still pay in America pay elsewhere?
     python docs/signal/checks.py simple     # the plainest portfolios of these families, with their costs
     python docs/signal/checks.py giants     # does a gain come from a few companies or from many? (after `forecast`)
@@ -28,7 +29,8 @@ import pyarrow.parquet as pq
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
-from src.returns.monthly import START, Base, month  # noqa: E402
+from src.returns.models import apply, linear, moments  # noqa: E402
+from src.returns.monthly import LEARN, START, Base, month  # noqa: E402
 from src.risknet.backtest import trading_cost  # noqa: E402
 from src.risknet.data import Market  # noqa: E402
 
@@ -110,6 +112,25 @@ def luck(a: argparse.Namespace) -> None:
     trust = spread ** 2 / (spread ** 2 + error[i] ** 2)
     print(f"true gains: {mean:+.1f} % a year on average, spread {spread:.1f}. Cash profitability shows {seen[i]:+.1f}, "
           f"believe {mean + trust * (seen[i] - mean):+.1f}, give or take {trust ** 0.5 * error[i]:.1f}")
+
+
+def hindsight(a: argparse.Namespace) -> None:
+    """Linear model learned every January, development years: every signal, then those already published that year."""
+    base = Base(a.base)
+    m = moments(base, base.target())
+    print("years | signals allowed | minus index, % a year (t) | minus same size (t) | Sharpe")
+    for y0, y1 in ((1994, 2004), (2004, 2014)):
+        k0, k1 = month(y0) - 1, month(y1) - 1
+        for name in ("all 209", "already published"):
+            score = np.zeros(len(base.stock), np.float32)
+            for y in range(y0, y1):
+                now, then = month(y) - 1, month(y + 1) - 1
+                use = np.ones(len(base.names), bool) if name == "all 209" else base.published < y
+                w = linear(m, np.arange(LEARN, now), [0], use)
+                score[base.start[now]:base.start[then]] = apply(base, w, now, then)
+            x = indicators(follow(base, score, k0, k1), index(base, k0, k1)["ret"], base.next_bill[k0:k1])
+            print(f"{y0}-{y1 - 1} | {name} | {x['minus index']:+.1f} ({x['t index']:+.1f}) | "
+                  f"{x['minus same size']:+.1f} ({x['t same size']:+.1f}) | {x['sharpe']:.2f}")
 
 
 def abroad(a: argparse.Namespace) -> None:
@@ -259,7 +280,7 @@ def missing(a: argparse.Namespace) -> None:
 def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    todo = {f.__name__: f for f in (published, luck, abroad, simple, giants, weekly, missing)}
+    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, giants, weekly, missing)}
     p.add_argument("action", choices=todo)
     p.add_argument("--base", default="data/panels/monthly.npz")
     p.add_argument("--market", default="data/panels/market.npz")
