@@ -1,0 +1,65 @@
+first, last window 2016-01-04 2026-07-15 2026-10-12
+missing 6747
+empty 40
+clipped 16
+twin none 0.172161
+vaelocal none 0.151817
+vaelocal sim 0.147292
+vaelocal real 0.148554
+direct 0.153481
+vaelocal none s0 0.155776
+real_only 0.163296
+mix 0.154154
+PCA 0.236267
+weight_distance 0.414579
+twin none - vaelocal none +0.020345 t=+6.39 HAC=+4.11 CI4=[+0.010799,+0.029310] positive=39/43
+  lag 1 correlation 0.6425528375710874
+  fold means [-0.000882, 0.014251, 0.02844]
+  _raw +0.007005 t=+1.21 HAC=+1.61 CI4=[-0.002050,+0.015684] positive=29/43
+  _past_clip +0.019252 t=+4.77 HAC=+6.52 CI4=[+0.013216,+0.025443] positive=37/43
+  _future_uncapped +0.018467 t=+5.48 HAC=+3.50 CI4=[+0.008116,+0.027862] positive=38/43
+  _filtered +0.020737 t=+6.46 HAC=+4.14 CI4=[+0.011132,+0.029803] positive=39/43
+  _equal -0.046660 t=-0.78 HAC=-0.88 CI4=[-0.164145,+0.049077] positive=21/43
+  _iv -0.044379 t=-0.66 HAC=-0.74 CI4=[-0.178481,+0.059471] positive=22/43
+  _linear_w +0.109961 t=+1.26 HAC=+1.50 CI4=[-0.016025,+0.283639] positive=18/43
+  _vae_w -0.040830 t=-0.73 HAC=-0.76 CI4=[-0.162048,+0.036606] positive=23/43
+vaelocal none - vaelocal sim +0.004524 t=+3.80 HAC=+2.55 CI4=[+0.001556,+0.008093] positive=31/43
+  lag 1 correlation 0.4997264207834126
+  fold means [0.011398, 0.009293, 0.001074]
+  _raw -0.002147 t=-0.74 HAC=-0.78 CI4=[-0.008245,+0.003004] positive=23/43
+  _past_clip +0.000918 t=+0.65 HAC=+0.66 CI4=[-0.001817,+0.003639] positive=27/43
+  _future_uncapped +0.004455 t=+3.51 HAC=+2.35 CI4=[+0.001318,+0.008336] positive=30/43
+  _filtered +0.004675 t=+3.90 HAC=+2.62 CI4=[+0.001681,+0.008242] positive=31/43
+  _equal +0.119965 t=+1.42 HAC=+1.57 CI4=[+0.015600,+0.294776] positive=26/43
+  _iv +0.147228 t=+1.33 HAC=+1.48 CI4=[+0.011802,+0.374914] positive=23/43
+  _linear_w +0.142052 t=+1.17 HAC=+1.30 CI4=[-0.005178,+0.388016] positive=19/43
+  _vae_w +0.186595 t=+1.24 HAC=+1.38 CI4=[+0.002524,+0.495224] positive=18/43
+vaelocal none - vaelocal real +0.003262 t=+1.76 HAC=+1.45 CI4=[-0.000997,+0.007985] positive=28/43
+  lag 1 correlation 0.47582811821543225
+  fold means [0.010986, -0.001443, 0.002368]
+  _raw +0.011692 t=+3.56 HAC=+3.77 CI4=[+0.005763,+0.018035] positive=28/43
+  _past_clip +0.005698 t=+2.45 HAC=+2.73 CI4=[+0.001634,+0.009999] positive=25/43
+  _future_uncapped +0.004255 t=+2.18 HAC=+1.80 CI4=[-0.000129,+0.009248] positive=28/43
+  _filtered +0.003288 t=+1.75 HAC=+1.44 CI4=[-0.001022,+0.008050] positive=27/43
+  _equal -0.072652 t=-1.00 HAC=-1.09 CI4=[-0.223653,+0.031700] positive=27/43
+  _iv -0.114810 t=-1.05 HAC=-1.15 CI4=[-0.342598,+0.037002] positive=28/43
+  _linear_w -0.153422 t=-1.05 HAC=-1.15 CI4=[-0.452670,+0.019378] positive=24/43
+  _vae_w -0.099613 t=-1.11 HAC=-1.22 CI4=[-0.283174,+0.003011] positive=21/43
+vaelocal real - vaelocal sim +0.001262 t=+0.66 HAC=+0.54 CI4=[-0.003379,+0.005787] positive=22/43
+  lag 1 correlation 0.3894484476382812
+  fold means [0.000412, 0.010736, -0.001293]
+  _raw -0.013839 t=-2.59 HAC=-2.83 CI4=[-0.024316,-0.004915] positive=19/43
+  _past_clip -0.004780 t=-1.56 HAC=-1.58 CI4=[-0.010889,+0.000953] positive=23/43
+  _future_uncapped +0.000200 t=+0.10 HAC=+0.08 CI4=[-0.004583,+0.004857] positive=21/43
+  _filtered +0.001387 t=+0.71 HAC=+0.58 CI4=[-0.003353,+0.006001] positive=22/43
+  _equal +0.192617 t=+1.25 HAC=+1.38 CI4=[-0.001132,+0.510387] positive=20/43
+  _iv +0.262038 t=+1.21 HAC=+1.34 CI4=[-0.008536,+0.709545] positive=17/43
+  _linear_w +0.295474 t=+1.12 HAC=+1.23 CI4=[-0.010736,+0.834045] positive=19/43
+  _vae_w +0.286208 t=+1.20 HAC=+1.33 CI4=[+0.011230,+0.769536] positive=22/43
+direct - vaelocal none s0 -0.002296 t=-1.21 HAC=-0.92 CI4=[-0.007416,+0.002279] positive=18/43
+twin none - real_only +0.008865 t=+7.31 HAC=+4.94 CI4=[+0.005513,+0.012151] positive=37/43
+vaelocal none - mix -0.002337 t=-1.14 HAC=-0.76 CI4=[-0.007543,+0.004030] positive=14/43
+twin none half logdet, mean quadratic ratio -0.30121239257833393 0.9467477837908796
+vaelocal none half logdet, mean quadratic ratio -0.39128139314968685 1.0861960015759269
+vaelocal sim half logdet, mean quadratic ratio -0.3967911776718736 1.0881670910141739
+vaelocal real half logdet, mean quadratic ratio -0.35742832751326187 1.0119656440720088

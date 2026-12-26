@@ -1,0 +1,35 @@
+days 999 mean annual bill 0.047246846846846866
+lag 0 name | Sharpe full, cash | staged costs vs aggregate (bp/yr) | days >1% in missing names
+equal weight               +0.7083 +0.4307 12.04 12.14   0 max=0.93%
+value/growth etc.          +0.5682 +0.4385 35.40 36.16 409 max=11.75%
+PCA                        +0.7955 +0.6771 42.76 44.35 584 max=10.66%
+linear                     +0.5148 +0.3705 38.15 39.24 381 max=10.11%
+VAE                        +0.4487 +0.2470 34.46 35.58 526 max=9.86%
+VAE trained on portfolio   +0.1925 -0.0182 34.34 35.09 470 max=10.00%
+network alone              +0.3915 +0.2084 30.19 30.61 198 max=4.12%
+max absolute difference from archive across all daily series 3.5303969787335923e-06
+largest difference by series {'equal weight': 0.0, 'value/growth etc.': 0.0, 'PCA': 0.0, 'linear': 0.0, 'VAE': 1.3e-06, 'VAE trained on portfolio': 3.53e-06, 'network alone': 0.0, 'equal weight + cash': 0.0, 'value/growth etc. + cash': 0.0, 'PCA + cash': 0.0, 'linear + cash': 0.0, 'VAE + cash': 8.2e-07, 'VAE trained on portfolio + cash': 2.28e-06, 'network alone + cash': 0.0}
+test 1 block 21 [-0.1443 -0.3241  0.0167]
+test 1 block 63 [-0.1443 -0.3179  0.001 ]
+test 2 block 21 [-0.1235 -0.6774  0.4071]
+test 2 block 63 [-0.1235 -0.6297  0.3312]
+test 3 block 21 [-0.3378 -1.4186  0.6869]
+test 3 block 63 [-0.3378 -1.34    0.6436]
+test 4 block 21 [-0.0662 -0.5824  0.4289]
+test 4 block 63 [-0.0662 -0.5489  0.3576]
+lag 1 name | Sharpe full, cash | staged costs vs aggregate (bp/yr) | days >1% in missing names
+equal weight               +0.7083 +0.4307 12.04 12.14   0 max=0.93%
+value/growth etc.          +0.5864 +0.4682 35.10 35.87 404 max=10.69%
+PCA                        +0.8287 +0.6956 41.17 42.62 549 max=10.61%
+linear                     +0.5150 +0.3671 38.45 39.50 413 max=10.11%
+VAE                        +0.4146 +0.2010 34.67 35.68 476 max=10.07%
+VAE trained on portfolio   +0.2347 +0.0143 34.54 35.30 425 max=10.00%
+network alone              +0.4040 +0.2197 29.96 30.38 198 max=4.18%
+test 1 block 21 [-0.1479 -0.3239  0.0077]
+test 1 block 63 [-0.1479 -0.3138 -0.0109]
+test 2 block 21 [-0.1661 -0.6946  0.3576]
+test 2 block 63 [-0.1661 -0.6551  0.2967]
+test 3 block 21 [-0.3412 -1.4101  0.6754]
+test 3 block 63 [-0.3412 -1.3535  0.6687]
+test 4 block 21 [-0.1005 -0.5931  0.3768]
+test 4 block 63 [-0.1005 -0.5723  0.3192]

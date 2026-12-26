@@ -1,0 +1,12 @@
+2023-11-02 twin none stale sleeve purchases [('ATVI', 0.05)]
+2023-11-02 vaelocal none stale sleeve purchases [('ATVI', 0.05)]
+2024-12-04 twin none stale sleeve purchases [('MRO', 0.0176)]
+2024-12-04 vaelocal none stale sleeve purchases [('MRO', 0.0499)]
+2025-07-10 vaelocal none stale sleeve purchases [('X', 0.032)]
+2026-09-10 twin none stale sleeve purchases [('WBS', 0.0037)]
+2026-09-10 vaelocal none stale sleeve purchases [('WBS', 0.0482)]
+2026-10-09 twin none stale sleeve purchases [('WBD', 0.05)]
+twin none dates, dates with ended names, dates buying >10bp of ended names, maximum buy share of sleeve 48 25 4 0.04999999795303186
+means: count near cap, half L1 vs 240 steps, effective names [18.5         0.03249273 20.57167681]
+vaelocal none dates, dates with ended names, dates buying >10bp of ended names, maximum buy share of sleeve 48 25 4 0.04999993738124502
+means: count near cap, half L1 vs 240 steps, effective names [18.1875     0.0323078 20.7698948]
