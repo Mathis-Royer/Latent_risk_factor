@@ -29,7 +29,8 @@ class Batch:
     day: torch.Tensor  # (B, LONG, N_DAY) market-wide situation on each past day
     x: torch.Tensor  # (B, n, len(FEATURES)) cross-sectional ranks in [-1, 1]
     state: torch.Tensor  # (B, N_STATE) market-wide situation now
-    y: torch.Tensor  # (B, HORIZON, n) future returns, each stock scaled to unit variance; for the loss only
+    y: torch.Tensor  # (B, HORIZON, n) returns to explain, each stock scaled to unit variance; for the loss only
+    old: torch.Tensor | None = None  # (B, 2, movements, n) strong movements of all the past quarters, and years
 
 
 class Market:
@@ -134,37 +135,94 @@ class Market:
                              last[:, 1].mean() * 3 - 3, torch.tensor(len(u) / 1500 - 1.0)])
         return torch.stack(cols, 1), state
 
-    def batch(self, grid: np.ndarray, stocks: list[np.ndarray]) -> Batch:
+    def remember(self) -> None:
+        """
+        Build the library of old movements: each quarter apart (8 at most), then each year apart (32 at most).
+
+        A movement is kept when it exceeds what pure noise of the same size gives, and its strength above that never
+        fades. It is written as exposures of the stocks, so that a link of memory is a product of two of them.
+        """
+        self.book = []
+        for days, most in ((63, 8), (252, 32)):
+            pages, ends = [], np.arange(days, self.T + 1, days)
+            for end in ends:
+                a, page = end - days, torch.zeros(most, len(self.permno))
+                who = np.flatnonzero(np.isfinite(self.ret[a:end]).mean(0) > 0.9)
+                if len(who) > 100:
+                    z = self.e[a + LONG:end + LONG, torch.tensor(who, device=self.e.device)].cpu().double()
+                    f = z.mean(1, keepdim=True)
+                    z = z - f @ (f.T @ z) / f.pow(2).sum()
+                    z = (z - z.mean(0)) / (z.std(0) + 1e-3)
+                    lam, u = torch.linalg.eigh(z @ z.T / days)
+                    strong = lam[-most:].flip(0) > 1.05 * (1 + (len(who) / days) ** 0.5) ** 2
+                    lam, u = lam[-most:].flip(0)[strong], u[:, -most:].flip(1)[:, strong]
+                    page[:len(lam), who] = ((z.T @ u / days ** 0.5) * (1 - 1 / lam).sqrt()).T.float()
+                pages.append(page)
+            self.book.append((torch.tensor(ends, device=self.device), torch.stack(pages).to(self.device)))
+
+    def _old(self, ks: torch.Tensor, i: torch.Tensor) -> torch.Tensor:
+        """Exposures (B, 2, movements, n) of the stocks i to the movements that ended by the rows ks."""
+        out = []
+        for ends, pages in self.book:
+            part = torch.stack([pages[:, :, one] * (ends <= k)[:, None, None] for k, one in zip(ks, i)]).flatten(1, 2)
+            out.append(nn_pad(part, 1088))
+        return torch.stack(out, 1)
+
+    def batch(self, grid: np.ndarray, stocks: list[np.ndarray], after: int = 0) -> Batch:
         """
         Inputs and targets of several dates.
 
+        With `after`, the target is no longer the future: the window of returns goes on for HORIZON + after days, and
+        the first HORIZON of them are hidden (zero) and become the target. The model then draws the map of a period that
+        it sees on both sides. Descriptions of the stocks and the library stop before the hidden days.
+
         :param grid (np.ndarray): Grid positions (B,)
         :param stocks (list[np.ndarray]): For each date, positions in the universe of that date; same number everywhere
+        :param after (int): 0 = the target follows the window; else days seen after the hidden ones
 
         :return batch (Batch): Tensors on the device
         """
         ks = torch.tensor(self.reb[grid], device=self.device)
         p = torch.tensor(np.stack(stocks), device=self.device)
         i = torch.tensor(np.take_along_axis(self.universe[grid], np.stack(stocks), 1), device=self.device)
-        rows = ks[:, None] + torch.arange(LONG, device=self.device)
+        shift = HORIZON + after if after else 0
+        rows = ks[:, None] + shift + torch.arange(LONG, device=self.device)
         ahead = (ks[:, None] + LONG + torch.arange(HORIZON, device=self.device)).clamp(max=len(self.r) - 1)
         y = self.r[ahead[:, :, None], i[:, None]]
         y = (y / (y.pow(2).sum(1, keepdim=True) / (y != 0).sum(1, keepdim=True).clamp(min=21)).sqrt()
              .clamp(min=1e-4)).clamp(-5, 5)
         g = torch.tensor(grid, device=self.device)
-        return Batch(self.e[rows[:, :, None], i[:, None]], self.night[rows[:, :, None], i[:, None]],
-                     self.day[rows, 0], self.day[rows], self.x[g[:, None], p].float(), self.state[g], y)
+        e, night, day = self.e[rows[:, :, None], i[:, None]], self.night[rows[:, :, None], i[:, None]], self.day[rows]
+        if after:
+            hidden = slice(LONG - shift, LONG - after)
+            e[:, hidden], night[:, hidden], day[:, hidden] = 0, 0, 0
+        return Batch(e, night, day[:, :, 0], day, self.x[g[:, None], p].float(), self.state[g], y,
+                     self._old(ks, i) if hasattr(self, "book") else None)
 
-    def draw(self, grid: np.ndarray, n_dates: int, n_stocks: int, rng: np.random.Generator, top: int = 0) -> Batch:
-        """Random dates among `grid`, random stocks at each date (`top` = only the most traded), never held-out ones."""
+    def draw(self, grid: np.ndarray, n_dates: int, n_stocks: int, rng: np.random.Generator, top: int = 0,
+             after: int = 0, few: int = 1) -> Batch:
+        """
+        Random dates among `grid`, random stocks at each date, never held-out ones.
+
+        :param top (int): Only the most traded; 0 = all
+        :param after (int): See batch
+        :param few (int): One company in `few` is known to the model, always the same ones
+        """
         dates = rng.choice(grid, n_dates, replace=len(grid) < n_dates)
-        ok = [np.flatnonzero(~self.witness[self.members(g)[:top or None]]) for g in dates]
+        known = ~self.witness & (self.permno * 1597334677 % 2 ** 32 % few == 0)
+        ok = [np.flatnonzero(known[self.members(g)[:top or None]]) for g in dates]
         n = min(n_stocks, *map(len, ok))
-        return self.batch(dates, [rng.choice(x, n, replace=False) for x in ok])
+        return self.batch(dates, [rng.choice(x, n, replace=False) for x in ok], after)
 
     def whole(self, g: int) -> Batch:
         """Every stock that may be held at one grid position."""
         return self.batch(np.array([g]), [np.arange(len(self.members(g)))])
+
+
+def nn_pad(x: torch.Tensor, size: int) -> torch.Tensor:
+    """Movements (B, m, n) completed with empty ones up to `size`; the oldest ones leave if there are more."""
+    x = x[:, -size:]
+    return torch.cat([x, x.new_zeros(len(x), size - x.shape[1], x.shape[2])], 1)
 
 
 def _expected_variance(r: np.ndarray, traded: np.ndarray, half_life: float = 33) -> np.ndarray:

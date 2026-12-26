@@ -27,6 +27,8 @@ class Recipe:
     rate_body: float = 1e-3
     weight_decay: float = 1e-3
     top: int = 0  # learn from the most traded stocks only; 0 = all
+    after: int = 0  # 0: learn from the days that follow; else from hidden days, this many days being seen after them
+    few: int = 1  # learn from one company in `few`
     even: bool = False  # every day of the target counts the same, however agitated
 
 
@@ -54,6 +56,9 @@ def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int
     for name, value in (start or {}).items():
         if name in own:  # inputs the linear model does not have come last and stay at zero
             own[name][tuple(slice(size) for size in value.shape)] = value
+    if start and cfg.library:  # the two kernels of memory sit before the two last weights, and start small
+        old, new = start["mix"], own["mix"]
+        new[len(old) - 2:len(old)], new[len(old):] = float(old.min()) - 1, old[-2:]
     heads = [p for n, p in model.named_parameters() if n.startswith(("mix", "skip", "load", "memory.load"))]
     body = [p for n, p in model.named_parameters() if not n.startswith(("mix", "skip", "load", "memory.load"))]
     groups = [{"params": heads}] + ([{"params": body}] if body else [])
@@ -67,12 +72,12 @@ def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int
         for group, rate in zip(opt.param_groups, (recipe.rate_heads, recipe.rate_body)):
             group["lr"] = rate * min(1, i / 100) * 0.5 * (1 + math.cos(math.pi * i / recipe.steps))
         model.train()
-        b = market.draw(grid, recipe.dates, recipe.stocks, rng, recipe.top)
+        b = market.draw(grid, recipe.dates, recipe.stocks, rng, recipe.top, recipe.after, recipe.few)
         out = model(b, sample=True)
         error = gaussian_loss(out.C, b.y).mean()
         loss = gaussian_loss(out.C, b.y, even=True).mean() if recipe.even else error
         if cfg.sample:
-            loss = loss + out.kl.sum(1).mean() / (b.y.shape[1] * b.y.shape[2])
+            loss = loss + cfg.kl_weight * out.kl.sum(1).mean() / (b.y.shape[1] * b.y.shape[2])
         if cfg.student:
             loss = student_bound(out, model.get_parameter("load_tail_risk"), b.y).mean()
         opt.zero_grad()

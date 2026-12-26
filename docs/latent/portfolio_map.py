@@ -67,17 +67,18 @@ def quadratic(b: np.ndarray, own: np.ndarray, rounds: int = 400) -> np.ndarray:
     return x
 
 
-def even(b: np.ndarray, own: np.ndarray, x: np.ndarray, rounds: int = 400) -> np.ndarray:
-    """Highest entropy of the shares, starting from x, then the least own risk among near ties."""
+def even(b: np.ndarray, own: np.ndarray, x: np.ndarray, rounds: int = 400, aim: np.ndarray | None = None) -> np.ndarray:
+    """Shares nearest to `aim` (default: all equal, the highest entropy), starting from x."""
+    aim = np.full(b.shape[1], 1 / b.shape[1]) if aim is None else aim / aim.sum()
     best, high = x, -1.0
     for i in range(rounds):
         e = b.T @ x
         c = e ** 2 + 1e-12
         q = c / c.sum()
-        h = -(q * np.log(q)).sum()
+        h = -(q * np.log(q / aim)).sum()
         if h > high:
             best, high = x, h
-        slope = -(b @ (2 * e * (np.log(q) + h))) / c.sum() - 2 * own * x / (own @ x ** 2) * 0.05
+        slope = -(b @ (2 * e * (np.log(q / aim) + h))) / c.sum() - 2 * own * x / (own @ x ** 2) * 0.05
         x = project(x + 0.02 * (1 - 0.9 * i / rounds) * slope / (np.abs(slope).max() + 1e-12) * CAP * 4)
     return best
 

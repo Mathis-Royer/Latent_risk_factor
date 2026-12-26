@@ -11,6 +11,7 @@ latent = K     everything goes through K risks; with `links`, what they leave ou
 sample         the exposures to the K risks are drawn at random with a cost of information: a VAE
 state          True: the situation of the market may also change the weights and the level of common risk. False: that
                level follows past levels through two numbers, and only differences between stocks are learned
+library        also reads the strong movements of the whole past, quarter by quarter and year by year, never faded
 cleaner        another published idea (Bongiorno, Manolakis and Mantegna, 2025): keep the directions of the past, let a
                recurrent network rewrite how much risk each one carries; nothing else is used
 student        the hidden variables are the daily returns of the K risks instead, with fat tails, as in NeuralFactors
@@ -42,6 +43,8 @@ class Config:
     sample: bool = False
     student: bool = False
     cleaner: bool = False
+    library: bool = False  # two more kernels: strong movements of every past quarter, of every past year
+    kl_weight: float = 1.0  # cost of information of a VAE; 1 = the textbook
     width: int = 32
     n_heads: int = 4
     n_layers: int = 2
@@ -161,6 +164,17 @@ def n_fixed(scales: tuple[str, ...]) -> int:
     return len(scales) * (2 + len(RANKS["long"]) + len(RANKS["year"])) + 3
 
 
+def library_kernels(b: Batch) -> torch.Tensor:
+    """Links of memory (B, 2, n, n): shared old movements, brought near zero for a stock that has shown little."""
+    if b.old is None:
+        raise ValueError("call Market.remember() first")
+    K = b.old.transpose(2, 3) @ b.old
+    own = torch.diagonal(K, dim1=2, dim2=3)
+    size = (own + own.mean(2, keepdim=True) * 0.25 + 1e-3).rsqrt()
+    K = K * size[:, :, :, None] * size[:, :, None]
+    return K + torch.diag_embed(1 - torch.diagonal(K, dim1=2, dim2=3))
+
+
 class Memory(nn.Module):
     """Decides how much every past day counts, and how much of the noise to cut, instead of fixed windows and ranks.
 
@@ -260,6 +274,7 @@ class RiskNet(nn.Module):
         if cfg.memory == "learned":
             self.memory = Memory(cfg.n_memories, len(cfg.scales), cfg.state)
             self.n_kernels, n_beta = 3 * cfg.n_memories * len(cfg.scales), cfg.n_memories * len(cfg.scales)
+        self.n_kernels += 2 * cfg.library
         self.mix = nn.Parameter(torch.zeros(self.n_kernels + 2))  # kernels, resemblance, "no link"
         self.mix_beta = nn.Parameter(torch.zeros(n_beta))
         self.mix_level = nn.Parameter(torch.tensor(1.0))  # how much of the past level of common risk will last
@@ -302,6 +317,8 @@ class RiskNet(nn.Module):
         else:
             with torch.no_grad():
                 kernels, betas = seen or fixed_kernels(b, cfg.scales)
+        if cfg.library:
+            kernels = torch.cat([kernels, library_kernels(b)], 1)
         n = b.x.shape[1]
         state = b.state if cfg.state else torch.zeros_like(b.state)
         about = torch.cat([b.x, state[:, None].expand(-1, n, -1)], 2) if cfg.state else b.x
@@ -315,7 +332,10 @@ class RiskNet(nn.Module):
                 h = layer(h, bias[:, i * cfg.n_heads:(i + 1) * cfg.n_heads])
             q, k = self.sharp(h).reshape(len(h), n, 2, cfg.n_heads, 8).permute(2, 0, 3, 1, 4)
             near = torch.softmax(q @ k.transpose(2, 3) / 8 ** 0.5 + bias[:, -cfg.n_heads:], -1)
-            smooth = near @ kernels[:, :1] @ near.transpose(2, 3)
+            base = kernels[:, :1]
+            if cfg.library:  # the last neighbourhood reads the memory: a stock inherits the past of those like it
+                base = torch.cat([base.expand(-1, cfg.n_heads - 1, -1, -1), kernels[:, -2:-1]], 1)
+            smooth = near @ base @ near.transpose(2, 3)
             size = torch.diagonal(smooth, dim1=2, dim2=3).clamp(min=1e-6).rsqrt()
             size = torch.sigmoid(self.load_amp(h)).transpose(1, 2) * size
             parts = torch.cat([kernels, smooth * size[:, :, :, None] * size[:, :, None, :]], 1)

@@ -16,7 +16,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.risknet.data import Market  # noqa: E402
+from src.risknet.data import HORIZON, Market  # noqa: E402
 from src.risknet.model import Config  # noqa: E402
 from src.risknet.train import Recipe, fit  # noqa: E402
 
@@ -42,6 +42,11 @@ TRIALS = {
     "everything": Config(memory="learned", state=True),
     "wide": Config(width=96, n_heads=8),
     "bottleneck": Config(latent=64),
+    # Pilot (docs/pilot/protocol.md)
+    "risks16": Config(latent=16),
+    "risks250": Config(latent=250),
+    "library": Config(library=True),
+    "vaelight": Config(latent=64, sample=True, kl_weight=0.05),
 }
 LINEAR = Recipe(steps=500, rate_heads=1e-2)
 
@@ -59,15 +64,19 @@ def main() -> None:
     p.add_argument("--stocks", type=int, default=Recipe.stocks)
     p.add_argument("--first", default=FIRST, help="First date to learn from")
     p.add_argument("--top", type=int, default=Recipe.top, help="Learn from the most traded stocks only")
+    p.add_argument("--after", type=int, default=0, help="Learn from hidden days, this many being seen after them")
+    p.add_argument("--few", type=int, default=1, help="Learn from one company in this many")
     p.add_argument("--even", action="store_true", help="Agitated days count no more than the others")
     p.add_argument("--tag", default="", help="Added to the names, to tell trials apart")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else
                    "mps" if torch.backends.mps.is_available() else "cpu")
     a = p.parse_args()
     market = Market(a.market, a.device)
-    grid = market.grid(a.first, f"{a.before}-01-01")
+    grid = market.grid(a.first, f"{a.before}-01-01", horizon=HORIZON + a.after)
     arms = ARMS | TRIALS
-    recipe = Recipe(steps=a.steps, dates=a.dates, stocks=a.stocks, top=a.top, even=a.even)
+    recipe = Recipe(steps=a.steps, dates=a.dates, stocks=a.stocks, top=a.top, even=a.even, after=a.after, few=a.few)
+    if any(arms[x].library for x in a.arms):
+        market.remember()
     for seed in a.seeds:
         for arm in a.arms:
             cfg = arms[arm]
