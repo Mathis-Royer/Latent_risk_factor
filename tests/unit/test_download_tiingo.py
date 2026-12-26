@@ -56,6 +56,16 @@ def test_select_common_stocks_keeps_dead_and_drops_warrants() -> None:
     assert dt.select_common_stocks(df)["ticker"].tolist() == ["DEAD", "BRK-B"]
 
 
+def test_failed_companies_are_downloaded_too() -> None:
+    """Silicon Valley Bank ends as SIVBQ over the counter; a foreign line, a fund and a price in yuan stay out."""
+    rows = [("AAPL", "NASDAQ", "Stock", "USD"), ("SIVBQ", "PINK", "Stock", "USD"), ("ABCD", "EXPM", "Stock", "USD"),
+            ("SBNY", "PINK", "Stock", "USD"), ("NSRGY", "PINK", "Stock", "USD"), ("QQQ", "NASDAQ", "ETF", "USD"),
+            ("600000", "SHG", "Stock", "CNY")]
+    df = pd.DataFrame(rows, columns=["ticker", "exchange", "assetType", "priceCurrency"])
+    kept = {k: df["ticker"][dt.is_wanted(df, k)].tolist() for k in ("none", "likely", "all")}
+    assert kept == {"none": ["AAPL"], "likely": ["AAPL", "SIVBQ", "ABCD"], "all": ["AAPL", "SIVBQ", "ABCD", "SBNY"]}
+
+
 def test_corrupt_progress_is_kept_aside(tmp_path) -> None:  # type: ignore[no-untyped-def]
     """A truncated progress file must not crash the script nor be destroyed."""
     path = tmp_path / "p.json"

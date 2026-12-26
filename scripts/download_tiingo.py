@@ -84,6 +84,9 @@ WIKIPEDIA_SP500_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies
 
 VALID_EXCHANGES = {"NYSE", "AMEX", "NASDAQ", "NYSE ARCA", "NYSE MKT", "BATS"}
 
+# A company that fails ends over the counter, often under another symbol (Silicon Valley Bank: SIVBQ).
+OVER_THE_COUNTER = {"PINK", "EXPM", "OTCMKTS", "OTCGREY", "OTCBB", "OTCCE", "OTCQB", "OTCQX", "OTCD"}
+
 EXCHANGE_CODE_MAP: dict[str, int] = {
     "NYSE": 1,
     "NYSE ARCA": 1,
@@ -401,10 +404,30 @@ def fetch_sp500_tickers(sp500_file: str | None = None) -> set[str]:
     return normalized
 
 
+def is_wanted(df: pd.DataFrame, failed: str = "likely") -> pd.Series:
+    """
+    Stocks in dollars of the main American exchanges, and of those that left them because they failed.
+
+    Without the second group the files only hold survivors, which flatters every risky portfolio (data/findings.md).
+
+    :param df (pd.DataFrame): List of symbols published by Tiingo
+    :param failed (str): Over the counter, take "none", the "likely" failures (symbols in Q of bankrupt companies, and
+        the market reserved to experts), or "all" but the foreign companies (five letters ending in F or Y)
+
+    :return wanted (pd.Series): True for the symbols to download
+    """
+    ticker, exchange = df["ticker"].astype(str), df["exchange"]
+    counter = exchange.isin(list(OVER_THE_COUNTER)) & ~ticker.str.match(r"^[A-Z]{4}[FY]$")
+    likely = ticker.str.match(r"^[A-Z]{3,4}Q$") | (exchange == "EXPM")
+    dead = counter & {"none": False, "likely": likely, "all": True}[failed]
+    return (df["assetType"] == "Stock") & (df["priceCurrency"] == "USD") & (exchange.isin(list(VALID_EXCHANGES)) | dead)
+
+
 def fetch_supported_tickers(
     output_dir: str,
     sp500_first: bool = False,
     sp500_file: str | None = None,
+    failed: str = "likely",
 ) -> pd.DataFrame:
     """
     Download and filter the supported tickers list from Tiingo.
@@ -415,6 +438,7 @@ def fetch_supported_tickers(
     :param sp500_first (bool): If True, reorder tickers so S&P 500 constituents
         appear first. Non-SP500 tickers are appended after. A column
         ``is_sp500`` is added to the output DataFrame.
+    :param failed (str): See is_wanted
 
     :return tickers_df (pd.DataFrame): Filtered DataFrame with columns:
         ticker, exchange, assetType, priceCurrency, startDate, endDate, [is_sp500]
@@ -432,10 +456,7 @@ def fetch_supported_tickers(
         with zf.open(csv_name) as f:
             df = pd.read_csv(f)
 
-    # Filter: US equities only
-    df = pd.DataFrame(df[df["exchange"].isin(list(VALID_EXCHANGES))])
-    df = pd.DataFrame(df[df["assetType"] == "Stock"])
-    df = pd.DataFrame(df[df["priceCurrency"] == "USD"])
+    df = pd.DataFrame(df[is_wanted(df, failed)])
 
     # Drop rows without a ticker
     df = df.dropna(subset=["ticker"])
@@ -579,6 +600,7 @@ def phase_discovery(
     permno_mgr: PermnoManager,
     sp500_first: bool = False,
     sp500_file: str | None = None,
+    failed: str = "likely",
 ) -> pd.DataFrame:
     """
     Phase 1: Discover all US equity tickers (no rate limit).
@@ -587,11 +609,12 @@ def phase_discovery(
     :param permno_mgr (PermnoManager): Permno assignment manager
     :param sp500_first (bool): If True, reorder so SP500 tickers appear first
     :param sp500_file (str | None): Optional local CSV with SP500 tickers
+    :param failed (str): See is_wanted
 
     :return tickers_df (pd.DataFrame): Filtered tickers
     """
     tickers_df = fetch_supported_tickers(
-        output_dir, sp500_first=sp500_first, sp500_file=sp500_file,
+        output_dir, sp500_first=sp500_first, sp500_file=sp500_file, failed=failed,
     )
 
     # Assign permnos
@@ -1213,6 +1236,11 @@ def parse_args() -> argparse.Namespace:
         help="Download only common stocks listed long enough to enter the universe.",
     )
     parser.add_argument(
+        "--failed", type=str, default="likely", choices=["none", "likely", "all"],
+        help="Companies that left the main exchanges: bankrupt ones and the expert market (about 930 symbols), or "
+             "everything over the counter but foreign companies (about 8,200).",
+    )
+    parser.add_argument(
         "--merged-name", type=str, default="tiingo_us_equities.parquet",
         help="File name of the merged output (default: tiingo_us_equities.parquet)",
     )
@@ -1333,6 +1361,7 @@ def main() -> int:
             output_dir, permno_mgr,
             sp500_first=args.sp500_first,
             sp500_file=args.sp500_file,
+            failed=args.failed,
         )
     else:
         # Load existing tickers

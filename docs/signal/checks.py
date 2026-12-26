@@ -1,0 +1,179 @@
+"""Questions asked around the final test, to understand it. Run from the project root:
+
+    python docs/signal/checks.py published  # what the published signals earned, before and after 2014, before costs
+    python docs/signal/checks.py luck       # how good the best of them would look if none was worth anything
+    python docs/signal/checks.py abroad     # do the families that still pay in America pay elsewhere?
+    python docs/signal/checks.py simple     # the plainest portfolios of these families, with their costs
+    python docs/signal/checks.py missing    # how much the companies missing from the daily file flatter a portfolio
+
+`published` and `luck` need PredictorAltPorts_DecilesVW.parquet, from the same library as the monthly file. `abroad`
+needs files of the library of Jensen, Kelly and Pedersen, saved as data/external/jkp/cop_at.zip and so on, for instance
+https://jkpfactors.s3.amazonaws.com/public/[all_countries]_[cop_at]_[monthly]_[vw_cap].zip
+"""
+
+import argparse
+import csv
+import glob
+import io
+import os
+import sys
+import zipfile
+
+import numpy as np
+import pyarrow.parquet as pq
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+from src.returns.account import Rule, follow, index, indicators, t_stat  # noqa: E402
+from src.returns.monthly import START, Base, month  # noqa: E402
+
+DEVELOPED = "aus aut bel can che deu dnk esp fin fra gbr hkg irl isr ita jpn nld nor nzl prt sgp swe".split()
+FAMILIES = ("RealizedVol", "High52", "Mom12m", "CBOperProf")
+END = month(2025, 11)
+
+
+def gains(a: argparse.Namespace, base: Base) -> tuple[list[str], np.ndarray]:
+    """Monthly gain on the market, in % (months, signals), of the tenth that each published signal says to buy."""
+    t = pq.read_table(f"{a.library}/PredictorAltPorts_DecilesVW.parquet", columns=["signalname", "port", "date", "ret"],
+                      filters=[("port", "==", "10")])
+    names, column = np.unique(t["signalname"].to_numpy(zero_copy_only=False).astype(str), return_inverse=True)
+    date = t["date"].to_numpy().astype("datetime64[M]")
+    row, out = (date - np.datetime64(f"{START}-01")).astype(int), np.full((base.n_months, len(names)), np.nan)
+    ok = (row >= 0) & (row < base.n_months)
+    out[row[ok], column[ok]] = t["ret"].to_numpy()[ok]
+    return [str(x) for x in names], out - 100 * base.market[:, None]
+
+
+def published(a: argparse.Namespace) -> None:
+    """Average signal, best signals, and what an investor of December 2013 would have chosen."""
+    base = Base(a.base)
+    names, g = gains(a, base)
+    old, late, new = slice(month(1963, 7), month(2014)), slice(month(1995), month(2014)), slice(month(2014), None)
+    ok = (np.isfinite(g[old]).sum(0) >= 100) & (np.isfinite(g[new]).sum(0) >= 100)
+    names, g = [x for x, y in zip(names, ok) if y], g[:, ok]
+
+    def look(s: slice) -> tuple[np.ndarray, np.ndarray]:
+        x = [v[np.isfinite(v)] for v in g[s].T]
+        return np.array([12 * v.mean() for v in x]), np.array([t_stat(v, 0) for v in x])
+    (m_old, t_old), (m_new, t_new) = look(old), look(new)
+    for label, m, t in (("1963-2013", m_old, t_old), ("2014-2025", m_new, t_new)):
+        print(f"{label}: {len(m)} signals, {m.mean():+.1f} % a year on average, {100 * (m > 0).mean():.0f} % above "
+              f"zero, {(t > 2).sum()} with t > 2, {(t < -2).sum()} with t < -2")
+    good = t_old > 2
+    print(f"the {good.sum()} with t > 2 before 2014: {m_old[good].mean():+.1f}, then {m_new[good].mean():+.1f}")
+    about = {str(n): (str(k), int(y)) for n, k, y in zip(base.names, base.kind, base.published)}
+    chosen = [i for i in np.argsort(-t_old) if about.get(names[i], ("", 9999))[1] <= 2013][:10]
+    for label, s in (("1995-2013", late), ("2014-2025", new)):
+        y = np.nanmean(g[s][:, chosen], 1)
+        print(f"the ten best published by 2013, {label}: {12 * y.mean():+.1f} % a year (t {t_stat(y):+.1f})")
+    kind = np.array([about.get(n, ("Unknown", 0))[0] for n in names])
+    for k in np.unique(kind):
+        i = kind == k
+        print(f"  {k}: {i.sum()} signals, {m_old[i].mean():+.1f} then {m_new[i].mean():+.1f}")
+    best = [f"{names[i]} {m_new[i]:+.1f} (t {t_new[i]:.1f})" for i in np.argsort(-t_new)[:5]]
+    print("best after 2013:", ", ".join(best))
+
+
+def luck(a: argparse.Namespace) -> None:
+    """Blocks of six months drawn again after removing the mean of every signal: what the best one still shows."""
+    g = gains(a, Base(a.base))[1][month(2014):]
+    x = np.nan_to_num(g[:, np.isfinite(g).sum(0) >= 130])
+    rng, n = np.random.default_rng(0), len(x)
+
+    def t(z: np.ndarray) -> np.ndarray:
+        return z.mean(0) / z.std(0, ddof=1) * len(z) ** 0.5
+    empty, real = x - x.mean(0), t(x)
+    drawn = np.stack([t(empty[(rng.integers(0, n, n // 6 + 1)[:, None] + np.arange(6)).ravel()[:n] % n])
+                      for _ in range(4000)])
+    top = drawn.max(1)
+    print(f"{x.shape[1]} signals: best t {real.max():.2f}, {(real > 2).sum()} above 2")
+    print(f"if none was worth anything: best t {np.median(top):.2f} (median), {np.quantile(top, 0.95):.2f} (95 %), "
+          f"{(drawn > 2).sum(1).mean():.1f} above 2; the real best or more: {100 * (top >= real.max()).mean():.0f} %")
+    for k in (1, 5, 20, 60):
+        best = np.median([z[rng.choice(x.shape[1], k, replace=False)].max() for z in drawn])
+        print(f"best of {k} worthless signals: t {best:.2f}, or {best * 6 / (n / 12) ** 0.5:.1f} % a year when the "
+              "portfolio moves 6 % a year away from the index")
+
+
+def abroad(a: argparse.Namespace) -> None:
+    """Published families bought and sold short in every country, value weights, before costs, until December 2024."""
+    print("factor: America 1995-2013, 2014-2024 | 22 developed countries | the others; % a year (t)")
+    for path in sorted(glob.glob(f"{a.countries}/*.zip")):
+        with zipfile.ZipFile(path) as z, z.open(z.namelist()[0]) as f:
+            lines = [x for x in csv.DictReader(io.TextIOWrapper(f)) if float(x["n_stocks_min"]) >= 10]
+        place = {"usa": 0, **dict.fromkeys(DEVELOPED, 1)}
+        total, count = np.zeros((3, 40 * 12)), np.zeros((3, 40 * 12))
+        for x in lines:
+            k = (int(x["date"][:4]) - 1990) * 12 + int(x["date"][5:7]) - 1
+            if k >= 0 and len(x["location"]) == 3:
+                total[place.get(x["location"], 2), k] += float(x["ret"])
+                count[place.get(x["location"], 2), k] += 1
+        out = []
+        for y, n in zip(total, count):
+            for s in (slice(60, 288), slice(288, 420)):  # 1995-2013, 2014-2024
+                v = y[s][n[s] > 0] / n[s][n[s] > 0]
+                out.append(f"{1200 * v.mean():+.1f} ({t_stat(v):+.1f})")
+        print(f"{os.path.basename(path)[:-4]}: {', '.join(out[:2])} | {', '.join(out[2:4])} | {', '.join(out[4:])}")
+
+
+def simple(a: argparse.Namespace) -> None:
+    """Cash profitability and momentum, the two families that also pay in other countries, bought only."""
+    base = Base(a.base)
+    names = [str(x) for x in base.names]
+
+    def ranks(name: str) -> np.ndarray:
+        return base.signals[:, names.index(name)].astype(np.float32)
+    ties = 1e-3 * np.random.default_rng(0).random(len(base.stock))
+    score = {"cash profitability": ranks("CBOperProf"), "momentum": ranks("Mom12m"),
+             "both": ranks("CBOperProf") + ranks("Mom12m"), "calmest": ranks("RealizedVol")}
+    for y0, y1 in ((1994, 2004), (2004, 2014), (2014, 2026)):
+        k0, k1 = month(y0) - 1, min(month(y1) - 1, END)
+        m, bill = index(base, k0, k1), base.next_bill[k0:k1]
+        for q, f in score.items():
+            for power, how in ((0.5, "root of value"), (1.0, "value")):
+                x = indicators(follow(base, f + ties, k0, k1, Rule(power=power)), m["ret"], bill)
+                print(f"{y0}-{y1 - 1} {q}, by {how}: " + ", ".join(f"{n} {v:.2f}" for n, v in x.items()))
+
+
+def missing(a: argparse.Namespace) -> None:
+    """The same portfolios with every company listed for two years, and with those of the daily file only."""
+    base = Base(a.base)
+    with np.load(a.market) as z:
+        company, offset = z["company"], int((z["months"][0] - np.datetime64(f"{START}-01")).astype(int))
+    seen = np.isfinite(base.dollars)
+    born = np.where(seen.any(0), seen.argmax(0), base.n_months)
+    col = [[str(x) for x in base.names].index(n) for n in FAMILIES]
+    rows = []
+    for k in range(month(1998), END):
+        s = base.rows(k)
+        ok = (base.dollars[k, base.stock[s]] > 1e6) & (born[base.stock[s]] <= k - 24)
+        j, x = base.stock[s][ok], base.signals[s][ok].astype(float)[:, col]
+        here, r, w = np.isin(base.permno[j], company[k - offset]), base.next[k, j], base.value[k, j].astype(float)
+        out = [START + k // 12, r[here].mean() - r.mean(), w[here] @ r[here] / w[here].sum() - w @ r / w.sum()]
+        for v in (-x[:, 0], -x[:, 1], x[:, 2], x[:, 0], x[:, 3]):  # the signals say calm, near its high, risen, rich
+            q = v.argsort(kind="stable").argsort() * 5 // len(j) == 4
+            out.append(r[q & here].mean() - r[q].mean())
+        rows.append(out)
+    d = np.array(rows)
+    print("daily file minus every company, % a year (t): equal weights, by value, most volatile fifth, most fallen, "
+          "best past year, calmest, most profitable")
+    for y0, y1 in ((1998, 2007), (2008, 2013), (2014, 2025)):
+        part = d[(d[:, 0] >= y0) & (d[:, 0] <= y1), 1:]
+        print(y0, y1, "  ".join(f"{1200 * x.mean():+.1f} ({t_stat(x, 0):+.1f})" for x in part.T))
+
+
+def main() -> None:
+    """Command-line entry point."""
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    todo = {f.__name__: f for f in (published, luck, abroad, simple, missing)}
+    p.add_argument("action", choices=todo)
+    p.add_argument("--base", default="data/panels/monthly.npz")
+    p.add_argument("--market", default="data/panels/market.npz")
+    p.add_argument("--library", default="data/external/osap")
+    p.add_argument("--countries", default="data/external/jkp")
+    a = p.parse_args()
+    todo[a.action](a)
+
+
+if __name__ == "__main__":
+    main()
