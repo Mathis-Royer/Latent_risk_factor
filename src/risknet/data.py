@@ -63,6 +63,8 @@ class Market:
         for t in range(self.T):
             u = self.universe[max(rows[t], 0)]
             z = e[t, u[u >= 0]]
+            if not len(z):  # a young market: nothing to hold yet
+                continue
             day[t] = z.mean(), z.std(), np.abs(z).mean(), np.log(sd[t, u[u >= 0]]).mean()
 
         def pad(a: np.ndarray) -> torch.Tensor:  # empty days before the first one, so that every window exists

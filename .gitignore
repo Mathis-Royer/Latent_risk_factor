@@ -18,3 +18,5 @@ data/sp500_index.parquet
 diagnostic_export.zip
 .claude/settings.local.json
 data/external/
+# One file for every asset, rebuilt by scripts/build_world.py
+data/world.duckdb*

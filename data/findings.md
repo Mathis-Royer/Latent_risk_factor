@@ -9,10 +9,11 @@ to `data/not_companies.txt`.
 python -c "import numpy as np; print(np.load('data/panels/market.npz')['findings'])"
 ```
 
-## The two files that every study reads
+## The files that every study reads
 | File | Content | Built by | Use it for |
 |---|---|---|---|
 | `data/panels/market.npz` | 6,581 stocks, every day from 1995 to December 2026. Prices of Tiingo, downloaded on 25 and 26 December 2026 (`data/tiingo_v2/`), checked month by month against the other file | `scripts/build_market.py` | Risk, daily accounts, the portfolio of today |
+| `data/world.duckdb` | Every asset and market that we have, raw prices and cleaned returns side by side; grows with the download | `scripts/build_world.py` | China, funds, comparing markets; `src/world.py` turns any choice of assets into a daily file |
 | `data/panels/monthly.npz` | Every ordinary share listed in America, **dead ones included**, every month from 1963 to November 2025: returns, company values, dollars traded, 209 published signals | `scripts/build_monthly.py` | Judging any forecast of returns |
 
 The monthly file comes from the free public library of Chen and Zimmermann, release of October 2026, computed from the CRSP and
@@ -45,19 +46,24 @@ None of these files is in git.
 | The year 1996 is wrong for one stock-month in three: prices dated a few days late | 4,255 stock-months marked DOUBTFUL | Harmless for models that learn from 2004 on; do not judge anything on 1996 |
 | No loss is given when a stock stops trading | 2,222 stocks | `src/risknet/backtest.py` takes 30 % off the failing ones (Shumway, 1997) |
 | Certificates of foreign shares (ADR), real-estate funds and partnerships are not in the reference, and it stops in November 2025 | 16 % of the tradable stocks, 9 % of the dollars | Their returns are only checked by rule, and their `value` is unknown |
-| The older panels (`top500`, `long500`, `next500`, `old500`, `partial500`) have none of these corrections | | Do not start anything new on them |
 
-## The rest of the world (`data/tiingo_world/`, not yet in any panel)
-Downloaded by `scripts/download_world.py` from 26 December 2026. No study may use it before a builder has applied what follows.
-| Finding (first 606 symbols) | Consequence |
+## The single file of every market (`data/world.duckdb`)
+Built by `scripts/build_world.py` from the raw files. Prices stay as quoted; only the return `ret` is cleaned, and `flag` says why.
+| Finding | What the builder does |
 |---|---|
 | Tiingo has China (Shanghai, Shenzhen), and no exchange of Europe, Japan, Korea or India | Europe is seen only through certificates |
 | 950 Chinese "stocks" are funds (symbols in 15, 51, 56, 58) | Not downloaded |
-| China: no move on 7 % of days, about one jump per stock beyond the legal limit of the day (10 or 20 %); the first days of a listing have no limit | Compare each jump with the limit; suspended days are not calm days |
-| China closes before America opens: link of 0.11 the same day, 0.13 the next | Add up two days before comparing the two markets |
-| Certificates (over the counter): no move on 73 % of days, no trade on 60 %; 12 % trade a million dollars a day | Same filter of money traded as in America; one is wrong by a factor of 4,669 |
-| Cryptocurrencies: wrong prices (up to x 30,000 in a day), open at weekends, list chosen among those alive today | Not used |
-| Funds of bonds, gold, currencies, countries: clean, no jump above 50 % | Usable |
+| Tiingo invents rows on Chinese holidays (300 days): they looked like calm days, and hid part of the gain of the network | Removed |
+| Chinese volumes are in thousands of shares before June 2014 (median ratio of 1,118) | Multiplied by 1,000 |
+| China: about one jump per stock beyond the legal limit of the day (10 or 20 %); the first days of a listing have no limit | Counted in `jumps`; suspended days are flagged |
+| China closes before America opens: link of 0.11 the same day, 0.13 the next | **Not corrected**: add up two days before comparing the two markets |
+| Cancelled shares quoted 0.000001 dollar "rise" by 80,000 % | Return set to zero, flagged |
+| Preferred shares filed as ordinary ones (117: same company, weak link, half the volatility) | `kind` = preferred |
+| Two listings of one company: same name is not enough (false pairs), nor is a missing name | `twin_of` only when the link of returns is at least 0.8 |
+| Certificates (over the counter): no move on 73 % of days, no trade on 60 % (first 136) | `usable` is false for those that do not trade |
+| Cryptocurrencies: wrong prices (up to x 30,000 in a day), open at weekends, list chosen among those alive today | `usable` is false |
+| Sectors come from a public list (FinanceDatabase) of **today**: 70 % of American and 87 % of Chinese listings have one | Never an input of a model; only to read results |
+| Hourly prices start in 2017 at the earliest, here for 120 large stocks alive today | Kept apart in `data/tiingo_world/hourly/` |
 
 ## What the monthly file does not know
 - **Returns are deduced from published signals**: exact for 98.6 % of the 3.7 million stock-months (`route` 1 and 2). The last
