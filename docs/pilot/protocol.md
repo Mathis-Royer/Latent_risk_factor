@@ -45,3 +45,13 @@ past volatilities for every model. The cause was found on a matrix that belongs 
 | risks64links | 64 risks for the map, and the weak links they leave kept beside them: a readable map without the loss of accuracy? | Kept if it equals attention |
 | vaelighter | A VAE whose information costs 200 times less than the textbook. If the price is what kills the risks, it joins the 64 risks without draw | A VAE stays in the campaign only if it beats the 64 risks |
 | attentionlong, risks250long | 3,000 steps in place of 1,000: is the pilot too short to rank? | The order must hold |
+
+# Portfolios
+
+Written before the accounts, 26 December 2026. The judge gives volatility without costs; here is the money. Choice among the 1,000 most traded American stocks (failed companies included as far
+as the file holds them), buying only, 5 % at most each, renewed every 60 days in two halves, costs and failures as in [the risk study](../risknet/protocol.md).
+From the links of each model: least movement, and even on 30 risks. Two networks give the weights without any map (`direct.py`): least volatility of the next 63 days, or best return / volatility,
+learned before 2010, 1,000 steps, one draw. Against: the same money, the same risk, the S&P 500.
+
+**What counts**: volatility and largest fall. The Sharpe ratio is given with its interval and decides nothing. We expect the better links to lower volatility by less than one point, and the network that
+aims at return to be no better than the others after 2010.
