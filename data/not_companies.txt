@@ -1,0 +1,181 @@
+# Instruments that Tiingo files as stocks although no company is behind them, or that are a second line of one: left out
+# of the market file by scripts/build_market.py. A fund is made of the other stocks and an inverse note (GDXD, NRGD,
+# BERZ, NVDQ) is a hidden short sale: any long-only portfolio that seeks low risk rushes for them.
+# Sources: names in the symbol directory of Nasdaq Trader (24 December 2026) for those still listed; for the others,
+# symbol, link with the parent stock and a price that stays near 25 or 50 dollars. Lending companies (ARCC, PSEC...) and
+# royalty trusts are kept. Valid for the files downloaded on 25 December 2026: a symbol can change hands (BITA was a company).
+# symbol | nature | name
+AIQ | exchange-traded fund or note | Global X Artificial Intelligence & Technology ETF
+AMJB | exchange-traded fund or note | Alerian MLP Index ETN
+AVIV | exchange-traded fund or note | Avantis International Large Cap Value ETF
+BERZ | exchange-traded fund or note | MicroSectors FANG & Innovation -3x Inverse Leveraged ETN
+BITA | exchange-traded fund or note | iShares Bitcoin Premium Income ETF
+BITW | exchange-traded fund or note | Common Shares of Beneficial Interest
+BTCW | exchange-traded fund or note | WisdomTree Bitcoin Fund
+BULZ | exchange-traded fund or note | MicroSectors FANG & Innovation 3x Leveraged ETN
+CARU | exchange-traded fund or note | MAX Auto Industry 3x Leveraged ETN
+EZBC | exchange-traded fund or note | Franklin Templeton Digital Holdings Trust Shares of Franklin Bitcoin ETF
+FLYU | exchange-traded fund or note | MicroSectors Travel 3x Leveraged ETN
+FNGS | exchange-traded fund or note | MicroSectors FANG  ETNs due January 8, 2038
+GDXD | exchange-traded fund or note | MicroSectors Gold Miners -3X Inverse Leveraged ETNs
+GDXU | exchange-traded fund or note | MicroSectors Gold Miners 3X Leveraged ETN
+GLNK | exchange-traded fund or note | Grayscale Chainlink Trust ETF
+GSOL | exchange-traded fund or note | Grayscale Solana Staking ETF
+HODL | exchange-traded fund or note | VanEck Bitcoin Trust
+IGLD | exchange-traded fund or note | FT Vest Gold Strategy Target Income ETF
+JETU | exchange-traded fund or note | MAX Airlines 3X Leveraged ETNs
+KTEC | exchange-traded fund or note | KraneShares Hang Seng TECH Index ETF
+NRGD | exchange-traded fund or note | MicroSectors U.S. Big Oil -3 Inverse Leveraged ETNs due February 17, 2045
+NRGU | exchange-traded fund or note | MicroSectors U.S. Big Oil 3 Leveraged ETNs due February 17, 2045
+NVDQ | exchange-traded fund or note | T-Rex 2X Inverse NVIDIA Daily Target ETF
+OBTC | exchange-traded fund or note | Osprey Bitcoin Trust
+OIL | exchange-traded fund or note | iPath crude oil note
+POWR | exchange-traded fund or note | iShares U.S. Power Infrastructure ETF
+PWRD | exchange-traded fund or note | TCW Transform Systems ETF
+QLTY | exchange-traded fund or note | GMO U.S. Quality ETF
+TDI | exchange-traded fund or note | Touchstone Dynamic International ETF
+USOI | exchange-traded fund or note | ETRACS Crude Oil Shares Covered Call ETNs due April 24, 2037
+VOLT | exchange-traded fund or note | Tema Electrification ETF
+ZCSH | exchange-traded fund or note | The Zcash ETF Shares
+AIO | closed-end fund | Virtus Artificial Intelligence & Technology Opportunities Fund Common Shares of 
+ASGI | closed-end fund | abrdn Global Infrastructure Income Fund Common Shares of Beneficial Interest
+BCAT | closed-end fund | BlackRock Capital Allocation Term Trust Common Shares of Beneficial Interest
+BMEZ | closed-end fund | BlackRock Health Sciences Term Trust Common Shares of Beneficial Interest
+BMN | closed-end fund | BlackRock 2037 Municipal Target Term Trust Common Shares of Beneficial Interest
+BRW | closed-end fund | Saba Capital Income & Opportunities Fund SBI
+BSTZ | closed-end fund | BlackRock Science and Technology Term Trust Common Shares of Beneficial Interest
+BTX | closed-end fund | BlackRock Technology and Private Equity Term Trust Common Shares of Beneficial I
+CPZ | closed-end fund | Calamos Long/Short Equity & Dynamic Income Trust - Closed End Fund
+DLY | closed-end fund | DoubleLine Yield Opportunities Fund Common Shares of Beneficial Interest
+ECAT | closed-end fund | BlackRock ESG Capital Allocation Term Trust Common Shares of Beneficial Interest
+EIC | closed-end fund | Eagle Point Income Company Common Shares of Beneficial Interest
+FINS | closed-end fund | Angel Oak Financial Strategies Income Term Trust Common Shares of Beneficial Int
+FSCO | closed-end fund | FS Credit Opportunities Corp. Common Stock
+FTHY | closed-end fund | First Trust High Yield Opportunities 2027 Term Fund Common Stock
+GUG | closed-end fund | Guggenheim Active Allocation Fund Common Shares of Beneficial Interest
+HGLB | closed-end fund | Highland Global Allocation Fund Common Stock
+MEGI | closed-end fund | NYLIM CBRE Global Infrastructure Megatrends Term Fund Common Shares
+NBXG | closed-end fund | Neuberger Next Generation Connectivity Fund Inc. Common Stock
+NDMO | closed-end fund | Nuveen Dynamic Municipal Opportunities Fund Common Shares of Beneficial Interest
+NMAI | closed-end fund | Nuveen Multi-Asset Income Fund Common Shares of Beneficial Interest
+NMCO | closed-end fund | Nuveen Municipal Credit Opportunities Fund Common Shares
+NPCT | closed-end fund | Nuveen Credit and Impact Bond Fund Common Shares of Beneficial Interest
+NPFD | closed-end fund | Nuveen Variable Rate Preferred & Income Fund Common Shares
+OCCI | closed-end fund | OFS Credit Company, Inc. - Closed End Fund
+PAXS | closed-end fund | PIMCO Access Income Fund Common Shares of Beneficial Interest
+PDX | closed-end fund | PIMCO Dynamic Income Strategy Fund Common Shares of Beneficial Interest
+PTA | closed-end fund | Cohen & Steers Tax-Advantaged Preferred Securities and Income Fund Common Shares
+RFMZ | closed-end fund | RiverNorth Flexible Municipal Income Fund II, Inc. Common Stock
+RLTY | closed-end fund | Cohen & Steers Real Estate Opportunities and Income Fund Common Shares of Benefi
+RMM | closed-end fund | RiverNorth Managed Duration Municipal Income Fund, Inc. Common Stock
+SDHY | closed-end fund | PGIM Short Duration High Yield Opportunities Fund Common Shares
+STEW | closed-end fund | SRH Total Return Fund, Inc. Common Stock
+TBLD | closed-end fund | Thornburg Income Builder Opportunities Trust - Closed End Fund
+WDI | closed-end fund | Western Asset Diversified Income Fund Common Shares of Beneficial Interest
+AEB | debt or perpetual capital note
+AED | debt or perpetual capital note
+AEFC | debt or perpetual capital note | Aegon Funding Company LLC 5.10% Subordinated Notes due 2049
+AEH | debt or perpetual capital note
+AEK | debt or perpetual capital note
+AQNB | debt or perpetual capital note | Algonquin Power & Utilities Corp. 6.20% Fixed-to-Floating Subordinated Notes Ser
+CMSD | debt or perpetual capital note | CMS Energy Corporation 5.875% Junior Subordinated Notes due 2079
+CRBD | debt or perpetual capital note | Corebridge Financial Inc. 6.375% Junior Subordinated Notes due 2064
+CTQ | debt or perpetual capital note
+CTU | debt or perpetual capital note
+CTX | debt or perpetual capital note
+CTZ | debt or perpetual capital note
+DKT | debt or perpetual capital note
+DKTCL | debt or perpetual capital note
+DRUA | debt or perpetual capital note
+DUA | debt or perpetual capital note
+DUKB | debt or perpetual capital note | Duke Energy Corporation 5.625% Junior Subordinated Debentures due 2078
+DXB | debt or perpetual capital note
+DXBCL | debt or perpetual capital note
+ENBA | debt or perpetual capital note
+GEB | debt or perpetual capital note
+GEH | debt or perpetual capital note
+GEK | debt or perpetual capital note
+GSF | debt or perpetual capital note
+GSJ | debt or perpetual capital note
+HGH | debt or perpetual capital note
+INZ | debt or perpetual capital note
+ISG | debt or perpetual capital note
+ISP | debt or perpetual capital note
+JSM | debt or perpetual capital note | Navient LLC - 6% Senior Notes due December 15, 2043
+MFO | debt or perpetual capital note
+MSK | debt or perpetual capital note
+MSZ | debt or perpetual capital note
+MWO | debt or perpetual capital note
+MWR | debt or perpetual capital note
+NSS | debt or perpetual capital note
+PJH | debt or perpetual capital note
+PRH | debt or perpetual capital note | Prudential Financial, Inc. 5.950% Junior Subordinated Notes due 2062
+PRS | debt or perpetual capital note | Prudential Financial, Inc. 5.625% Junior Subordinated Notes due 2058
+RILYM | debt or perpetual capital note
+RILYZ | debt or perpetual capital note | BRC Group Holdings, Inc. - 5.25% Senior Notes due 2028
+RZA | debt or perpetual capital note
+SOJA | debt or perpetual capital note
+SOJB | debt or perpetual capital note
+SOJC | debt or perpetual capital note | Southern Company (The) Series 2017B 5.25% Junior Subordinated Notes due December
+SOJD | debt or perpetual capital note | Southern Company (The) Series 2020A 4.95% Junior Subordinated Notes due January 
+SOJE | debt or perpetual capital note | Southern Company (The) Series 2020C 4.20% Junior Subordinated Notes due October 
+SREA | debt or perpetual capital note | DBA Sempra 5.750% Junior Subordinated Notes due 2079
+TBB | debt or perpetual capital note | AT&T Inc. 5.350% Global Notes due 2066
+TBC | debt or perpetual capital note
+TVE | debt or perpetual capital note | Tennessee Valley Authority
+UZA | debt or perpetual capital note
+UZD | debt or perpetual capital note | Array Digital Infrastructure, Inc. 6.250% Senior Notes due 2069
+UZE | debt or perpetual capital note | Array Digital Infrastructure, Inc. 5.500% Senior Notes due 2070
+VZA | debt or perpetual capital note
+ACGLN | preferred share, equity unit or right | Arch Capital Group Ltd. - Depositary Shares, each Representing a 1/1,000th Inter
+ACGLP | preferred share, equity unit or right
+ADAMN | preferred share, equity unit or right | Adamas Trust, Inc. - 8.00% Series D Fixed-to-Floating Rate Cumulative Redeemable
+AEPPL | preferred share, equity unit or right
+AEPPZ | preferred share, equity unit or right
+AESC | preferred share, equity unit or right
+AGNCN | preferred share, equity unit or right | AGNC Investment Corp. - Depositary Shares Each Representing a 1/1,000th Interest
+AGNCO | preferred share, equity unit or right | AGNC Investment Corp. - Depositary Shares, each representing a 1/1,000th interes
+AGNCP | preferred share, equity unit or right | AGNC Investment Corp. - Depositary Shares Each Representing a 1/1,000th Interest
+AIZP | preferred share, equity unit or right
+ALLYPRA | preferred share, equity unit or right
+AQNU | preferred share, equity unit or right
+BDXA | preferred share, equity unit or right
+BDXB | preferred share, equity unit or right
+BHFAN | preferred share, equity unit or right | Brighthouse Financial, Inc. - depositary shares, each representing a 1/1,000th i
+BHFAO | preferred share, equity unit or right | Brighthouse Financial, Inc. - Depositary Shares, each representing a 1/1,000th i
+BHFAP | preferred share, equity unit or right | Brighthouse Financial, Inc. - Depositary Shares 6.6% Non-Cumulative Preferred St
+BKHU | preferred share, equity unit or right
+BPYUP | preferred share, equity unit or right
+CHSCL | preferred share, equity unit or right | CHS Inc - Class B Cumulative Redeemable Preferred Stock, Series 4
+CHSCO | preferred share, equity unit or right | CHS Inc - Class B Cumulative Redeemable Preferred Stock
+DBRHP | preferred share, equity unit or right
+DCUC | preferred share, equity unit or right
+DCUD | preferred share, equity unit or right
+DTV | preferred share, equity unit or right
+EBAYL | preferred share, equity unit or right
+EXCU | preferred share, equity unit or right
+GCVRZ | preferred share, equity unit or right
+GFLU | preferred share, equity unit or right
+GWRU | preferred share, equity unit or right
+HBANO | preferred share, equity unit or right
+HBANP | preferred share, equity unit or right | Huntington Bancshares Incorporated - Depositary Shares 4.500% Series H Non-Cumul
+HSEA | preferred share, equity unit or right
+NEEPK | preferred share, equity unit or right
+NEEPN | preferred share, equity unit or right
+NEEPR | preferred share, equity unit or right
+NIMC | preferred share, equity unit or right
+PCGU | preferred share, equity unit or right
+QTTTP | preferred share, equity unit or right
+SLMBP | preferred share, equity unit or right | SLM Corporation - Floating Rate Non-Cumulative Preferred Stock, Series B
+SRCLP | preferred share, equity unit or right
+SWT | preferred share, equity unit or right
+SWU | preferred share, equity unit or right
+TCGP | preferred share, equity unit or right
+TMUSP | preferred share, equity unit or right
+TSNU | preferred share, equity unit or right
+WPXP | preferred share, equity unit or right
+WTFCP | preferred share, equity unit or right
+DTE 6.25 | preferred share, equity unit or right
+IFF 6 | preferred share, equity unit or right
+SJI 7.25 | preferred share, equity unit or right
+SO 6.75 08-01-22 | preferred share, equity unit or right

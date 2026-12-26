@@ -1,0 +1,31 @@
+"""The market file: errors of the vendor are not returns, and only companies can be held."""
+
+import numpy as np
+
+from scripts.build_market import HISTORY, choose, misread
+
+
+def test_large_moves_need_a_reason() -> None:
+    price, shares = np.full(200, 10.0), np.full(200, 1e6)
+    quote = np.ones(200)
+    price[80:], quote[80], shares[80] = 30.0, 3.0, 2e7  # good news: everyone trades
+    price[120:], quote[120], shares[120] = 1200.0, 40.0, 3e4  # shares merged without a word: nobody trades
+    price[150:], quote[150], shares[150] = 240.0, 0.2, 5e6  # bad news
+    assert np.flatnonzero(misread(price, quote, shares)).tolist() == [120]
+
+
+def test_a_distribution_on_the_wrong_day_is_two_errors() -> None:
+    price, quote, shares = np.full(200, 20.0), np.ones(200), np.full(200, 1e6)
+    price[100:110], price[110:] = 40.0, 20.0  # added back on row 100, paid on row 110 only
+    quote[110] = 0.5
+    assert np.flatnonzero(misread(price, quote, shares)).tolist() == [100, 110]
+
+
+def test_an_inverse_fund_and_a_twin_cannot_be_held() -> None:
+    g, days = np.random.default_rng(0), HISTORY + 10
+    market = g.normal(0, 0.01, days)
+    ret = market[:, None] + g.normal(0, 0.015, (days, 30))
+    ret = np.column_stack([ret, -3 * market + g.normal(0, 0.002, days), ret[:, 0] + g.normal(0, 1e-4, days)])
+    dollars = np.full_like(ret, 1e7)
+    dollars[:, 0] = 2e7  # of two lines of one company, the most traded stays
+    assert sorted(choose(ret, dollars, days, 1e6)) == list(range(30))
