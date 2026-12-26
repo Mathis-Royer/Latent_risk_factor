@@ -6,10 +6,14 @@ afterwards.
 At each date the 1,000 most traded American stocks are cut in two at random. Each half gives its own map, from
 its own links and its own market. A risk of the first half is paired with the risk of the second one that moved
 most like it over the PAST year. It is confirmed if both still move together over the NEXT 126 days, which
-neither map has seen, beyond what happens when the days of one half are shifted (1 % of chance). It holds
-something unknown if what 49 industries, market, size, value, volatility, momentum of the year and of the month,
-beta and trading leave of the two (fitted on the past two years) still moves together over these days; it is
+neither map has seen, more than 99 % of the risks that are not paired, and than 99 % of what shifted days give.
+It holds something unknown if what 49 industries, market, size, value, volatility, momentum of the year and of
+the month, beta and trading leave of the two (fitted on the past two years) still moves together over these days; it is
 mostly unknown if at least half of the common movement is of this kind.
+
+"Two maps" is the severe question: would other companies have shown the same risk? But the networks read all the
+stocks before the cut, PCA only its half. "One map" is fair to all: a single map of all the stocks, whose risks are
+then followed through each half apart, nothing being paired.
 """
 
 import os
@@ -26,7 +30,8 @@ from docs.gap.common import LINKS  # noqa: E402
 from docs.latent.common import Stocks, baskets, turn, without_market  # noqa: E402
 
 PAST, NEXT, SIZES = 504, 126, (15, 30, 60, 120)
-MODELS = [m for m in ("linear", "attention", "risks250") if os.path.exists(f"{LINKS}/{m}")]
+MODELS = [m for m in ("linear", "attention", "risks250", "attentionlong", "attentionlong_mean", "risks64linkslong")
+          if os.path.exists(f"{LINKS}/{m}")]
 
 
 def exposures(C: np.ndarray, n: int, turned: bool) -> np.ndarray:
@@ -42,6 +47,16 @@ def corr(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Correlations between the columns of a and of b."""
     a, b = ((x - x.mean(0)) / (x.std(0) + 1e-12) for x in (a, b))
     return a.T @ b / len(a)
+
+
+def beyond_luck(a: np.ndarray, b: np.ndarray, pair: np.ndarray) -> float:
+    """
+    Link that two risks must exceed to be the same one: 99 % of what shifted days give, and 99 % of what two risks
+    that are not paired give on the same days. Without the second, one wide movement would confirm all the risks.
+    """
+    shifted = np.concatenate([np.diag(corr(a, np.roll(b, d, 0))) for d in range(10, 116, 5)])
+    others = np.abs(corr(a, b))[pair[:, None] != pair[None]]
+    return max(np.quantile(shifted, 0.99), np.quantile(others, 0.99))
 
 
 def one(k: int) -> list[tuple]:
@@ -68,28 +83,28 @@ def one(k: int) -> list[tuple]:
         else:
             C = np.load(f"{LINKS}/{name}/{k}.npy").astype(np.float64)
         for n in SIZES:
-            for turned in (True, False):
-                moves = []
+            for turned, whole in ((True, False), (False, False), (True, True)):
+                every, moves = exposures(C, n, turned) if whole else None, []
                 for h, r in zip(halves, z):
-                    b = exposures(C[np.ix_(h, h)], n, turned)
-                    moves.append(r @ np.linalg.solve(b.T @ b + 1e-6 * np.eye(n), b.T).T)
+                    b = exposures(C[np.ix_(h, h)], n, turned) if every is None else every[h]
+                    ridge = (0.05 * (b ** 2).sum() / n if whole else 1e-6) * np.eye(n)
+                    moves.append(r @ np.linalg.solve(b.T @ b + ridge, b.T).T)
                 a, b_ = moves
-                near = corr(a[PAST - 252:PAST], b_[PAST - 252:PAST])
+                near = np.eye(n) if whole else corr(a[PAST - 252:PAST], b_[PAST - 252:PAST])
                 pair = np.abs(near).argmax(1)
                 sign = np.sign(near[np.arange(n), pair])
                 after = np.diag(corr(a[PAST:], b_[PAST:][:, pair] * sign))
-                luck = np.concatenate([np.diag(corr(a[PAST:], np.roll(b_[PAST:][:, pair] * sign, d, 0)))
-                                       for d in range(10, 116, 5)])
-                real = after > np.quantile(luck, 0.99)
+                real = after > beyond_luck(a[PAST:], b_[PAST:][:, pair] * sign, pair)
                 # Latent: what 59 known groups leave of the two risks still moves together afterwards.
                 x = np.column_stack([np.ones(PAST + NEXT), known])
                 left = [v - x @ np.linalg.lstsq(x[:PAST], v[:PAST], rcond=None)[0] for v in (a, b_[:, pair] * sign)]
                 rest = np.diag(corr(left[0][PAST:], left[1][PAST:]))
                 named = 1 - (left[0][:PAST].var(0) / a[:PAST].var(0)) * (PAST - 1) / (PAST - x.shape[1])
-                hidden = real & (rest > np.quantile(luck, 0.99))
+                hidden = real & (rest > beyond_luck(left[0][PAST:], left[1][PAST:], pair))
                 strong = len(set(pair[hidden & (rest ** 2 > 0.5 * after.clip(0) ** 2)]))
                 same = len(set(pair[real]))
-                out.append((name, n, turned, real.sum(), len(set(pair[hidden])), strong, same, after.mean(),
+                kind = "one map" if whole else "two maps, axes turned" if turned else "two maps, axes as they come"
+                out.append((name, n, kind, real.sum(), len(set(pair[hidden])), strong, same, after.mean(),
                             named.mean()))
     return out
 
@@ -102,17 +117,24 @@ def main() -> None:
     with ProcessPoolExecutor(4) as pool:
         found = [x for part in pool.map(one, rows) for x in part]
     print(f"{len(rows)} dates, {stocks.dates[rows[0]]} to {stocks.dates[rows[-1]]}")
-    print("model | risks drawn | axes turned | confirmed | different risks | "
+    print("model | risks drawn | test | confirmed | different risks | "
           "still there without the known groups | mostly unknown | mean link later | share named")
     keys = list(dict.fromkeys(x[:3] for x in found))
     table = {q: np.mean([x[3:] for x in found if x[:3] == q], 0) for q in keys}
     for q, v in table.items():
-        print(f"{q[0]} | {q[1]} | {'yes' if q[2] else 'no'} | {v[0]:.1f} | {v[3]:.1f} | {v[1]:.1f} | {v[2]:.1f} | "
+        print(f"{q[0]} | {q[1]} | {q[2]} | {v[0]:.1f} | {v[3]:.1f} | {v[1]:.1f} | {v[2]:.1f} | "
               f"{v[4]:.2f} | {v[5]:.2f}")
-    best = {m: max((v[3], q[1], v[1], v[2]) for q, v in table.items() if q[0] == m and q[2]) for m in ["pca", *MODELS]}
-    lead = "; ".join(f"{m} {v:.0f} different risks among {n} drawn, "
-                     f"{h:.0f} beyond known groups, {u:.0f} mostly unknown" for m, (v, n, h, u) in best.items())
-    print(f"KEY Risks seen again on other companies and later days (two halves of 500 stocks, 2010-2026): {lead}")
+    lead = "; ".join(f"{m} {table[m, 60, 'two maps, axes turned'][3]:.0f} and {table[m, 60, 'one map'][3]:.0f}, "
+                     f"{table[m, 60, 'one map'][1]:.0f} beyond known groups" for m in ["pca", *MODELS])
+    print(f"KEY Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the "
+          f"two halves of one map of 1,000 (2010-2026): {lead}")
+    # Date by date against the linear model.
+    for kind in ("two maps, axes turned", "one map"):
+        base = np.array([x[6] for x in found if x[:3] == ("linear", 60, kind)], float)
+        for m in ["pca", *MODELS[1:]]:
+            d = np.array([x[6] for x in found if x[:3] == (m, 60, kind)], float) - base
+            print(f"{kind}, 60 risks, {m} less linear: {d.mean():+.1f} "
+                  f"(t {d.mean() / d.std(ddof=1) * len(d) ** .5:+.1f})")
 
 
 if __name__ == "__main__":

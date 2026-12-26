@@ -1,0 +1,58 @@
+data 3331af script 7348d4 seconds 63
+28 dates, 2010-01-21 to 2026-02-27
+model | risks drawn | test | confirmed | different risks | still there without the known groups | mostly unknown | mean link later | share named
+pca | 15 | two maps, axes turned | 10.4 | 10.1 | 5.7 | 2.8 | 0.66 | 0.70
+pca | 15 | two maps, axes as they come | 8.3 | 8.0 | 3.8 | 2.6 | 0.60 | 0.71
+pca | 15 | one map | 14.6 | 14.6 | 11.2 | 6.5 | 0.81 | 0.71
+pca | 30 | two maps, axes turned | 15.6 | 14.9 | 8.7 | 4.5 | 0.50 | 0.54
+pca | 30 | two maps, axes as they come | 10.6 | 10.0 | 4.9 | 3.3 | 0.41 | 0.55
+pca | 30 | one map | 26.9 | 26.9 | 20.4 | 12.7 | 0.68 | 0.56
+pca | 60 | two maps, axes turned | 24.3 | 22.8 | 13.5 | 8.4 | 0.35 | 0.37
+pca | 60 | two maps, axes as they come | 13.1 | 11.9 | 6.8 | 4.1 | 0.26 | 0.38
+pca | 60 | one map | 40.4 | 40.4 | 30.9 | 22.4 | 0.51 | 0.39
+pca | 120 | two maps, axes turned | 31.6 | 28.6 | 18.0 | 12.8 | 0.21 | 0.23
+pca | 120 | two maps, axes as they come | 16.2 | 14.0 | 8.7 | 5.3 | 0.15 | 0.24
+pca | 120 | one map | 52.8 | 52.8 | 39.2 | 31.8 | 0.33 | 0.25
+linear | 15 | two maps, axes turned | 11.8 | 11.7 | 6.5 | 3.5 | 0.69 | 0.70
+linear | 15 | two maps, axes as they come | 10.1 | 9.8 | 4.6 | 2.8 | 0.63 | 0.71
+linear | 15 | one map | 14.8 | 14.8 | 10.7 | 5.5 | 0.82 | 0.71
+linear | 30 | two maps, axes turned | 21.4 | 21.0 | 13.3 | 8.5 | 0.56 | 0.54
+linear | 30 | two maps, axes as they come | 13.1 | 12.6 | 6.9 | 4.4 | 0.45 | 0.55
+linear | 30 | one map | 28.3 | 28.3 | 21.7 | 14.0 | 0.69 | 0.55
+linear | 60 | two maps, axes turned | 25.1 | 24.6 | 15.2 | 9.6 | 0.33 | 0.35
+linear | 60 | two maps, axes as they come | 16.6 | 15.6 | 9.8 | 5.8 | 0.26 | 0.36
+linear | 60 | one map | 40.4 | 40.4 | 30.8 | 22.9 | 0.48 | 0.36
+linear | 120 | two maps, axes turned | 27.1 | 26.0 | 17.0 | 11.6 | 0.18 | 0.22
+linear | 120 | two maps, axes as they come | 19.8 | 18.1 | 12.1 | 7.2 | 0.14 | 0.22
+linear | 120 | one map | 46.8 | 46.8 | 36.6 | 29.6 | 0.30 | 0.23
+attention | 15 | two maps, axes turned | 12.8 | 12.6 | 7.8 | 3.8 | 0.72 | 0.71
+attention | 15 | two maps, axes as they come | 10.6 | 10.1 | 4.0 | 2.9 | 0.65 | 0.72
+attention | 15 | one map | 15.0 | 15.0 | 10.5 | 5.7 | 0.83 | 0.72
+attention | 30 | two maps, axes turned | 20.1 | 19.5 | 12.2 | 7.5 | 0.55 | 0.56
+attention | 30 | two maps, axes as they come | 14.1 | 13.4 | 6.9 | 4.5 | 0.47 | 0.58
+attention | 30 | one map | 28.8 | 28.8 | 20.5 | 13.4 | 0.70 | 0.57
+attention | 60 | two maps, axes turned | 30.3 | 29.7 | 18.9 | 12.5 | 0.38 | 0.38
+attention | 60 | two maps, axes as they come | 17.6 | 16.4 | 9.8 | 6.3 | 0.28 | 0.40
+attention | 60 | one map | 45.8 | 45.8 | 35.4 | 27.0 | 0.53 | 0.40
+attention | 120 | two maps, axes turned | 37.1 | 35.0 | 22.9 | 16.6 | 0.22 | 0.23
+attention | 120 | two maps, axes as they come | 21.4 | 19.3 | 12.4 | 7.8 | 0.16 | 0.24
+attention | 120 | one map | 57.3 | 57.3 | 45.2 | 37.3 | 0.35 | 0.25
+risks250 | 15 | two maps, axes turned | 13.2 | 13.1 | 7.9 | 4.6 | 0.73 | 0.71
+risks250 | 15 | two maps, axes as they come | 11.1 | 10.8 | 4.5 | 2.9 | 0.66 | 0.72
+risks250 | 15 | one map | 15.0 | 15.0 | 10.3 | 5.8 | 0.83 | 0.72
+risks250 | 30 | two maps, axes turned | 22.6 | 22.1 | 13.9 | 8.6 | 0.58 | 0.55
+risks250 | 30 | two maps, axes as they come | 14.5 | 13.9 | 6.9 | 4.2 | 0.47 | 0.57
+risks250 | 30 | one map | 28.9 | 28.9 | 21.7 | 14.3 | 0.71 | 0.56
+risks250 | 60 | two maps, axes turned | 30.0 | 29.1 | 19.5 | 13.2 | 0.37 | 0.37
+risks250 | 60 | two maps, axes as they come | 18.4 | 17.3 | 10.4 | 6.0 | 0.29 | 0.39
+risks250 | 60 | one map | 44.6 | 44.6 | 35.5 | 27.2 | 0.52 | 0.38
+risks250 | 120 | two maps, axes turned | 33.5 | 31.5 | 21.6 | 15.6 | 0.21 | 0.23
+risks250 | 120 | two maps, axes as they come | 21.8 | 20.1 | 13.2 | 7.5 | 0.15 | 0.23
+risks250 | 120 | one map | 49.4 | 49.4 | 39.2 | 31.1 | 0.31 | 0.24
+KEY Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the two halves of one map of 1,000 (2010-2026): pca 23 and 40, 31 beyond known groups; linear 25 and 40, 31 beyond known groups; attention 30 and 46, 35 beyond known groups; risks250 29 and 45, 35 beyond known groups
+two maps, axes turned, 60 risks, pca less linear: -1.9 (t -2.5)
+two maps, axes turned, 60 risks, attention less linear: +5.1 (t +10.9)
+two maps, axes turned, 60 risks, risks250 less linear: +4.5 (t +9.8)
+one map, 60 risks, pca less linear: -0.1 (t -0.1)
+one map, 60 risks, attention less linear: +5.4 (t +8.9)
+one map, 60 risks, risks250 less linear: +4.2 (t +8.5)
