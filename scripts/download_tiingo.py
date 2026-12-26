@@ -239,8 +239,13 @@ class ProgressTracker:
         self.path = progress_path
         self.data: dict[str, dict[str, str]] = {}
         if os.path.exists(progress_path):
-            with open(progress_path) as f:
-                self.data = json.load(f)
+            try:
+                with open(progress_path) as f:
+                    self.data = json.load(f)
+            except json.JSONDecodeError:
+                backup = progress_path + ".corrupt"
+                os.replace(progress_path, backup)
+                logger.warning("Progress file was corrupt; moved to %s, starting afresh", backup)
 
     def is_complete(self, ticker: str) -> bool:
         """
@@ -281,9 +286,11 @@ class ProgressTracker:
         self._save()
 
     def _save(self) -> None:
-        """Persist progress to disk."""
-        with open(self.path, "w") as f:
+        """Persist progress atomically, so an interruption cannot truncate the file."""
+        tmp_path = self.path + ".tmp"
+        with open(tmp_path, "w") as f:
             json.dump(self.data, f, indent=2)
+        os.replace(tmp_path, self.path)
 
 
 # ---------------------------------------------------------------------------
@@ -458,6 +465,37 @@ def fetch_supported_tickers(
     return df
 
 
+def is_quota_message(body: str) -> bool:
+    """
+    Tell whether a plain-text API answer reports an exhausted quota.
+
+    :param body (str): Response body
+
+    :return quota (bool): True if the text mentions a usage limit
+    """
+    text = body.lower()
+    return any(k in text for k in ("run over", "limit", "allocation", "upgrade"))
+
+
+def select_common_stocks(tickers_df: pd.DataFrame, min_history_days: int = 504) -> pd.DataFrame:
+    """
+    Keep listings that can enter the universe: no warrants, units, rights or preferred shares,
+    and a listing long enough to hold min_history_days trading days. Dead stocks are kept.
+
+    :param tickers_df (pd.DataFrame): Output of fetch_supported_tickers
+    :param min_history_days (int): Minimum number of trading days
+
+    :return selected (pd.DataFrame): One row per ticker, the last listing when reused
+    """
+    ticker: pd.Series = tickers_df["ticker"].astype(str)  # type: ignore[assignment]
+    suffix = ticker.str.contains(r"-(?:WS|W|WT|U|UN|R|RT|RI|CL|WD|P)(?:-|$)", regex=True)
+    nasdaq = ticker.str.match(r"^[A-Z]{4}[WUR]$") & (tickers_df["exchange"] == "NASDAQ")
+    span = pd.to_datetime(tickers_df["endDate"]) - pd.to_datetime(tickers_df["startDate"])
+    long_enough = span.dt.days >= min_history_days * 365 / 252
+    kept = pd.DataFrame(tickers_df[~suffix & ~nasdaq & long_enough])
+    return kept.drop_duplicates(subset=["ticker"], keep="last").reset_index(drop=True)
+
+
 def fetch_ticker_prices(
     ticker: str,
     api_key: str,
@@ -512,8 +550,13 @@ def fetch_ticker_prices(
         try:
             data = resp.json()
         except ValueError:
-            logger.debug("Non-JSON response for %s — skipping (no data)", ticker)
-            return pd.DataFrame(), "ok"
+            # A quota message comes back as plain text with HTTP 200. Reading it as "no data"
+            # would mark the ticker complete and lose it silently.
+            if is_quota_message(body):
+                logger.warning("Quota message on ticker %s (key ...%s)", ticker, api_key[-4:])
+                return None, "rate_limited"
+            logger.warning("Non-JSON response for %s: %s", ticker, body[:80])
+            return None, "error"
 
         if not data:
             return pd.DataFrame(), "ok"
@@ -735,8 +778,16 @@ def phase_prices(
                         100.0 * total_downloaded / total_tickers, n_downloaded, n_updated,
                     )
                     break
-            if retry_key is not None:
+            while retry_key is not None:
                 df, status = fetch_ticker_prices(ticker, retry_key, start_date=fetch_start, end_date=end_date)
+                if status != "rate_limited":
+                    break
+                key_rotator.mark_rate_limited(retry_key)
+                retry_key = key_rotator.next_key()
+            if retry_key is None:
+                progress.mark_failed(ticker, "rate_limited")
+                continue
+            if status != "rate_limited":
                 if status == "ok":
                     key_rotator.record_use(retry_key)
                 else:
@@ -808,6 +859,7 @@ def phase_merge(
     permno_mgr: PermnoManager,
     min_price: float = 1.0,
     min_history_days: int = 504,
+    merged_name: str = "tiingo_us_equities.parquet",
 ) -> None:
     """
     Phase 3: Merge per-ticker Parquet files into pipeline-ready format.
@@ -815,20 +867,21 @@ def phase_merge(
     No API calls needed — reads local files only.
 
     Data quality filters applied:
-    - Rows with adj_price < min_price are removed (penny stock filter).
+    - Rows with raw_close < min_price are removed (penny stock filter, point-in-time).
     - Stocks with fewer than min_history_days trading days are dropped entirely
       (ISD: min_listing_days = T = 504 ~ 2 years).
 
     :param output_dir (str): Base output directory
     :param permno_mgr (PermnoManager): Permno mapping
-    :param min_price (float): Minimum adjusted price threshold (default $1.00).
+    :param min_price (float): Minimum price paid that day (raw close, default $1.00).
         Rows below this are removed as penny stock data.
     :param min_history_days (int): Minimum number of trading days for a stock to be
         kept in the merged output (default 504 = ~2 years, matching ISD T).
+    :param merged_name (str): File name of the merged output, inside output_dir
     """
     raw_dir = os.path.join(output_dir, "tiingo_raw")
     meta_dir = os.path.join(output_dir, "tiingo_meta")
-    output_path = os.path.join(output_dir, "tiingo_us_equities.parquet")
+    output_path = os.path.join(output_dir, merged_name)
 
     if not os.path.isdir(raw_dir):
         logger.error("No raw data directory found at %s", raw_dir)
@@ -880,6 +933,10 @@ def phase_merge(
             logger.warning("Ticker %s has no close/adjClose column", ticker)
             continue
 
+        # Close actually paid that day. adjClose is divided by later splits, so filtering on it
+        # would use the future (NVDA: raw minimum 5.90, adjusted minimum 0.03).
+        raw_close = df["close"].astype(float).values if "close" in df.columns else adj_price
+
         # Volume
         if "volume" in df.columns:
             vol_numeric = pd.to_numeric(df["volume"], errors="coerce")
@@ -904,6 +961,7 @@ def phase_merge(
             "permno": permno,
             "date": dates,
             "adj_price": adj_price,
+            "raw_close": raw_close,
             "volume": volume,
             "exchange_code": exchange_map.get(ticker, 1),
             "share_code": 10,
@@ -927,14 +985,14 @@ def phase_merge(
     # Filter 1: Remove rows with invalid prices (non-positive)
     merged = pd.DataFrame(merged[merged["adj_price"] > 0])
 
-    # Filter 2: Remove penny stock rows (adj_price < min_price)
+    # Filter 2: Remove penny stock rows (price paid that day < min_price)
     if min_price > 0:
         n_before_price = len(merged)
-        merged = pd.DataFrame(merged[merged["adj_price"] >= min_price])
+        merged = pd.DataFrame(merged[merged["raw_close"] >= min_price])
         n_penny = n_before_price - len(merged)
         if n_penny > 0:
             logger.info(
-                "Penny stock filter (adj_price < $%.2f): removed %d rows",
+                "Penny stock filter (raw_close < $%.2f): removed %d rows",
                 min_price, n_penny,
             )
 
@@ -1148,7 +1206,15 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--min-price", type=float, default=1.0,
-        help="Minimum adj_price to keep (penny stock filter). Default: $1.00",
+        help="Minimum raw close of the day (penny stock filter). Default: $1.00",
+    )
+    parser.add_argument(
+        "--common-only", action="store_true", default=False,
+        help="Download only common stocks listed long enough to enter the universe.",
+    )
+    parser.add_argument(
+        "--merged-name", type=str, default="tiingo_us_equities.parquet",
+        help="File name of the merged output (default: tiingo_us_equities.parquet)",
     )
     parser.add_argument(
         "--min-history-days", type=int, default=504,
@@ -1279,6 +1345,10 @@ def main() -> int:
             )
             return 1
 
+    if args.common_only:
+        tickers_df = select_common_stocks(tickers_df, args.min_history_days)
+        logger.info("Common stocks kept: %d", len(tickers_df))
+
     # Phase 2: Price download
     if phase in ("prices", "all") and key_rotator is not None:
         logger.info("=== Phase 2: Price Download ===")
@@ -1299,6 +1369,7 @@ def main() -> int:
             output_dir, permno_mgr,
             min_price=args.min_price,
             min_history_days=args.min_history_days,
+            merged_name=args.merged_name,
         )
 
     logger.info("Done.")

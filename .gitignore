@@ -7,6 +7,8 @@ keys.txt
 data/tiingo_keys.txt
 .DS_Store
 data/tiingo_raw/*.parquet
+data/tiingo_v2/
+data/panels/
 Colab_config.txt
 mosek.lic
 results/
@@ -14,3 +16,4 @@ results/
 data/sp500_index.parquet
 diagnostic_export.zip
 .claude/settings.local.json
+data/external/

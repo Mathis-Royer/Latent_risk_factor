@@ -207,14 +207,14 @@ def load_tiingo_data(
     (--phase merge). Contains 8 core columns in the pipeline schema.
 
     Additional data quality filters:
-    - Rows with adj_price < min_price are removed (penny stock defense).
+    - Rows with raw_close < min_price are removed (penny stock defense; adj_price if absent).
     - Stocks with fewer than min_history_days trading days are dropped
       entirely (ISD: min_listing_days = T = 504 ~ 2 years).
 
     :param data_dir (str): Directory containing tiingo_us_equities.parquet
     :param start_date (str | None): Start date filter (YYYY-MM-DD), inclusive
     :param end_date (str | None): End date filter (YYYY-MM-DD), inclusive
-    :param min_price (float): Minimum adj_price to keep (default $1.00)
+    :param min_price (float): Minimum price of the day to keep (default $1.00)
     :param min_history_days (int): Minimum trading days per stock (default 504)
 
     :return df (pd.DataFrame): DataFrame with core columns sorted by (permno, date)
@@ -229,7 +229,10 @@ def load_tiingo_data(
 
     # Penny stock filter: remove rows below min_price
     if min_price > 0:
-        df = df.loc[df["adj_price"] >= min_price]
+        # raw_close is the price paid that day. adj_price is divided by later splits, so filtering
+        # on it looks ahead; it stays only as a fallback for files written before raw_close existed.
+        price_col = "raw_close" if "raw_close" in df.columns else "adj_price"
+        df = df.loc[df[price_col] >= min_price]
 
     # Minimum history filter: drop stocks with too few trading days
     # Uses groupby().filter() to avoid broadcast array (~40MB savings vs transform)
