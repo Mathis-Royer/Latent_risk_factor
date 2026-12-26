@@ -28,9 +28,11 @@ from collections import defaultdict
 
 import numpy as np
 import pyarrow.parquet as pq
+import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+from scripts.evaluate_risknet import BILLS, log_bets  # noqa: E402
 from src.returns import account  # noqa: E402
 from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
 from src.returns.models import apply, linear, moments  # noqa: E402
@@ -44,7 +46,6 @@ FAMILIES = ("RealizedVol", "High52", "Mom12m", "CBOperProf")
 # Apple, Microsoft, Alphabet (two shares), Amazon, Nvidia, Meta, Tesla
 GIANTS = (14593, 10107, 90319, 14542, 84788, 86580, 13407, 93436)
 END = month(2025, 11)
-BILLS = "data/external/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip"
 
 
 def gains(a: argparse.Namespace, base: Base) -> tuple[list[str], np.ndarray]:
@@ -209,7 +210,7 @@ def calm(a: argparse.Namespace) -> None:
                   f"{100 * r.std() * 12 ** 0.5:.1f} / {more.mean() / more.std() * 12 ** 0.5:.2f} / {100 * fall:.0f}; "
                   f"{1200 * (more - beta * m).mean():+.1f} ({t_stat(more - beta * m):+.1f})")
     # The same account as the portfolios of docs/risknet: same days, same rhythm, same costs, trade at the next close.
-    market, orders = Market(a.market, describe=False), []
+    market, orders, bets = Market(a.market, describe=False), [], []
     names = ["index/reference", "calmest fifth", "linear/prudent", "attention/prudent", "linear/balanced"]
     for path in sorted(glob.glob(f"{a.portfolios}/q_*.npz"), key=lambda f: int(f[:-4].rsplit("_", 1)[1])):
         with np.load(path) as z:
@@ -218,6 +219,9 @@ def calm(a: argparse.Namespace) -> None:
         w = size * (rank(np.nan_to_num(market.ret[k - 63:k][:, u]).var(0)) < 0.2)
         rows = [w / w.sum() if name == "calmest fifth" else weights[saved.index(name)] for name in names]
         orders.append(Order(k, u, np.stack(rows)))
+        if k + 63 <= market.T:
+            after = np.clip(np.nan_to_num(market.ret[k:k + 63][:, u]), -0.6, 0.6)
+            bets.append(log_bets(torch.tensor(np.stack(rows).T).float(), torch.tensor(after).float()).numpy())
     first, end = orders[2].row + 1, min(orders[-1].row + 21, market.T)
     bill = backtest.bill_rate(BILLS, market.dates)
     out = backtest.simulate(market.ret, market.price, market.dollars, bill, orders, first, end, 3)
@@ -227,6 +231,7 @@ def calm(a: argparse.Namespace) -> None:
         x = backtest.indicators(out, p, cash, r[:, 0])
         low, high = backtest.sharpe_interval(r[:, 1] - cash, r[:, p] - cash)
         print(f"{name}: " + ", ".join(f"{q} {v:.2f}" for q, v in x.items())
+              + f", independent bets {np.exp(np.mean(bets, 0)[p]):.1f}"
               + f"; Sharpe of the calmest fifth minus this one: {low:+.2f} to {high:+.2f}")
 
 
