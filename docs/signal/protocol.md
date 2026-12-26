@@ -97,8 +97,8 @@ Complements, to understand the result. None of them changed the models, the rule
 
 | Trial | Settings | Years | Where |
 |---|---|---|---|
-| Index leaning towards the forecasts (second rule), five models | 1, then its sensitivity: 3 strengths, 1 speed, 4 lists of companies | 2014-2025 | Results, section 2 |
-| Linear model with only the signals already published each year | 1 | 1994-2025 | Sections 2 and 4 |
+| Index leaning towards the forecasts (second rule), five models | 1, then its sensitivity: 3 strengths, 1 slower speed, 6 lists of companies, 5 sets of signals | 2014-2025 | Results, sections 2 and 3 |
+| Linear model with only the signals already published each year | 1 per rule | 1994-2025 | Sections 2, 3 and 4 |
 | Four ways of testing the linear model | 4 | 2004-2013, 2014-2025 | Section 5 |
 | Cash profitability, momentum, both, calmest tenth, each with two sizes of purchase | 8 | 1994-2025 | Section 7 |
 | The portfolios of the first rule without the seven giants | 1 per portfolio | 2014-2025 | Sections 4 and 7 |

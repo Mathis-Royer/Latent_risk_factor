@@ -53,7 +53,7 @@ correlation 0.98.
 on, the long-only portfolios held 4 to 14 % of funds and inverse notes: one of them, which rises when gold miners fall, passed
 for a source of diversification and cost the balanced portfolio 13 points of return on its own. Everything after the
 trainings was computed again. The forecasts did not move (0.0002 of error); the balanced portfolio of the linear model went from 3.6 % to
-6.0 % a year. **A long-only portfolio that looks for low risk goes straight to the errors of the data.**
+5.9 % a year. **A long-only portfolio that looks for low risk goes straight to the errors of the data.**
 
 ## 3. Which model forecasts best
 Error per stock and day over the next 63 days, 161 decisions, 2,830 stocks on average; lower is better. "Never met": companies
@@ -123,51 +123,51 @@ brackets).
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | reference | index | 13.3 | 20.5 | 0.61 [0.10, 1.15] | 36 | -12 | 1.00 | 1202 | 0.6 | 0.03 | 0.00 |
 | reference | equal weight | 8.8 | 20.9 | 0.41 [-0.13, 0.96] | 42 | -12 | 0.94 | 2882 | 0.9 | 0.23 | 0.02 |
-| hedged | PCA | -0.4 | 2.0 | -1.20 [-1.70, -0.66] | 17 | -3 | -0.00 | 2491 | 10.2 | 2.62 | 0.00 |
-| hedged | shrinkage | -0.7 | 2.1 | -1.29 [-1.80, -0.79] | 18 | -3 | -0.00 | 2526 | 9.9 | 2.77 | 0.01 |
-| hedged | linear | -0.7 | 2.0 | -1.39 [-1.96, -0.81] | 18 | -3 | 0.00 | 2548 | 9.5 | 2.77 | 0.01 |
-| hedged | attention | -0.9 | 1.7 | -1.69 [-2.28, -1.11] | 19 | -3 | 0.00 | 2532 | 9.5 | 2.66 | 0.01 |
-| hedged | attention + latent | -0.9 | 1.8 | -1.61 [-2.24, -1.02] | 18 | -3 | 0.01 | 2515 | 9.9 | 2.62 | 0.00 |
-| hedged | VAE, daily risks | -0.6 | 1.9 | -1.41 [-2.02, -0.84] | 16 | -3 | 0.01 | 2506 | 10.1 | 2.64 | 0.00 |
-| hedged | everything learned | -0.8 | 1.8 | -1.61 [-2.21, -1.04] | 17 | -3 | 0.00 | 2533 | 9.6 | 2.72 | 0.00 |
-| hedged | textbook VAE | 1.3 | 5.0 | -0.12 [-0.59, 0.38] | 14 | -5 | 0.00 | 2520 | 9.7 | 2.74 | 0.00 |
-| hedged, 200 stocks | PCA | -0.1 | 5.2 | -0.39 [-0.95, 0.20] | 21 | -8 | -0.02 | 481 | 14.9 | 2.12 | 0.01 |
-| hedged, 200 stocks | shrinkage | -1.5 | 7.3 | -0.45 [-0.95, 0.09] | 34 | -10 | -0.04 | 471 | 14.9 | 2.56 | 0.01 |
-| hedged, 200 stocks | linear | -1.7 | 7.5 | -0.46 [-1.00, 0.07] | 35 | -14 | -0.01 | 460 | 14.8 | 2.69 | 0.00 |
-| hedged, 200 stocks | attention | 0.5 | 5.6 | -0.25 [-0.82, 0.30] | 21 | -7 | -0.00 | 462 | 14.6 | 2.28 | 0.00 |
-| hedged, 200 stocks | attention + latent | -0.3 | 5.5 | -0.39 [-0.94, 0.13] | 23 | -9 | 0.01 | 468 | 14.7 | 2.15 | 0.00 |
-| hedged, 200 stocks | VAE, daily risks | -0.6 | 5.6 | -0.44 [-1.01, 0.12] | 28 | -11 | 0.01 | 476 | 14.8 | 2.13 | 0.00 |
-| hedged, 200 stocks | everything learned | 0.3 | 5.9 | -0.26 [-0.77, 0.27] | 19 | -7 | -0.00 | 460 | 14.6 | 2.40 | 0.00 |
-| hedged, 200 stocks | textbook VAE | 2.6 | 11.9 | 0.11 [-0.39, 0.62] | 34 | -21 | -0.03 | 472 | 14.5 | 2.38 | 0.00 |
-| near the index | PCA | 10.0 | 20.6 | 0.47 [-0.05, 1.03] | 40 | -12 | 0.98 | 384 | 7.0 | 0.59 | 0.00 |
+| hedged | PCA | -0.4 | 2.0 | -1.19 [-1.70, -0.66] | 16 | -3 | -0.00 | 2490 | 10.2 | 2.62 | 0.00 |
+| hedged | shrinkage | -0.7 | 2.1 | -1.29 [-1.79, -0.78] | 18 | -3 | -0.00 | 2526 | 9.9 | 2.77 | 0.01 |
+| hedged | linear | -0.7 | 2.0 | -1.38 [-1.96, -0.80] | 18 | -3 | 0.00 | 2548 | 9.5 | 2.77 | 0.01 |
+| hedged | attention | -0.8 | 1.7 | -1.68 [-2.27, -1.10] | 18 | -3 | 0.00 | 2532 | 9.5 | 2.66 | 0.01 |
+| hedged | attention + latent | -0.9 | 1.8 | -1.60 [-2.24, -1.01] | 18 | -3 | 0.01 | 2515 | 9.9 | 2.62 | 0.00 |
+| hedged | VAE, daily risks | -0.6 | 1.9 | -1.41 [-2.02, -0.83] | 16 | -3 | 0.01 | 2506 | 10.1 | 2.64 | 0.00 |
+| hedged | everything learned | -0.8 | 1.8 | -1.61 [-2.20, -1.03] | 17 | -3 | 0.00 | 2533 | 9.6 | 2.72 | 0.00 |
+| hedged | textbook VAE | 1.3 | 5.0 | -0.12 [-0.58, 0.38] | 14 | -5 | 0.00 | 2520 | 9.7 | 2.74 | 0.00 |
+| hedged, 200 stocks | PCA | -0.2 | 5.2 | -0.40 [-0.96, 0.18] | 22 | -8 | -0.02 | 481 | 14.9 | 2.12 | 0.01 |
+| hedged, 200 stocks | shrinkage | -1.6 | 7.3 | -0.46 [-0.96, 0.07] | 35 | -10 | -0.04 | 471 | 14.9 | 2.56 | 0.01 |
+| hedged, 200 stocks | linear | -1.7 | 7.5 | -0.47 [-1.00, 0.06] | 36 | -14 | -0.01 | 460 | 14.8 | 2.69 | 0.00 |
+| hedged, 200 stocks | attention | 0.4 | 5.6 | -0.26 [-0.83, 0.30] | 21 | -7 | -0.00 | 462 | 14.6 | 2.28 | 0.00 |
+| hedged, 200 stocks | attention + latent | -0.3 | 5.5 | -0.40 [-0.95, 0.12] | 23 | -9 | 0.01 | 468 | 14.7 | 2.15 | 0.00 |
+| hedged, 200 stocks | VAE, daily risks | -0.7 | 5.6 | -0.45 [-1.02, 0.11] | 28 | -11 | 0.01 | 476 | 14.8 | 2.13 | 0.00 |
+| hedged, 200 stocks | everything learned | 0.3 | 5.9 | -0.26 [-0.77, 0.28] | 19 | -7 | -0.00 | 460 | 14.6 | 2.40 | 0.00 |
+| hedged, 200 stocks | textbook VAE | 2.6 | 11.9 | 0.11 [-0.40, 0.61] | 34 | -21 | -0.03 | 472 | 14.5 | 2.39 | 0.00 |
+| near the index | PCA | 10.0 | 20.6 | 0.47 [-0.05, 1.02] | 40 | -12 | 0.98 | 384 | 7.0 | 0.59 | 0.00 |
 | near the index | shrinkage | 10.0 | 20.4 | 0.47 [-0.05, 1.03] | 40 | -12 | 0.97 | 409 | 6.9 | 0.59 | 0.00 |
 | near the index | linear | 10.0 | 20.5 | 0.47 [-0.04, 1.02] | 40 | -12 | 0.98 | 395 | 6.8 | 0.53 | 0.00 |
-| near the index | attention | 10.3 | 20.4 | 0.48 [-0.03, 1.04] | 40 | -12 | 0.98 | 353 | 7.0 | 0.51 | 0.00 |
-| near the index | attention + latent | 10.2 | 20.4 | 0.48 [-0.03, 1.03] | 40 | -13 | 0.97 | 340 | 7.1 | 0.51 | 0.00 |
+| near the index | attention | 10.3 | 20.4 | 0.49 [-0.03, 1.03] | 40 | -12 | 0.98 | 353 | 7.0 | 0.51 | 0.00 |
+| near the index | attention + latent | 10.3 | 20.4 | 0.48 [-0.03, 1.04] | 40 | -13 | 0.97 | 340 | 7.1 | 0.51 | 0.00 |
 | near the index | VAE, daily risks | 9.9 | 20.4 | 0.47 [-0.05, 1.02] | 41 | -12 | 0.97 | 347 | 7.1 | 0.54 | 0.00 |
 | near the index | everything learned | 10.5 | 20.4 | 0.49 [-0.02, 1.04] | 39 | -13 | 0.97 | 336 | 7.0 | 0.50 | 0.00 |
 | near the index | textbook VAE | 9.0 | 20.9 | 0.42 [-0.12, 0.99] | 44 | -12 | 0.96 | 431 | 7.0 | 0.78 | 0.00 |
 | prudent | PCA | 5.7 | 10.6 | 0.38 [-0.21, 1.06] | 31 | -9 | 0.40 | 170 | 3.2 | 0.39 | 0.00 |
 | prudent | shrinkage | 5.5 | 10.5 | 0.37 [-0.21, 1.04] | 32 | -11 | 0.38 | 161 | 3.2 | 0.36 | 0.00 |
 | prudent | linear | 5.6 | 9.7 | 0.40 [-0.18, 1.11] | 33 | -15 | 0.31 | 120 | 3.6 | 0.34 | 0.00 |
-| prudent | attention | 7.0 | 9.8 | 0.54 [-0.07, 1.27] | 33 | -15 | 0.33 | 118 | 3.8 | 0.33 | 0.00 |
+| prudent | attention | 7.0 | 9.8 | 0.53 [-0.07, 1.27] | 33 | -15 | 0.33 | 118 | 3.8 | 0.33 | 0.00 |
 | prudent | attention + latent | 7.5 | 10.0 | 0.58 [-0.03, 1.30] | 33 | -15 | 0.34 | 121 | 4.0 | 0.35 | 0.00 |
 | prudent | VAE, daily risks | 6.7 | 9.8 | 0.50 [-0.10, 1.23] | 33 | -14 | 0.33 | 124 | 3.8 | 0.35 | 0.00 |
 | prudent | everything learned | 7.8 | 10.3 | 0.59 [-0.02, 1.32] | 34 | -16 | 0.36 | 106 | 4.0 | 0.31 | 0.00 |
 | prudent | textbook VAE | 6.9 | 10.8 | 0.48 [-0.11, 1.17] | 32 | -11 | 0.26 | 115 | 3.7 | 0.28 | 0.00 |
 | balanced | PCA | 4.0 | 12.2 | 0.22 [-0.35, 0.85] | 31 | -12 | 0.38 | 80 | 3.1 | 0.37 | 0.00 |
 | balanced | shrinkage | 3.1 | 12.2 | 0.15 [-0.40, 0.76] | 32 | -10 | 0.36 | 69 | 2.9 | 0.32 | 0.00 |
-| balanced | linear | 6.0 | 11.1 | 0.40 [-0.09, 0.94] | 23 | -8 | 0.22 | 51 | 3.3 | 0.26 | 0.00 |
+| balanced | linear | 5.9 | 11.1 | 0.40 [-0.09, 0.93] | 23 | -8 | 0.22 | 51 | 3.3 | 0.26 | 0.00 |
 | balanced | attention | 4.8 | 11.3 | 0.30 [-0.20, 0.84] | 25 | -11 | 0.26 | 59 | 3.4 | 0.29 | 0.00 |
 | balanced | attention + latent | 4.6 | 12.0 | 0.27 [-0.34, 0.97] | 39 | -27 | 0.29 | 62 | 4.2 | 0.33 | 0.00 |
-| balanced | VAE, daily risks | 5.1 | 11.4 | 0.32 [-0.15, 0.90] | 28 | -9 | 0.28 | 67 | 4.0 | 0.35 | 0.00 |
+| balanced | VAE, daily risks | 5.1 | 11.4 | 0.32 [-0.16, 0.90] | 28 | -9 | 0.28 | 67 | 4.0 | 0.35 | 0.00 |
 | balanced | everything learned | 5.0 | 12.6 | 0.29 [-0.22, 0.91] | 35 | -19 | 0.30 | 57 | 3.8 | 0.25 | 0.00 |
 | balanced | textbook VAE | 6.6 | 12.7 | 0.41 [-0.12, 1.03] | 30 | -7 | 0.19 | 49 | 4.1 | 0.28 | 0.00 |
 
 - **Index and Treasury bills do better than the balanced portfolio.** 54 % of index and 46 % of bills had the same volatility
-  as the balanced portfolio of the linear model (11.1 %), earned 8.5 % a year instead of 6.0 %, and fell 21 % at worst instead
+  as the balanced portfolio of the linear model (11.1 %), earned 8.5 % a year instead of 5.9 %, and fell 21 % at worst instead
   of 23 %. With hindsight, the best mix of the two reaches a Sharpe ratio of 0.63 against 0.61 for the index alone. The gap
-  dates from 2023: 100 dollars placed in March 2014 had become 159 and 162 at the end of 2022, then 210 and 284.
+  dates from 2023: 100 dollars placed in March 2014 had become 159 and 162 at the end of 2022, then 209 and 284.
 - **The Sharpe ratio does not rank the models.** The textbook VAE has the best one in both hedged portfolios because its hedges
   fail: 5.0 % of volatility instead of 2.0 % for the same costs, and the common risks it lets through were slightly paid.
 - **Differences of Sharpe ratio prove little.** Against the index, the interval leaves zero aside only for the portfolios kept
@@ -180,41 +180,41 @@ Return / volatility / Sharpe ratio / largest fall by period:
 | Portfolio | Model | 2014-2017 | 2018-2021 | 2022-2026 |
 |---|---|---|---|---|
 | reference | index | 10.4 / 13.5 / 0.80 / 21 | 18.8 / 23.1 / 0.80 / 36 | 11.2 / 22.7 / 0.40 / 32 |
-| reference | equal weight | 7.6 / 14.6 / 0.57 / 25 | 13.4 / 25.2 / 0.57 / 42 | 6.1 / 21.2 / 0.19 / 25 |
-| hedged | linear | -3.2 / 1.5 / -2.16 / 12 | -1.1 / 2.1 / -1.17 / 7 | 1.5 / 2.1 / -1.17 / 7 |
-| hedged | attention | -3.3 / 1.3 / -2.55 / 13 | -1.6 / 1.8 / -1.65 / 7 | 1.7 / 1.8 / -1.28 / 3 |
-| hedged | PCA | -2.2 / 1.5 / -1.42 / 9 | -1.4 / 2.2 / -1.25 / 10 | 1.8 / 2.1 / -1.05 / 4 |
-| hedged, 200 stocks | linear | -1.5 / 5.7 / -0.24 / 13 | -0.2 / 6.6 / -0.21 / 14 | -3.0 / 9.1 / -0.73 / 35 |
-| hedged, 200 stocks | attention | 0.0 / 3.8 / 0.02 / 7 | -1.4 / 5.2 / -0.51 / 12 | 2.3 / 6.9 / -0.22 / 18 |
-| hedged, 200 stocks | PCA | -0.4 / 4.1 / -0.09 / 10 | -2.8 / 5.3 / -0.77 / 20 | 2.3 / 5.7 / -0.28 / 12 |
-| near the index | linear | 5.7 / 13.8 / 0.47 / 24 | 14.8 / 23.3 / 0.65 / 40 | 9.6 / 22.4 / 0.34 / 28 |
-| near the index | attention | 6.4 / 13.7 / 0.52 / 24 | 14.7 / 23.2 / 0.65 / 40 | 9.9 / 22.3 / 0.35 / 27 |
-| near the index | PCA | 5.3 / 14.0 / 0.44 / 25 | 14.4 / 23.5 / 0.63 / 40 | 10.2 / 22.4 / 0.37 / 27 |
-| prudent | linear | 7.4 / 7.0 / 1.05 / 14 | 4.4 / 13.1 / 0.29 / 33 | 5.1 / 8.2 / 0.15 / 15 |
-| prudent | attention | 9.3 / 7.0 / 1.30 / 11 | 5.0 / 13.2 / 0.33 / 33 | 6.8 / 8.2 / 0.35 / 12 |
+| reference | equal weight | 7.6 / 14.6 / 0.57 / 25 | 13.4 / 25.2 / 0.57 / 42 | 6.0 / 21.2 / 0.19 / 25 |
+| hedged | linear | -3.2 / 1.5 / -2.13 / 12 | -1.1 / 2.1 / -1.18 / 7 | 1.5 / 2.1 / -1.16 / 7 |
+| hedged | attention | -3.3 / 1.3 / -2.51 / 12 | -1.6 / 1.8 / -1.65 / 8 | 1.7 / 1.8 / -1.28 / 3 |
+| hedged | PCA | -2.1 / 1.5 / -1.39 / 9 | -1.4 / 2.2 / -1.25 / 10 | 1.8 / 2.1 / -1.05 / 4 |
+| hedged, 200 stocks | linear | -1.6 / 5.7 / -0.24 / 13 | -0.3 / 6.6 / -0.22 / 14 | -3.1 / 9.1 / -0.74 / 36 |
+| hedged, 200 stocks | attention | -0.0 / 3.8 / 0.01 / 7 | -1.3 / 5.2 / -0.51 / 12 | 2.2 / 6.9 / -0.23 / 18 |
+| hedged, 200 stocks | PCA | -0.5 / 4.1 / -0.10 / 10 | -2.9 / 5.3 / -0.79 / 21 | 2.2 / 5.7 / -0.29 / 12 |
+| near the index | linear | 5.9 / 13.8 / 0.48 / 24 | 14.7 / 23.3 / 0.65 / 40 | 9.6 / 22.4 / 0.34 / 28 |
+| near the index | attention | 6.6 / 13.7 / 0.53 / 24 | 14.7 / 23.2 / 0.65 / 40 | 9.8 / 22.3 / 0.35 / 27 |
+| near the index | PCA | 5.5 / 14.0 / 0.45 / 25 | 14.4 / 23.5 / 0.63 / 40 | 10.2 / 22.4 / 0.37 / 27 |
+| prudent | linear | 7.3 / 7.0 / 1.04 / 14 | 4.4 / 13.1 / 0.29 / 33 | 5.1 / 8.2 / 0.16 / 15 |
+| prudent | attention | 9.2 / 7.0 / 1.29 / 11 | 5.0 / 13.2 / 0.33 / 33 | 6.8 / 8.2 / 0.35 / 12 |
 | prudent | PCA | 6.9 / 7.8 / 0.89 / 16 | 7.0 / 13.9 / 0.46 / 31 | 3.6 / 9.4 / -0.00 / 18 |
 | balanced | linear | 4.5 / 8.9 / 0.54 / 18 | 8.3 / 13.8 / 0.54 / 23 | 5.2 / 10.0 / 0.15 / 17 |
-| balanced | attention | 6.5 / 8.2 / 0.80 / 20 | 5.3 / 14.6 / 0.33 / 25 | 3.2 / 10.3 / -0.03 / 17 |
-| balanced | PCA | 3.7 / 9.6 / 0.42 / 25 | 6.6 / 14.9 / 0.41 / 31 | 2.3 / 11.5 / -0.10 / 22 |
+| balanced | attention | 6.5 / 8.2 / 0.80 / 20 | 5.3 / 14.6 / 0.33 / 25 | 3.2 / 10.3 / -0.04 / 17 |
+| balanced | PCA | 3.7 / 9.6 / 0.42 / 25 | 6.6 / 14.9 / 0.41 / 31 | 2.3 / 11.5 / -0.10 / 23 |
 
 Sharpe ratio under other hypotheses:
 
 | Portfolio | Model | Base | No cost | Double cost | Failures lose all | Trade at the close of the decision |
 |---|---|---|---|---|---|---|
 | reference | index | 0.61 | 0.61 | 0.61 | 0.61 | 0.61 |
-| hedged | linear | -1.39 | 0.03 | -2.65 | -1.39 | -1.33 |
-| hedged | attention | -1.69 | -0.12 | -3.05 | -1.70 | -1.63 |
-| hedged, 200 stocks | linear | -0.46 | -0.10 | -0.82 | -0.46 | -0.43 |
-| hedged, 200 stocks | attention | -0.25 | 0.16 | -0.65 | -0.25 | -0.29 |
-| near the index | linear | 0.47 | 0.49 | 0.44 | 0.47 | 0.47 |
-| near the index | attention | 0.48 | 0.51 | 0.46 | 0.48 | 0.49 |
+| hedged | linear | -1.38 | 0.04 | -2.64 | -1.38 | -1.33 |
+| hedged | attention | -1.68 | -0.11 | -3.04 | -1.69 | -1.62 |
+| hedged, 200 stocks | linear | -0.47 | -0.11 | -0.82 | -0.47 | -0.43 |
+| hedged, 200 stocks | attention | -0.26 | 0.15 | -0.66 | -0.26 | -0.29 |
+| near the index | linear | 0.47 | 0.50 | 0.44 | 0.47 | 0.47 |
+| near the index | attention | 0.49 | 0.51 | 0.46 | 0.49 | 0.49 |
 | prudent | linear | 0.40 | 0.43 | 0.36 | 0.40 | 0.42 |
-| prudent | attention | 0.54 | 0.57 | 0.50 | 0.54 | 0.55 |
+| prudent | attention | 0.53 | 0.57 | 0.50 | 0.53 | 0.55 |
 | balanced | linear | 0.40 | 0.42 | 0.37 | 0.40 | 0.42 |
 | balanced | attention | 0.30 | 0.32 | 0.27 | 0.30 | 0.31 |
 
 ## 6. Why a better forecast does not give a better return
-- **The signals are empty.** Without any cost, the hedged portfolios have a Sharpe ratio between -0.15 and 0.13, except the
+- **The signals are empty.** Without any cost, the hedged portfolios have a Sharpe ratio between -0.14 and 0.13, except the
   VAE's. A better hedge of a signal that earns nothing earns nothing, and costs 2.7 % a year.
 - **Balance was not paid.** Outside check with public data only (`checks.py balance`): the five classical sources of risk of
   the French library (market, size, value, profitability, investment) held at equal risk had a Sharpe ratio of 1.16 between
@@ -253,8 +253,8 @@ general level of risk.
   stocks by 0.2 % only: the conclusions on the index, the prudent and the balanced portfolios hold. The hedged portfolios
   are slightly penalised instead: they could not sell short the companies that failed.
 - The prices were repaired once more after the trainings (15,533 daily returns, checked month by month against a second
-  source). The accounts of section 5 were followed again on the repaired prices: no return moves by more than 0.1 % a year,
-  no Sharpe ratio by more than 0.01.
+  source). The accounts of sections 5 and 6 are those of the repaired prices: over the whole period, no return moved by more
+  than 0.1 % a year, no Sharpe ratio by more than 0.015. The portfolios themselves were not computed again.
 - The years 2014-2026 had been looked at in earlier work with other models. Only data after 26 December 2026 can confirm.
 - Four networks have a single run per period. The latent layer was tried with 64 risks only; with more, it should come closer
   to the network without it (expected, not tested).
@@ -283,4 +283,4 @@ python docs/risknet/checks.py why                                         # then
 ```
 The copy of the market file in the cloud is the first version: send the corrected one again before any new training.
 Models are in `results/risknet/final/`, forecasts, portfolios and accounts in `results/risknet/eval/`, the accounts from before
-the last correction of the data in `results/risknet/eval_first/` (all ignored by git).
+the two corrections of the data in `results/risknet/eval_first/` and `eval_columns/` (all ignored by git).

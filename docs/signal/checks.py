@@ -6,6 +6,7 @@
     python docs/signal/checks.py abroad     # do the families that still pay in America pay elsewhere?
     python docs/signal/checks.py simple     # the plainest portfolios of these families, with their costs
     python docs/signal/checks.py calm       # the calmest stocks: official portfolios since 1963, then the daily account
+    python docs/signal/checks.py together   # every portfolio that only buys, same days, same account (after `forecast`)
     python docs/signal/checks.py formula    # the best-known recipe that only buys, before and after it was published
     python docs/signal/checks.py lean       # does the gain of the second rule hang on a setting, on a few companies?
     python docs/signal/checks.py sources    # which data does it need?
@@ -37,6 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from scripts.evaluate_risknet import BILLS, log_bets  # noqa: E402
 from src.returns import account  # noqa: E402
 from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
+from src.returns.daily import leaning_orders, orders  # noqa: E402
 from src.returns.models import apply, linear, moments  # noqa: E402
 from src.returns.monthly import LEARN, START, Base, month  # noqa: E402
 from src.risknet import backtest  # noqa: E402
@@ -201,6 +203,29 @@ def official_table(path: str) -> tuple[list[str], dict[int, list[float]]]:
     return [x.strip() for x in lines[head].split(",")[1:]], out
 
 
+def risk_orders(a: argparse.Namespace, market: Market, names: list[str]) -> list[Order]:
+    """Portfolios saved by scripts/evaluate_risknet.py; "calmest fifth" is computed here for the same days."""
+    out = []
+    for path in sorted(glob.glob(f"{a.portfolios}/q_*.npz"), key=lambda f: int(f[:-4].rsplit("_", 1)[1])):
+        with np.load(path) as z:
+            column, saved, k = market.columns(z["permno"]), [str(x) for x in z["names"]], int(z["row"])
+            u, size, weights = column[column >= 0], z["dollars"][column >= 0], z["weights"][:, column >= 0]
+        w = size * (rank(np.nan_to_num(market.ret[k - 63:k][:, u]).var(0)) < 0.2)
+        out.append(Order(k, u, np.stack([w / w.sum() if name == "calmest fifth" else weights[saved.index(name)]
+                                         for name in names])))
+    return out
+
+
+def independent(market: Market, orders: list[Order]) -> np.ndarray:
+    """Number of independent bets really held by each portfolio over the 63 days that follow an order."""
+    out = []
+    for o in orders:
+        if o.row + 63 <= market.T:
+            after = np.clip(np.nan_to_num(market.ret[o.row:o.row + 63][:, o.stocks]), -0.6, 0.6)
+            out.append(log_bets(torch.tensor(o.weights.T).float(), torch.tensor(after).float()).numpy())
+    return np.exp(np.mean(out, 0))
+
+
 def calm(a: argparse.Namespace) -> None:
     """The fifth of the stocks whose returns varied least over the last three months, bought in proportion to size."""
     columns, by_variance = official_table(f"{a.french}/Portfolios_Formed_on_VAR.zip")
@@ -219,19 +244,10 @@ def calm(a: argparse.Namespace) -> None:
                   f"{100 * r.std() * 12 ** 0.5:.1f} / {more.mean() / more.std() * 12 ** 0.5:.2f} / {100 * fall:.0f}; "
                   f"{1200 * (more - beta * m).mean():+.1f} ({t_stat(more - beta * m):+.1f})")
     # The same account as the portfolios of docs/risknet: same days, same rhythm, same costs, trade at the next close.
-    market, orders, bets = Market(a.market, describe=False), [], []
+    market = Market(a.market, describe=False)
     names = ["index/reference", "calmest fifth", "linear/prudent", "attention/prudent", "linear/balanced"]
-    for path in sorted(glob.glob(f"{a.portfolios}/q_*.npz"), key=lambda f: int(f[:-4].rsplit("_", 1)[1])):
-        with np.load(path) as z:
-            column, saved, k = market.columns(z["permno"]), [str(x) for x in z["names"]], int(z["row"])
-            u, size, weights = column[column >= 0], z["dollars"][column >= 0], z["weights"][:, column >= 0]
-        w = size * (rank(np.nan_to_num(market.ret[k - 63:k][:, u]).var(0)) < 0.2)
-        rows = [w / w.sum() if name == "calmest fifth" else weights[saved.index(name)] for name in names]
-        orders.append(Order(k, u, np.stack(rows)))
-        if k + 63 <= market.T:
-            after = np.clip(np.nan_to_num(market.ret[k:k + 63][:, u]), -0.6, 0.6)
-            bets.append(log_bets(torch.tensor(np.stack(rows).T).float(), torch.tensor(after).float()).numpy())
-    first, end = orders[2].row + 1, min(orders[-1].row + 21, market.T)
+    orders = risk_orders(a, market, names)
+    bets, first, end = independent(market, orders), orders[2].row + 1, min(orders[-1].row + 21, market.T)
     bill = backtest.bill_rate(BILLS, market.dates)
     out = backtest.simulate(market.ret, market.price, market.dollars, bill, orders, first, end, 3)
     cash, r = bill[first:end], out["return"]
@@ -240,8 +256,42 @@ def calm(a: argparse.Namespace) -> None:
         x = backtest.indicators(out, p, cash, r[:, 0])
         low, high = backtest.sharpe_interval(r[:, 1] - cash, r[:, p] - cash)
         print(f"{name}: " + ", ".join(f"{q} {v:.2f}" for q, v in x.items())
-              + f", independent bets {np.exp(np.mean(bets, 0)[p]):.1f}"
+              + f", independent bets {bets[p]:.1f}"
               + f"; Sharpe of the calmest fifth minus this one: {low:+.2f} to {high:+.2f}")
+
+
+def together(a: argparse.Namespace) -> None:
+    """Every portfolio that only buys, on the same days, in the same daily account, trades at the next close."""
+    base, market = Base(a.base), Market(a.market, describe=False)
+    first, end, score = judged(a, base)
+    with np.load(a.market) as z:
+        daily = {x: z[x] for x in ("dates", "months", "company", "reb", "universe", "ret")}
+    place = np.concatenate([(-base.value[k, base.stock[base.rows(k)]]).argsort().argsort()
+                            for k in range(base.n_months)])
+    large, f = place < 500, score["average"]
+    risk = {"index/reference": "index, weights by dollars traded", "attention/indexed": "near the index, attention",
+            "attention/prudent": "least risk, attention", "linear/prudent": "least risk, linear",
+            "attention/balanced": "balanced, attention", "linear/balanced": "balanced, linear",
+            "calmest fifth": "calmest fifth"}
+    sets = [(["index of the companies known in both files", "index leaning towards the forecasts"], 1,
+             leaning_orders(base, f, first, end, daily)),
+            (["index of the 500 largest companies", "the same, leaning towards the forecasts"], 1,
+             leaning_orders(restrict(base, large), f[large], first, end, daily)),
+            (["best tenth of the forecasts (first rule)"], 1, orders(base, f, first, end, daily)),
+            (list(risk.values()), 3, risk_orders(a, market, list(risk)))]
+    start = sets[-1][2][2].row + 1
+    stop = int(np.searchsorted(market.dates, np.datetime64(f"{START}-01") + end + 1))
+    index_day, bill = (x[start:stop] for x in backtest.official(BILLS, market.dates))
+    print(f"{market.dates[start]} to {market.dates[stop - 1]}, costs paid")
+    for names, sleeves, asked in sets:
+        asked = [o for o in asked if o.row < stop]
+        out = backtest.simulate(market.ret, market.price, market.dollars, backtest.bill_rate(BILLS, market.dates),
+                                asked, start, stop, sleeves)
+        bets = independent(market, asked)
+        for p, name in enumerate(names):
+            x, gap = backtest.indicators(out, p, bill, index_day), out["return"][:, p] - index_day
+            print(f"{name}: " + ", ".join(f"{q} {v:.2f}" for q, v in x.items()) + f", independent bets {bets[p]:.1f}, "
+                  f"minus official market {25200 * gap.mean():+.1f} ({t_stat(gap, 21):+.1f})", flush=True)
 
 
 def formula(a: argparse.Namespace) -> None:
@@ -464,8 +514,8 @@ def missing(a: argparse.Namespace) -> None:
 def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, formula, lean, sources, giants,
-                                    weekly, missing)}
+    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, together, formula, lean, sources,
+                                    giants, weekly, missing)}
     p.add_argument("action", choices=todo)
     p.add_argument("--base", default="data/panels/monthly.npz")
     p.add_argument("--market", default="data/panels/market.npz")
