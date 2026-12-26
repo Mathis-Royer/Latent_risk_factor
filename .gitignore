@@ -8,6 +8,7 @@ data/tiingo_keys.txt
 .DS_Store
 data/tiingo_raw/*.parquet
 data/tiingo_v2/
+data/tiingo_world/
 data/panels/
 Colab_config.txt
 mosek.lic

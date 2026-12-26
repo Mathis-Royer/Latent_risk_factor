@@ -9,3 +9,5 @@ date,study,question,trials,years looked at,where
 2026-12-26,signal,forecast of returns: frozen test then second rule and variants,45,1994-2025,docs/signal/protocol.md
 2026-12-26,balance,balanced portfolios with known and hidden risks,9,1973-2025,docs/balance/INDEX.md
 2026-12-26,balance,the same with bonds and gold,8,1973-2025,docs/balance/INDEX.md
+2026-12-26,latent,upper bound: portfolio if the future links or volatilities were known (nothing trained),26,2003-2026,docs/latent/upper_bound.py
+2026-12-26,latent,number of risks in PCA and time scale of returns against next year's links (nothing trained; counted after),15,2003-2025,docs/latent/links.py

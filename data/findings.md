@@ -47,6 +47,18 @@ None of these files is in git.
 | Certificates of foreign shares (ADR), real-estate funds and partnerships are not in the reference, and it stops in November 2025 | 16 % of the tradable stocks, 9 % of the dollars | Their returns are only checked by rule, and their `value` is unknown |
 | The older panels (`top500`, `long500`, `next500`, `old500`, `partial500`) have none of these corrections | | Do not start anything new on them |
 
+## The rest of the world (`data/tiingo_world/`, not yet in any panel)
+Downloaded by `scripts/download_world.py` from 26 December 2026. No study may use it before a builder has applied what follows.
+| Finding (first 606 symbols) | Consequence |
+|---|---|
+| Tiingo has China (Shanghai, Shenzhen), and no exchange of Europe, Japan, Korea or India | Europe is seen only through certificates |
+| 950 Chinese "stocks" are funds (symbols in 15, 51, 56, 58) | Not downloaded |
+| China: no move on 7 % of days, about one jump per stock beyond the legal limit of the day (10 or 20 %); the first days of a listing have no limit | Compare each jump with the limit; suspended days are not calm days |
+| China closes before America opens: link of 0.11 the same day, 0.13 the next | Add up two days before comparing the two markets |
+| Certificates (over the counter): no move on 73 % of days, no trade on 60 %; 12 % trade a million dollars a day | Same filter of money traded as in America; one is wrong by a factor of 4,669 |
+| Cryptocurrencies: wrong prices (up to x 30,000 in a day), open at weekends, list chosen among those alive today | Not used |
+| Funds of bonds, gold, currencies, countries: clean, no jump above 50 % | Usable |
+
 ## What the monthly file does not know
 - **Returns are deduced from published signals**: exact for 98.6 % of the 3.7 million stock-months (`route` 1 and 2). The last
   month of a dead company is approximate (`route` 3): its takeover premium is missed when the price ends above its yearly high.

@@ -15,6 +15,7 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
 - **By hand, only the limits**: buy only, 5 % at most in a stock, costs.
 
 ## Data
+- **As many assets, markets and years as possible, provided the data are complete, of quality and comparable** (DVT, section 6).
 - The models read prices and what is computed from prices. Volumes serve for costs and to leave out stocks that hardly trade.
   Accounts, sectors and countries serve to understand the risks found, afterwards.
 - Another input needs a written reason and the agreement of the owner.
@@ -25,9 +26,9 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
 3. **Dead companies are kept.** Where they are missing, no return is judged.
 4. **Every kind of market**: each result shows the great falls one by one.
 5. **Every trial is counted** in [trials.csv](trials.csv), and the Sharpe ratio is corrected for their number (`src/judge.py`).
-6. **Sealed data**: European, Japanese and Asian markets, and every month after December 2026. Opened once, at the end, with the
+6. **Sealed data**: groups of stocks of Europe, Japan and Asia-Pacific, and every month after December 2026. Opened once, at the end, with the
    agreement of the owner.
-7. **The simplest wins ties**: each model faces PCA, a linear model, a fixed mix of stocks and bonds, and the S&P 500.
+7. **Compared fairly**: same data, same length of training, same effort for each model (DVT, section 7). **The simplest wins ties**: each model faces PCA, a linear model, a fixed mix of stocks and bonds, and the S&P 500.
 8. **All the indicators, every time**: what 100 dollars become over every ten years (worst, median, best), yearly compound return,
    volatility, Sharpe, largest fall, time to recover, balance of risks, number of stocks, trades, costs, error of the forecast.
 9. **Paper trading before any money.**
@@ -38,7 +39,11 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
   settle it; none is invented for the sake of it, and an agreement is explained too.
 - **It criticises itself as much**: each report says what may be wrong in its own work and what was not checked, since nobody else may
   see it.
-- **Every discussion is written in the DVT** the same day (section 9: who said what, the objection, the decision or the open question).
-  The owner reads it and answers. A debate is closed when neither has a serious objection left.
+- **It is proactive and questions everything**, settled points included. Any lead (exploration, improvement, correction, thought) is good
+  to follow, even far from the request. It follows by itself what is free and can be undone, and says so; it asks before spending
+  money, launching a paid training, publishing, deleting, or changing the aim.
+- **The DVT is the only document between the owner and the agent.** Each discussion rewrites the sections it concerns, so that it always says
+  what is agreed today. It is not a diary: no dates, no record of who said what. What is not settled is listed as an open question,
+  with the reasons on both sides. The owner reads it, answers, and it improves step by step.
 - A change of aim, data or rule is discussed before it is done. A choice is explained when it is made.
-- One charter, one DVT, one result page per study. The rest goes to the history of the repository.
+- One charter, one DVT, one result page per study; a study's protocol is copied from the DVT once agreed. The rest goes to the history of the repository.

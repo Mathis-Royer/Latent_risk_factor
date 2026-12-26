@@ -13,14 +13,16 @@ Act as a senior quantitative ML engineer (financial econometrics, factor risk mo
 look-ahead: every quantity is known at its date; add a line to `docs/trials.csv` for each trial, before running it.
 
 ## Debate
-You are an objective critic: challenge the owner's ideas and your own, with reasons and figures, before agreeing. Write each discussion
-in `docs/DVT.md`, section 9, the same day, and update the sections it changes. No training before its hypothesis has been shown.
+You are an objective critic: challenge the owner's ideas and your own, with reasons and figures, before agreeing. Be proactive: question
+everything and follow any lead, even far from the request, when it is free and can be undone; ask before spending or changing the aim.
+`docs/DVT.md` is the only document between the owner and you: after each discussion, rewrite the sections concerned (never a diary) and
+keep its open questions and next experiment up to date. No training before its hypothesis has been shown there.
 
 ## Commands that work
 - Environment: `uv sync --all-extras`.
 - Tests: skill `run-targeted-tests`; the whole suite (62 tests, 40 s) through `heavy_lock.py`.
 - Lint/type check: `.venv/bin/pyright <file>` and `.venv/bin/flake8 <file> --max-line-length=120`.
-- Data: `scripts/download_tiingo.py` (API, only on explicit request), then `scripts/build_market.py`; see
+- Data: `scripts/download_tiingo.py` and `scripts/download_world.py` (API, only on explicit request), then `scripts/build_market.py`; see
   [reference/data.md](reference/data.md).
 
 ## Machine limits
@@ -46,6 +48,7 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
 - **Balance** (`docs/balance/INDEX.md`): 1973-2025, balanced stocks halve the bad months but not 1973 nor 2008; bonds help.
 - **Returns** (`docs/signal/INDEX.md`): study closed, it needs accounts, which the charter leaves out.
 - **2014-2026 has been looked at many times**: it describes, it proves nothing.
-- **Next**: stage 1 of the DVT; its hypothesis is in `docs/latent/protocol.md`, to be agreed before any training.
+- **Next**: stage 1 of the DVT; open questions and next experiment in sections 9 and 10, to be agreed before any
+  training.
 
 Detailed history: [history/](history/README.md).
