@@ -65,8 +65,8 @@ def main() -> None:
         print(f"{name} | " + " | ".join(f"{v:.0f}" for v in np.mean(t, 0)))
     v, u = np.mean(kept, 0), np.mean(usual, 0)
     print(f"KEY In eight falls (2000-2025) stocks lost {-v[0]:.0f} % on average; the map of the eve held {v[3]:.0f} % "
-          f"of their differences beyond market link and volatility (luck {v[4]:.0f} %, ordinary days {u[3]:.0f} %); the "
-          f"calmest fifth still lost {-v[6]:.0f} %")
+          f"of their differences beyond market link and volatility (luck {v[4]:.0f} %, ordinary days {u[3]:.0f} %); "
+          f"the calmest fifth still lost {-v[6]:.0f} %")
 
 
 if __name__ == "__main__":

@@ -40,3 +40,4 @@ date,study,question,trials,years looked at,where
 2026-12-27,latent,"identity again with a stricter control and a fair test, networks added (nothing trained)",4,2010-2026,docs/latent/identity.py
 2026-12-27,latent,"risks beyond fine industries: 4 maps, two sizes (nothing trained)",7,2010-2026,docs/latent/beyond.py
 2026-12-27,gap,"the index with 20, 50, 100 stocks: 3 models against PCA, sectors, largest",12,2010-2026,docs/gap/few.py
+2026-12-27,gap,"China beside America, alone or with bonds and gold",4,2008-2026,docs/gap/china.py

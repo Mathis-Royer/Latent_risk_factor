@@ -1,0 +1,25 @@
+links by weeks, S&P 500 with China, bonds, gold: 0.23 -0.17 0.12
+
+2008-01-02 to 2013-12-31 | America China bonds gold | return | volatility | Sharpe | less that of the S&P 500, 95 % | worst fall
+stocks | 100 0 0 0 | 6.2 | 24.3 | 0.36 | +0.00 +0.00 | 52
+China alone | 0 100 0 0 | 12.6 | 24.2 | 0.60 | -0.71 +1.15 | 45
+America 3, China 1 | 79 21 0 0 | 9.7 | 17.9 | 0.59 | -0.05 +0.47 | 36
+America 3, bonds, gold | 55 0 27 18 | 8.8 | 11.0 | 0.80 | +0.03 +0.81 | 22
+America 2, China 1, bonds, gold | 39 14 29 18 | 9.5 | 9.0 | 1.01 | +0.07 +1.19 | 15
+America 2.5, China 0.5, bonds, gold | 47 7 28 18 | 9.5 | 9.7 | 0.95 | +0.13 +1.03 | 18
+
+2014-01-02 to 2026-09-30 | America China bonds gold | return | volatility | Sharpe | less that of the S&P 500, 95 % | worst fall
+stocks | 100 0 0 0 | 13.7 | 17.1 | 0.72 | +0.00 +0.00 | 34
+China alone | 0 100 0 0 | 4.2 | 28.1 | 0.22 | -1.14 +0.12 | 69
+America 3, China 1 | 83 17 0 0 | 12.2 | 15.0 | 0.71 | -0.18 +0.16 | 30
+America 3, bonds, gold | 58 0 23 20 | 10.5 | 9.9 | 0.86 | -0.17 +0.40 | 23
+America 2, China 1, bonds, gold | 42 13 24 21 | 9.4 | 9.0 | 0.84 | -0.37 +0.50 | 24
+America 2.5, China 0.5, bonds, gold | 50 6 24 20 | 10.1 | 9.3 | 0.87 | -0.21 +0.47 | 23
+
+2008-01-02 to 2026-09-30 | America China bonds gold | return | volatility | Sharpe | less that of the S&P 500, 95 % | worst fall
+stocks | 100 0 0 0 | 11.2 | 19.7 | 0.57 | +0.00 +0.00 | 52
+China alone | 0 100 0 0 | 6.8 | 26.9 | 0.33 | -0.76 +0.28 | 69
+America 3, China 1 | 82 18 0 0 | 11.4 | 16.0 | 0.67 | -0.07 +0.26 | 36
+America 3, bonds, gold | 57 0 24 19 | 10.0 | 10.3 | 0.84 | +0.01 +0.49 | 23
+America 2, China 1, bonds, gold | 41 13 26 20 | 9.4 | 9.0 | 0.89 | -0.05 +0.68 | 24
+America 2.5, China 0.5, bonds, gold | 49 6 25 20 | 9.9 | 9.4 | 0.90 | +0.02 +0.60 | 23

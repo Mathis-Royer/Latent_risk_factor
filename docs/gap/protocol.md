@@ -26,3 +26,4 @@ Written before the runs, night of 26 to 27 December 2026. Free, on the laptop. I
 | G6 | `whole.py`: both stages day by day after costs, beside the same mix made with the S&P 500 itself | The index less its risks also helps inside the mix | The same mix with the plain S&P 500 does as well |
 | G7 | `robust.py`: is the gain of the mix due to falling rates, to gold, or to "three times"? | Part of it to falling rates | It holds in 1954-1981, when rates rose from 2.5 to 15 % |
 | G8 | `few.py`: the S&P 500 held with 20, 50 or 100 stocks. Do the links of the networks bring the portfolio nearer to it than the largest companies, or sectors, or PCA? | Yes: the distance to the index is a hedged portfolio, where links pay | Distance not smaller than with the linear model or PCA |
+| G9 | `china.py`: does a second market, linked at 0.23 with the first, make the whole calmer? | Lower volatility and falls, unknown return | Same volatility at equal return |
