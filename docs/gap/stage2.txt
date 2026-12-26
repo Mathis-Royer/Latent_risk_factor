@@ -1,0 +1,147 @@
+
+== stocks and cash
+
+1937-1964 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 | 9.9 | 13.5 | 0.69 | 51 | +0.00 +0.00
+share = 0.75 x usual risk / risk | 88 12 | 8.7 | 10.2 | 0.77 | 43 | -0.03 +0.17
+   fixed twin | 88 12 | 9.1 | 12.1 | 0.70 | 46 | +0.00 +0.00
+share = 1.0 x usual risk / risk | 94 6 | 9.4 | 11.5 | 0.75 | 44 | -0.02 +0.11
+   fixed twin | 94 6 | 9.6 | 12.7 | 0.71 | 48 | +0.00 +0.00
+share = 1.5 x usual risk / risk | 99 1 | 9.7 | 12.9 | 0.71 | 50 | -0.01 +0.03
+   fixed twin | 99 1 | 9.8 | 13.3 | 0.70 | 50 | +0.00 +0.00
+half when risk is 1.75 times the usual | 99 1 | 9.5 | 12.9 | 0.69 | 51 | -0.04 +0.03
+   fixed twin | 99 1 | 9.8 | 13.4 | 0.69 | 51 | +0.00 +0.00
+network, aversion 3 | 79 21 | 8.2 | 9.2 | 0.79 | 46 | -0.14 +0.31
+   fixed twin | 79 21 | 8.3 | 10.8 | 0.70 | 42 | +0.00 +0.00
+network, aversion 6 | 56 44 | 5.8 | 6.7 | 0.73 | 41 | -0.25 +0.28
+   fixed twin | 56 44 | 6.2 | 7.4 | 0.71 | 32 | +0.00 +0.00
+
+1965-1994 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 | 10.1 | 13.2 | 0.31 | 48 | +0.00 +0.00
+share = 0.75 x usual risk / risk | 67 33 | 8.2 | 7.5 | 0.24 | 24 | -0.22 +0.02
+   fixed twin | 67 33 | 9.3 | 8.8 | 0.33 | 32 | +0.00 +0.00
+share = 1.0 x usual risk / risk | 83 17 | 8.9 | 9.6 | 0.27 | 31 | -0.15 +0.05
+   fixed twin | 83 17 | 9.7 | 11.1 | 0.31 | 41 | +0.00 +0.00
+share = 1.5 x usual risk / risk | 96 4 | 9.7 | 11.8 | 0.30 | 42 | -0.06 +0.04
+   fixed twin | 96 4 | 10.0 | 12.7 | 0.31 | 46 | +0.00 +0.00
+half when risk is 1.75 times the usual | 96 4 | 9.5 | 11.6 | 0.29 | 39 | -0.11 +0.07
+   fixed twin | 96 4 | 10.0 | 12.7 | 0.31 | 46 | +0.00 +0.00
+network, aversion 3 | 65 35 | 8.5 | 8.5 | 0.25 | 37 | -0.34 +0.18
+   fixed twin | 65 35 | 9.3 | 8.6 | 0.33 | 31 | +0.00 +0.00
+network, aversion 6 | 46 54 | 9.5 | 5.8 | 0.49 | 17 | -0.08 +0.38
+   fixed twin | 46 54 | 8.6 | 6.0 | 0.33 | 19 | +0.00 +0.00
+
+1995-2013 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 | 9.9 | 19.6 | 0.44 | 55 | +0.00 +0.00
+share = 0.75 x usual risk / risk | 60 40 | 7.8 | 9.2 | 0.57 | 23 | -0.05 +0.29
+   fixed twin | 60 40 | 7.6 | 11.9 | 0.44 | 36 | +0.00 +0.00
+share = 1.0 x usual risk / risk | 76 24 | 8.8 | 11.8 | 0.54 | 32 | -0.06 +0.24
+   fixed twin | 76 24 | 8.7 | 14.9 | 0.45 | 43 | +0.00 +0.00
+share = 1.5 x usual risk / risk | 91 9 | 9.4 | 15.3 | 0.48 | 47 | -0.09 +0.16
+   fixed twin | 91 9 | 9.6 | 18.1 | 0.45 | 52 | +0.00 +0.00
+half when risk is 1.75 times the usual | 90 10 | 9.5 | 15.1 | 0.49 | 41 | -0.09 +0.17
+   fixed twin | 90 10 | 9.5 | 18.0 | 0.44 | 51 | +0.00 +0.00
+network, aversion 3 | 48 52 | 6.1 | 7.7 | 0.45 | 22 | -0.29 +0.29
+   fixed twin | 48 52 | 6.7 | 9.4 | 0.44 | 29 | +0.00 +0.00
+network, aversion 6 | 30 70 | 5.2 | 4.6 | 0.53 | 12 | -0.22 +0.35
+   fixed twin | 30 70 | 5.3 | 5.8 | 0.45 | 18 | +0.00 +0.00
+
+2014-2026 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 | 13.3 | 17.7 | 0.69 | 34 | +0.00 +0.00
+share = 0.75 x usual risk / risk | 72 28 | 8.1 | 10.3 | 0.62 | 15 | -0.24 +0.10
+   fixed twin | 72 28 | 10.5 | 12.9 | 0.68 | 26 | +0.00 +0.00
+share = 1.0 x usual risk / risk | 86 14 | 10.2 | 12.7 | 0.67 | 19 | -0.16 +0.13
+   fixed twin | 86 14 | 12.0 | 15.3 | 0.69 | 30 | +0.00 +0.00
+share = 1.5 x usual risk / risk | 95 5 | 11.9 | 15.2 | 0.69 | 25 | -0.10 +0.11
+   fixed twin | 95 5 | 13.0 | 17.2 | 0.68 | 33 | +0.00 +0.00
+half when risk is 1.75 times the usual | 96 4 | 12.1 | 15.2 | 0.70 | 23 | -0.13 +0.16
+   fixed twin | 96 4 | 13.1 | 17.3 | 0.68 | 34 | +0.00 +0.00
+network, aversion 3 | 47 53 | 5.6 | 6.5 | 0.58 | 9 | -0.46 +0.21
+   fixed twin | 47 53 | 7.5 | 8.3 | 0.68 | 17 | +0.00 +0.00
+network, aversion 6 | 26 74 | 4.4 | 3.7 | 0.66 | 6 | -0.31 +0.23
+   fixed twin | 26 74 | 5.1 | 4.6 | 0.68 | 10 | +0.00 +0.00
+
+1937-2026 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 | 10.4 | 15.5 | 0.51 | 55 | +0.00 +0.00
+share = 0.75 x usual risk / risk | 73 27 | 8.3 | 9.2 | 0.56 | 43 | -0.05 +0.13
+   fixed twin | 73 27 | 8.9 | 11.4 | 0.52 | 42 | +0.00 +0.00
+share = 1.0 x usual risk / risk | 86 14 | 9.2 | 11.2 | 0.55 | 44 | -0.02 +0.11
+   fixed twin | 86 14 | 9.7 | 13.4 | 0.51 | 49 | +0.00 +0.00
+share = 1.5 x usual risk / risk | 96 4 | 9.9 | 13.4 | 0.53 | 50 | -0.02 +0.07
+   fixed twin | 96 4 | 10.4 | 15.3 | 0.51 | 55 | +0.00 +0.00
+half when risk is 1.75 times the usual | 96 4 | 9.9 | 13.3 | 0.53 | 51 | -0.04 +0.08
+   fixed twin | 96 4 | 10.4 | 15.3 | 0.51 | 55 | +0.00 +0.00
+network, aversion 3 | 64 36 | 7.5 | 8.3 | 0.52 | 46 | -0.15 +0.15
+   fixed twin | 64 36 | 8.2 | 9.9 | 0.52 | 38 | +0.00 +0.00
+network, aversion 6 | 43 57 | 6.7 | 5.7 | 0.59 | 41 | -0.09 +0.24
+   fixed twin | 43 57 | 6.7 | 6.7 | 0.52 | 26 | +0.00 +0.00
+
+== stocks, long government bonds, cash
+
+1996-2013 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 0 | 8.6 | 20.1 | 0.38 | 55 | +0.00 +0.00
+fixed 60 40 0 | 61 39 0 | 8.4 | 11.5 | 0.53 | 31 | -0.02 +0.03
+   fixed twin | 61 39 0 | 8.4 | 11.8 | 0.52 | 32 | +0.00 +0.00
+same risk from each | 37 63 0 | 8.5 | 7.9 | 0.74 | 13 | +0.00 +0.23
+   fixed twin | 37 63 0 | 7.9 | 8.4 | 0.63 | 16 | +0.00 +0.00
+same risk, stocks three times | 63 37 0 | 9.4 | 11.0 | 0.63 | 27 | +0.04 +0.21
+   fixed twin | 63 37 0 | 8.5 | 12.3 | 0.51 | 34 | +0.00 +0.00
+stocks by their risk, rest in the others | 74 26 0 | 9.6 | 11.6 | 0.62 | 28 | -0.04 +0.37
+   fixed twin | 74 26 0 | 8.7 | 14.4 | 0.47 | 40 | +0.00 +0.00
+
+2014-2026 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 0 | 13.3 | 17.7 | 0.69 | 34 | +0.00 +0.00
+fixed 60 40 0 | 61 39 0 | 9.0 | 11.0 | 0.66 | 28 | -0.04 +0.02
+   fixed twin | 61 39 0 | 9.1 | 11.1 | 0.67 | 28 | +0.00 +0.00
+same risk from each | 46 54 0 | 6.7 | 9.5 | 0.52 | 30 | -0.14 +0.03
+   fixed twin | 46 54 0 | 7.4 | 9.8 | 0.58 | 29 | +0.00 +0.00
+same risk, stocks three times | 71 29 0 | 9.8 | 11.8 | 0.69 | 28 | -0.07 +0.05
+   fixed twin | 71 29 0 | 10.4 | 12.5 | 0.70 | 27 | +0.00 +0.00
+stocks by their risk, rest in the others | 86 14 0 | 9.4 | 12.9 | 0.61 | 29 | -0.26 +0.10
+   fixed twin | 86 14 0 | 11.9 | 15.1 | 0.69 | 29 | +0.00 +0.00
+
+1996-2026 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 0 | 10.6 | 19.1 | 0.50 | 55 | +0.00 +0.00
+fixed 60 40 0 | 61 39 0 | 8.6 | 11.3 | 0.58 | 31 | -0.01 +0.02
+   fixed twin | 61 39 0 | 8.7 | 11.5 | 0.58 | 33 | +0.00 +0.00
+same risk from each | 40 60 0 | 7.7 | 8.6 | 0.64 | 30 | -0.03 +0.15
+   fixed twin | 40 60 0 | 7.5 | 9.1 | 0.58 | 30 | +0.00 +0.00
+same risk, stocks three times | 67 33 0 | 9.6 | 11.3 | 0.66 | 28 | +0.02 +0.15
+   fixed twin | 67 33 0 | 9.1 | 12.5 | 0.58 | 36 | +0.00 +0.00
+stocks by their risk, rest in the others | 79 21 0 | 9.5 | 12.2 | 0.62 | 29 | -0.08 +0.23
+   fixed twin | 79 21 0 | 9.7 | 14.8 | 0.54 | 44 | +0.00 +0.00
+
+== stocks, long bonds, gold, cash
+
+2006-2013 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 0 0 | 8.0 | 22.2 | 0.39 | 55 | +0.00 +0.00
+fixed 60 25 15 0 | 61 25 15 0 | 8.8 | 13.0 | 0.60 | 31 | -0.02 +0.04
+   fixed twin | 61 25 15 0 | 8.7 | 13.0 | 0.60 | 32 | +0.00 +0.00
+same risk from each | 29 45 26 0 | 9.1 | 8.5 | 0.89 | 15 | -0.11 +0.28
+   fixed twin | 29 45 26 0 | 8.7 | 9.1 | 0.81 | 17 | +0.00 +0.00
+same risk, stocks three times | 54 29 16 0 | 9.8 | 10.4 | 0.81 | 22 | -0.03 +0.32
+   fixed twin | 54 29 16 0 | 8.8 | 11.8 | 0.65 | 28 | +0.00 +0.00
+stocks by their risk, rest in the others | 74 13 13 0 | 11.4 | 12.5 | 0.81 | 27 | -0.05 +0.62
+   fixed twin | 74 13 13 0 | 9.0 | 16.3 | 0.52 | 40 | +0.00 +0.00
+
+2014-2026 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 0 0 | 13.3 | 17.7 | 0.69 | 34 | +0.00 +0.00
+fixed 60 25 15 0 | 61 24 15 0 | 10.4 | 11.1 | 0.77 | 25 | -0.02 +0.02
+   fixed twin | 61 24 15 0 | 10.5 | 11.3 | 0.77 | 25 | +0.00 +0.00
+same risk from each | 31 37 32 0 | 8.3 | 8.9 | 0.71 | 22 | -0.06 +0.13
+   fixed twin | 31 37 32 0 | 8.2 | 9.4 | 0.67 | 24 | +0.00 +0.00
+same risk, stocks three times | 57 23 20 0 | 10.4 | 10.1 | 0.84 | 23 | -0.02 +0.13
+   fixed twin | 57 23 20 0 | 10.4 | 10.9 | 0.78 | 24 | +0.00 +0.00
+stocks by their risk, rest in the others | 87 7 7 0 | 10.7 | 13.0 | 0.70 | 26 | -0.17 +0.13
+   fixed twin | 87 7 7 0 | 12.5 | 15.5 | 0.71 | 30 | +0.00 +0.00
+
+2006-2026 | shares | return | volatility | Sharpe | largest fall | Sharpe less that of the fixed mix
+stocks | 100 0 0 0 | 11.2 | 19.5 | 0.55 | 55 | +0.00 +0.00
+fixed 60 25 15 0 | 61 24 15 0 | 9.8 | 11.8 | 0.70 | 31 | -0.01 +0.02
+   fixed twin | 61 24 15 0 | 9.8 | 12.1 | 0.69 | 32 | +0.00 +0.00
+same risk from each | 30 40 30 0 | 8.6 | 8.8 | 0.78 | 22 | -0.02 +0.19
+   fixed twin | 30 40 30 0 | 8.2 | 9.4 | 0.70 | 25 | +0.00 +0.00
+same risk, stocks three times | 56 26 19 0 | 10.2 | 10.2 | 0.83 | 23 | +0.03 +0.22
+   fixed twin | 56 26 19 0 | 9.6 | 11.4 | 0.71 | 29 | +0.00 +0.00
+stocks by their risk, rest in the others | 82 9 9 0 | 11.0 | 12.8 | 0.74 | 27 | -0.06 +0.29
+   fixed twin | 82 9 9 0 | 11.1 | 16.0 | 0.63 | 44 | +0.00 +0.00

@@ -1,0 +1,20 @@
+data 3331af script ee6d87 seconds 24
+28 dates, 2010-01-21 to 2026-02-27
+model | risks drawn | axes turned | confirmed | different risks | still there without the known groups | mostly unknown | mean link later | share named
+pca | 15 | yes | 14.5 | 12.4 | 10.6 | 3.9 | 0.66 | 0.70
+pca | 15 | no | 14.2 | 11.9 | 10.7 | 5.6 | 0.60 | 0.71
+pca | 30 | yes | 25.2 | 21.0 | 15.8 | 7.7 | 0.50 | 0.54
+pca | 30 | no | 22.3 | 17.5 | 13.9 | 7.8 | 0.41 | 0.55
+pca | 60 | yes | 38.4 | 31.8 | 21.8 | 12.3 | 0.35 | 0.37
+pca | 60 | no | 28.7 | 21.6 | 15.9 | 9.7 | 0.26 | 0.38
+pca | 120 | yes | 48.7 | 39.9 | 26.2 | 17.4 | 0.21 | 0.23
+pca | 120 | no | 32.6 | 24.9 | 17.2 | 11.0 | 0.15 | 0.24
+linear | 15 | yes | 14.5 | 13.6 | 11.7 | 4.6 | 0.69 | 0.70
+linear | 15 | no | 14.5 | 13.0 | 12.2 | 5.9 | 0.63 | 0.71
+linear | 30 | yes | 27.1 | 25.2 | 21.0 | 11.1 | 0.56 | 0.54
+linear | 30 | no | 24.7 | 21.6 | 17.6 | 10.2 | 0.45 | 0.55
+linear | 60 | yes | 33.4 | 31.2 | 22.9 | 13.4 | 0.33 | 0.35
+linear | 60 | no | 29.9 | 25.9 | 19.9 | 12.5 | 0.26 | 0.36
+linear | 120 | yes | 38.9 | 34.9 | 24.0 | 16.1 | 0.18 | 0.22
+linear | 120 | no | 33.1 | 28.6 | 21.1 | 13.7 | 0.14 | 0.22
+KEY Risks seen again on other companies and later days (two halves of 500 stocks, 2010-2026): pca 40 different risks among 120 drawn, 26 beyond known groups, 17 mostly unknown; linear 35 different risks among 120 drawn, 24 beyond known groups, 16 mostly unknown

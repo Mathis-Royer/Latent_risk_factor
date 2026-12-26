@@ -35,8 +35,9 @@ class Direct(nn.Module):
         self.score = zero_linear(w + 2, 1)
         self.power = nn.Parameter(torch.tensor(1.0))
 
-    def forward(self, b: Batch, vol: torch.Tensor, seen: tuple | None = None) -> torch.Tensor:
-        """Weights (B, n), positive, of sum one, 5 % at most. vol: past volatility of each stock (B, n)."""
+    def forward(self, b: Batch, vol: torch.Tensor, seen: tuple | None = None,
+                base: torch.Tensor | None = None) -> torch.Tensor:
+        """Weights (B, n), positive, of sum one, 5 % at most. vol: past volatility; base: score to start from (B, n)."""
         with torch.no_grad():
             kernels, betas = seen or fixed_kernels(b, SCALES)
             links = torch.cat([kernels, extra_links(b)], 1).permute(0, 2, 3, 1) * 5
@@ -45,6 +46,7 @@ class Direct(nn.Module):
             h = layer(h, bias[:, i * self.heads:(i + 1) * self.heads])
         last = torch.stack([betas[:, 0], betas[:, 1]], 2)  # links with the market, long and recent
         score = self.score(torch.cat([h, last], 2))[:, :, 0] - self.power * vol.log()
+        score = score if base is None else score + base
         w = torch.softmax(score, 1)
         for _ in range(8):
             w = w.clamp(max=MOST)

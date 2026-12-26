@@ -38,6 +38,7 @@ QUICK = {
     "portfolio_map": "Can a portfolio be even on every risk found, does it last, does it protect?",
     "budgets": "Should every risk weigh the same, or should its weight depend on its impact?",
     "combinations": "Does a crossing of known groups carry a movement of its own?",
+    "identity": "Do the risks found on one half of the companies exist in the other half, on later days?",
     "planted": "Which hidden risks are found in an invented market?",
     "upper_bound": "What would a perfect knowledge of links bring to a portfolio?",
 }

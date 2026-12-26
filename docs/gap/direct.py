@@ -1,0 +1,98 @@
+"""G5. Networks that give the weights themselves, three draws, from the inverse of volatility or from the weights
+of the index.
+
+    python docs/gap/direct.py                 # results/gap/direct_<aim>_s<draw>/<row>.npy
+
+volatility: least volatility of the next 63 days, as in the pilot (draw 0 is that of the pilot, with its
+companies). index: variance + 2 x variance of the distance to the index, starting from it: what tilt.py computes
+from links, learned at once.
+"""
+
+import math
+import os
+import sys
+import time
+
+import numpy as np
+import torch
+from torch import nn
+
+sys.path.insert(0, os.getcwd())
+
+from docs.gap.common import LINKS, World  # noqa: E402
+from docs.pilot.direct import Direct, money  # noqa: E402
+from src.risknet.data import Market  # noqa: E402
+
+DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
+STEPS, DATES, STOCKS, TOP, PULL = 1000, 8, 384, 1000, 2
+
+
+def worth(world: World, k: int, s: np.ndarray) -> np.ndarray:
+    """Weights of the index; a company of unknown value counts as one of the smallest."""
+    w = world.worth(k, s)
+    return np.maximum(w, np.quantile(w[w > 0], 0.02))
+
+
+def train(market: Market, world: World, aim: str, seed: int, path: str) -> None:
+    """One network."""
+    grid = market.grid("1997-01-01", "2010-01-01")
+    torch.manual_seed(seed)
+    rng, model, t, curve = np.random.default_rng(seed), Direct().to(DEVICE), time.time(), []
+    if aim == "index":
+        model.power.data.zero_()
+    opt = torch.optim.AdamW(model.parameters(), weight_decay=1e-3)
+    for step in range(STEPS):
+        opt.param_groups[0]["lr"] = 2e-3 * min(1, step / 100) * 0.5 * (1 + math.cos(math.pi * step / STEPS))
+        dates = rng.choice(grid, DATES, False)
+        ok = [np.flatnonzero(~market.witness[market.members(g)[:TOP]]) for g in dates]
+        who = [rng.choice(x, min(STOCKS, *map(len, ok)), False) for x in ok]
+        b = market.batch(dates, who)
+        i = np.take_along_axis(market.universe[dates], np.stack(who), 1)
+        vol, ahead = money(market, torch.tensor(market.reb[dates], device=DEVICE), torch.tensor(i, device=DEVICE))
+        if aim == "index":
+            index = np.stack([worth(world, int(market.reb[g]), c) for g, c in zip(dates, i)])
+            index = torch.tensor(index / index.sum(1, keepdims=True), dtype=torch.float32, device=DEVICE)
+            mine = (ahead * model(b, vol, base=index.log())[:, None]).sum(2)
+            away = mine - (ahead * index[:, None]).sum(2)
+            loss = 0.5 * (mine.var(1) + PULL * away.var(1)).log().mean()
+        else:
+            loss = (ahead * model(b, vol)[:, None]).sum(2).std(1).log().mean()
+        opt.zero_grad()
+        loss.backward()
+        nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        curve.append(loss.item())
+        if step % 250 == 249:
+            print(aim, seed, step + 1, f"{np.mean(curve[-250:]):.4f}", f"{(time.time() - t) / 60:.1f} min", flush=True)
+    torch.save(model.state_dict(), path)
+
+
+@torch.no_grad()
+def main() -> None:
+    """Train what is missing, then write the weights at each date of decision."""
+    market, world = Market("data/panels/market.npz", DEVICE), World()
+    for aim, seed in (("index", 0), ("volatility", 1), ("index", 1), ("volatility", 2), ("index", 2),
+                      ("volatility", 0)):
+        name = f"direct_{aim}_s{seed}"
+        path = "results/risknet/pilot/direct_volatility.pt" if name == "direct_volatility_s0" else f"{LINKS}/{name}.pt"
+        if not os.path.exists(path):
+            with torch.enable_grad():
+                train(market, world, aim, seed, path)
+        model = Direct().to(DEVICE)
+        model.load_state_dict(torch.load(path, map_location=DEVICE, weights_only=True))
+        model.eval()
+        os.makedirs(f"{LINKS}/{name}", exist_ok=True)
+        for k in world.rows("2009-06-01"):
+            g, s = int(np.searchsorted(market.reb, k)), world.stocks(k)
+            b = market.batch(np.array([g]), [np.arange(len(s))])
+            vol, _ = money(market, torch.tensor([k], device=DEVICE), torch.tensor(s[None], device=DEVICE))
+            base = torch.tensor(worth(world, k, s), dtype=torch.float32,
+                                device=DEVICE).log()[None] if aim == "index" else None
+            w = model(b, vol, base=base)[0].cpu().numpy().astype(np.float64)
+            w[w < 5e-4] = 0
+            np.save(f"{LINKS}/{name}/{k}.npy", w / w.sum())
+        print(name, "done", flush=True)
+
+
+if __name__ == "__main__":
+    main()

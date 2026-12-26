@@ -27,3 +27,8 @@ date,study,question,trials,years looked at,where
 2026-12-26,pilot,first wave of trainings on the laptop with three baselines,15,2010-2026,docs/pilot/protocol.md
 2026-12-26,pilot,second wave: draws 1 and 2 of three models; map with weak links; cheaper VAE; three times longer,10,2010-2026,docs/pilot/protocol.md
 2026-12-26,pilot,accounts after costs of every model of the pilot and two networks that give the weights,2,2010-2026,docs/pilot/protocol.md
+2026-12-26,gap,"the index less its common risks: 28 settings daily, 12 monthly",40,1973-2026,docs/gap/protocol.md
+2026-12-26,gap,"stage 2 by measured risk: 4 rules and 2 networks with cash, 8 mixes with bonds and gold",14,1937-2026,docs/gap/protocol.md
+2026-12-26,gap,"networks that give the weights, two aims, three draws",5,2010-2026,docs/gap/protocol.md
+2026-12-26,latent,risks confirmed on another half of the companies and later days (nothing trained),4,2010-2026,docs/latent/identity.py
+2026-12-26,gap,"index less its risks, bonds and gold, monthly with dead companies: 15 mixes",15,1976-2025,docs/gap/protocol.md
