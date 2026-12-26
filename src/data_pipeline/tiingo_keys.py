@@ -6,8 +6,7 @@ Sources, first non-empty one wins:
     2. Colab Secrets entry "TIINGO_API_KEYS" (key icon in the Colab sidebar)
     3. A gitignored file, one key per line (default: keys.txt)
 
-Keys are only needed to refresh the dataset: with data/tiingo_us_equities.parquet
-present, the downloader runs offline and an empty list is fine.
+Keys are only needed to download prices: every other script reads the files on disk.
 """
 
 import logging
