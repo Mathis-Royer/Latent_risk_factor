@@ -13,7 +13,7 @@ python -c "import numpy as np; print(np.load('data/panels/market.npz')['findings
 | File | Content | Built by | Use it for |
 |---|---|---|---|
 | `data/panels/market.npz` | 6,353 stocks, every day from 1995 to December 2026. Prices of Tiingo, downloaded on 25 December 2026 (`data/tiingo_v2/`), checked month by month against the other file | `scripts/build_market.py` | Risk, daily accounts, the portfolio of today |
-| `data/panels/monthly.npz` | Every ordinary American share, **dead ones included**, every month from 1963 to November 2025: returns, company values, dollars traded, 209 published signals | `scripts/build_monthly.py` | Judging any forecast of returns |
+| `data/panels/monthly.npz` | Every ordinary share listed in America, **dead ones included**, every month from 1963 to November 2025: returns, company values, dollars traded, 209 published signals | `scripts/build_monthly.py` | Judging any forecast of returns |
 
 The monthly file comes from the free public library of Chen and Zimmermann, release of October 2026, computed from the CRSP and
 Compustat databases: `signed_predictors_dl_wide.parquet` (1.9 GB) and `SignalDoc.csv`, from
@@ -43,17 +43,20 @@ None of these files is in git.
 | The cause was ours: `scripts/download_tiingo.py` kept only the symbols whose last market is the NYSE, Nasdaq or AMEX. A company that fails ends over the counter, often under another symbol (SIVBQ, FRCB, BBBYQ): Tiingo has them | 926 symbols of bankrupt companies and of the expert market; 7,262 others over the counter, where a few more are hidden | The filter is corrected (`--failed`), **the download is not done**: on request only. Tiingo has nothing for those that failed before about 2009 (Lehman, Enron) |
 | The year 1996 is wrong for one stock-month in three: prices dated a few days late | 4,255 stock-months marked DOUBTFUL | Harmless for models that learn from 2004 on; do not judge anything on 1996 |
 | No loss is given when a stock stops trading | 2,222 stocks | `src/risknet/backtest.py` takes 30 % off the failing ones (Shumway, 1997) |
-| Foreign companies, real-estate funds and partnerships are not in the reference, and it stops in November 2025 | 16 % of the tradable stocks, 9 % of the dollars | Their returns are only checked by rule, and their `value` is unknown |
+| Certificates of foreign shares (ADR), real-estate funds and partnerships are not in the reference, and it stops in November 2025 | 16 % of the tradable stocks, 9 % of the dollars | Their returns are only checked by rule, and their `value` is unknown |
 | The older panels (`top500`, `long500`, `next500`, `old500`, `partial500`) have none of these corrections | | Do not start anything new on them |
 
 ## What the monthly file does not know
 - **Returns are deduced from published signals**: exact for 98.6 % of the 3.7 million stock-months (`route` 1 and 2). The last
   month of a dead company is approximate (`route` 3): its takeover premium is missed when the price ends above its yearly high.
 - A company that disappears under 35 % of its yearly high is counted as failed and loses 30 % more (Shumway, 1997).
-- Only ordinary shares of American companies: no real-estate funds, no foreign companies, no partnerships.
+- Only ordinary shares: no real-estate funds, no partnerships, no certificates of foreign shares (ADR). **Companies registered
+  abroad and listed in America are there** (Royal Bank of Canada, Accenture, Linde...): a tenth of the value since 2006, 1 or 2 %
+  before 2000. The official market leaves them out. Found on 26 December 2026: this page said the opposite.
 - The accounts behind the signals are those of the database today: some may have been corrected after their publication.
 - The library comes out once a year and stops in December 2025: good for judging a method, not for buying today.
 - The list of tradable shares, weighted by value, moves like the official market (correlation 0.999) and earns a little less:
-  0.3 % a year since 1970, 0.5 % since 2014.
+  0.2 % a year since 1970, 0.5 % since 2014. Without 79 large companies registered abroad, the last figure is halved
+  (`docs/signal/checks.py lean`).
 - The signals are ranks among tradable stocks; an unknown value counts as the middle. Some stop before 2025 (options, short
   interest): `names`, `kind` and `published` say what each one is.

@@ -52,6 +52,17 @@ def skill(base: Base, score: np.ndarray, target: np.ndarray, first: int, end: in
     return out
 
 
+def explained(base: Base, score: np.ndarray, target: np.ndarray, first: int, end: int) -> tuple[float, float]:
+    """Spread of the returns between stocks (points a month) and share of it that the best use of a forecast removes."""
+    x, y = score.astype(np.float64), target.astype(np.float64)
+    xx = xy = yy = 0.0
+    for k in range(first, end):
+        s, w = base.rows(k), base.weights(k, 0.5)
+        f, r = x[s] - w @ x[s], y[s] - w @ y[s]
+        xx, xy, yy = xx + float(w @ (f * f)), xy + float(w @ (f * r)), yy + float(w @ (r * r))
+    return 100 * (yy / (end - first)) ** 0.5, 100 * xy ** 2 / (xx * yy)
+
+
 def window(a: argparse.Namespace) -> tuple[int, int]:
     """First and last month of decision: the end of the year before, and the month before the last one."""
     return month(a.first) - 1, min(month(a.end) - 1, LAST)
@@ -150,13 +161,16 @@ def report(a: argparse.Namespace) -> None:
             accounts[q, label] = index(base, first, end, score=f, **how)
             kept[f"{q} {label}"] = indicators(accounts[q, label], market["ret"], bill)
             print(line(f"{q} {label}", kept[f"{q} {label}"]))
-    print("\n| Model | Link with the coming month (t) | By period |\n|---|---|---|")
+    print("\n| Model | Link with the coming month (t) | By period | Months with a link above zero, % | Error without "
+          "forecast, points a month | Share of it explained, % |\n|---|---|---|---|---|---|")
     cuts = [first, *[month(y) - 1 for y in a.cuts], end]
     for q, f in score.items():
         c = skill(base, f, target, first, end)
         kept[q]["link"], kept[q]["t link"] = c.mean(), t_stat(c)
         parts = " / ".join(f"{c[x - first:y - first].mean():.3f}" for x, y in zip(cuts, cuts[1:]))
-        print(f"| {q} | {c.mean():.3f} ({t_stat(c):+.1f}) | {parts} |")
+        kept[q]["error"], kept[q]["explained"] = explained(base, f, target, first, end)
+        print(f"| {q} | {c.mean():.3f} ({t_stat(c):+.1f}) | {parts} | {100 * (c > 0).mean():.0f} | "
+              f"{kept[q]['error']:.2f} | {kept[q]['explained']:.2f} |")
     for x, y in zip(cuts, cuts[1:]):
         s = slice(x - first, y - first)
         print(f"\nDecisions from {1963 + x // 12}-{x % 12 + 1:02d} to {1963 + (y - 1) // 12}-{(y - 1) % 12 + 1:02d}")

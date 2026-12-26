@@ -8,6 +8,7 @@
     python docs/signal/checks.py calm       # the calmest stocks: official portfolios since 1963, then the daily account
     python docs/signal/checks.py formula    # the best-known recipe that only buys, before and after it was published
     python docs/signal/checks.py lean       # does the gain of the second rule hang on a setting, on a few companies?
+    python docs/signal/checks.py sources    # which data does it need?
     python docs/signal/checks.py giants     # does a gain come from a few companies or from many? (after `forecast`)
     python docs/signal/checks.py weekly     # do prices alone pay one week ahead, where trades are cheap? (2004-2013)
     python docs/signal/checks.py missing    # how much the companies missing from the daily file flatter a portfolio
@@ -46,6 +47,13 @@ DEVELOPED = "aus aut bel can che deu dnk esp fin fra gbr hkg irl isr ita jpn nld
 FAMILIES = ("RealizedVol", "High52", "Mom12m", "CBOperProf")
 # Apple, Microsoft, Alphabet (two shares), Amazon, Nvidia, Meta, Tesla
 GIANTS = (14593, 10107, 90319, 14542, 84788, 86580, 13407, 93436)
+# Large companies registered abroad (Canada, Ireland, Switzerland...), which the official market leaves out
+ABROAD = (11762, 12076, 12084, 12345, 12431, 12994, 13103, 13142, 13586, 13760, 13786, 14277, 14297, 15113, 15358,
+          17676, 17782, 18143, 18724, 19826, 20745, 23569, 24294, 29647, 33099, 45356, 60097, 61735, 67774, 69550,
+          75844, 76736, 76932, 77182, 77649, 78045, 78223, 78405, 78916, 79057, 79145, 80070, 80307, 80329, 81284,
+          81598, 82276, 82654, 82833, 83188, 83639, 83835, 84181, 85259, 85636, 86072, 86097, 86372, 87212, 87666,
+          88360, 88391, 88837, 89017, 89071, 89125, 89138, 89428, 89444, 89641, 89692, 89789, 90516, 90796, 91321,
+          92096, 92157, 92949, 93094)
 END = month(2025, 11)
 
 
@@ -280,60 +288,78 @@ def restrict(base: Base, keep: np.ndarray) -> Base:
     return few
 
 
-def judged(a: argparse.Namespace, base: Base) -> dict[str, np.ndarray]:
-    """Forecasts of the final test, one value per line of the monthly file."""
-    out = {}
+def judged(a: argparse.Namespace, base: Base) -> tuple[int, int, dict[str, np.ndarray]]:
+    """Forecasts saved by scripts/evaluate_signal.py: first and last month, one value per line of the monthly file."""
     with np.load(a.forecasts) as z:
+        first, end, out = int(z["first"]), int(z["end"]), {}
         for name, x in zip(z["names"], z["scores"]):
             out[str(name)] = np.zeros(len(base.stock), np.float32)
-            out[str(name)][base.start[z["first"]]:base.start[z["end"]]] = x
-    return out
+            out[str(name)][base.start[first]:base.start[end]] = x
+    return first, end, out
+
+
+def leaned(name: str, base: Base, score: np.ndarray, first: int, end: int, **how: float) -> np.ndarray:
+    """Print the main figures of the index that leans towards the good forecasts; give its gain on the index."""
+    market, r = index(base, first, end)["ret"], index(base, first, end, score=score, **how)
+    x = indicators(r, market, base.next_bill[first:end])
+    print(f"{name}: return {x['return']:.1f}, volatility {x['volatility']:.1f}, Sharpe {x['sharpe']:.2f}, worst fall "
+          f"{x['worst fall']:.0f}, minus index {x['minus index']:+.2f} ({x['t index']:+.1f}), gap volatility "
+          f"{x['gap volatility']:.1f}, stocks {x['stocks']:.0f}, traded {x['traded']:.1f}, costs {x['costs']:.2f}",
+          flush=True)
+    return r["ret"] - market
 
 
 def lean(a: argparse.Namespace) -> None:
-    """The index leaning towards the good forecasts, main model, 2014-2025: everything that could break the result."""
-    base, first = Base(a.base), month(2014) - 1
-    score = judged(a, base)
-    f, m = score["average"], index(base, first, END)["ret"]
-
-    def show(name: str, b: Base, x: np.ndarray, first: int = first, end: int = END, **how: float) -> np.ndarray:
-        market, r = index(b, first, end)["ret"], index(b, first, end, score=x, **how)
-        v = indicators(r, market, b.next_bill[first:end])
-        print(f"{name}: return {v['return']:.1f}, Sharpe {v['sharpe']:.2f}, minus index {v['minus index']:+.2f} "
-              f"({v['t index']:+.1f}), gap volatility {v['gap volatility']:.1f}, stocks {v['stocks']:.0f}, traded "
-              f"{v['traded']:.1f}, costs {v['costs']:.2f}")
-        return r["ret"]
-    r = show("as in the results", base, f)
+    """The index leaning towards the good forecasts, main model: everything that could break the result."""
+    base = Base(a.base)
+    first, end, score = judged(a, base)
+    f = score["average"]
+    gap = leaned("as in the results", base, f, first, end)
     for strength in (0.5, 1.0, 4.0):
-        show(f"strength {strength}", base, f, strength=strength)
-    show("without the seven giants", restrict(base, ~np.isin(base.permno[base.stock], GIANTS)),
-         f[~np.isin(base.permno[base.stock], GIANTS)])
+        leaned(f"strength {strength}", base, f, first, end, strength=strength)
+    leaned("a third of the way each month", base, f, first, end, speed=1 / 3)
     place = np.concatenate([(-base.value[k, base.stock[base.rows(k)]]).argsort().argsort()
                             for k in range(base.n_months)])
-    for name, keep in (("500 largest companies only", place < 500), ("1,000 largest companies only", place < 1000),
+    for name, keep in (("without the seven giants", ~np.isin(base.permno[base.stock], GIANTS)),
+                       *((f"{n:,} largest companies only", place < n) for n in (100, 200, 500, 1000)),
                        ("all but the 1,000 largest", place >= 1000)):
-        show(name, restrict(base, keep), f[keep])
-    names, known = [str(x) for x in base.names], np.zeros(len(base.stock), np.float32)
-    links = moments(base, base.target())
-    for y in range(2014, 2026):
-        now, then = month(y) - 1, min(month(y + 1) - 1, END)
-        known[base.start[now]:base.start[then]] = apply(
-            base, linear(links, np.arange(LEARN, now), [0], base.published < y), now, then)
-    show("linear model, signals already published only", base, known)
-    cash = base.signals[:, names.index("CBOperProf")] + 1e-3 * np.random.default_rng(0).random(len(base.stock))
-    for y0, y1 in ((1994, 2004), (2004, 2014), (2014, 2026)):
-        show(f"cash profitability alone, {y0}-{y1 - 1}", base, cash, month(y0) - 1, min(month(y1) - 1, END))
-    gap, official, rng = r - m, base.market[first + 1:END + 1], np.random.default_rng(0)
-    n = len(gap)
-    draws = [gap[(rng.integers(0, n, n // 6 + 1)[:, None] + np.arange(6)).ravel()[:n] % n].mean() for _ in range(5000)]
+        for how, speed in (("", 1.0), (", a third of the way each month", 1 / 3)):
+            leaned(name + how, restrict(base, keep), f[keep], first, end, speed=speed)
+    official, rng, n = base.market[first + 1:end + 1], np.random.default_rng(0), len(gap)
+    draws = [gap[(rng.integers(0, n, n // 6 + 1)[:, None] + np.arange(6)).ravel()[:n] % n].mean()
+             for _ in range(5000)]
     low, high = 1200 * np.quantile(draws, [0.025, 0.975])
     print(f"gain on the index, 95 %: {low:+.2f} to {high:+.2f}; months ahead {100 * (gap > 0).mean():.0f} %")
-    print("by year: " + ", ".join(f"{2014 + i} {1200 * gap[12 * i:12 * i + 12].mean():+.1f}" for i in range(12)))
-    print(f"against the official market: {1200 * (r - official).mean():+.2f} ({t_stat(r - official):+.1f}); our index "
-          f"against the official market: {1200 * (m - official).mean():+.2f}")
+    print("by year: " + ", ".join(f"{START + (first + 1) // 12 + i // 12} {1200 * gap[i:i + 12].mean():+.1f}"
+                                  for i in range(0, n, 12)))
+    for name, out in (("", ()), (f" without {len(ABROAD)} large companies registered abroad", ABROAD)):
+        keep = ~np.isin(base.permno[base.stock], out)
+        few = restrict(base, keep)
+        r, alone = (index(few, first, end, score=x)["ret"] - official for x in (f[keep], None))
+        print(f"against the official market{name}: {1200 * r.mean():+.2f} ({t_stat(r):+.1f}); the index alone "
+              f"{1200 * alone.mean():+.2f} ({t_stat(alone):+.1f})")
     print("against the linear model: " + ", ".join(
         f"{q} {1200 * d.mean():+.2f} ({t_stat(d):+.1f})" for q in ("network", "attention", "average") for d in [
-            index(base, first, END, score=score[q])["ret"] - index(base, first, END, score=score["linear"])["ret"]]))
+            index(base, first, end, score=score[q])["ret"] - index(base, first, end, score=score["linear"])["ret"]]))
+
+
+def sources(a: argparse.Namespace) -> None:
+    """Which data does the second rule need? Linear model learned again every January, with some of the signals only."""
+    base, every = Base(a.base), np.ones(209, bool)
+    links, prices = moments(base, base.target()), np.isin(base.kind, ("Price", "Trading"))
+    cash = base.signals[:, [str(x) for x in base.names].index("CBOperProf")]
+    sets = {"all": every, "already published only": None, "prices and volumes": prices,
+            "accounts": base.kind == "Accounting", "prices, volumes, accounts": prices | (base.kind == "Accounting")}
+    scores = {"cash profitability alone": cash + 1e-3 * np.random.default_rng(0).random(len(cash))}
+    for name, use in sets.items():
+        f = scores[name] = np.zeros(len(base.stock), np.float32)
+        for y in range(1994, 2026):
+            now, then = month(y) - 1, min(month(y + 1) - 1, END)
+            f[base.start[now]:base.start[then]] = apply(base, linear(
+                links, np.arange(LEARN, now), [0], base.published < y if use is None else use), now, then)
+    for name, f in scores.items():
+        for y0, y1 in ((1994, 2004), (2004, 2014), (2014, 2026), (1994, 2026)):
+            leaned(f"{name}, {y0}-{y1 - 1}", base, f, month(y0) - 1, min(month(y1) - 1, END))
 
 
 def giants(a: argparse.Namespace) -> None:
@@ -341,7 +367,7 @@ def giants(a: argparse.Namespace) -> None:
     base = Base(a.base)
     column = [str(x) for x in base.names].index("CBOperProf")
     scores = {"cash profitability": base.signals[:, column] + 1e-3 * np.random.default_rng(0).random(len(base.stock)),
-              **judged(a, base)}
+              **judged(a, base)[2]}
     keep = ~np.isin(base.permno[base.stock], GIANTS)
     few = restrict(base, keep)
     for name, f in scores.items():
@@ -438,8 +464,8 @@ def missing(a: argparse.Namespace) -> None:
 def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, formula, lean, giants, weekly,
-                                    missing)}
+    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, formula, lean, sources, giants,
+                                    weekly, missing)}
     p.add_argument("action", choices=todo)
     p.add_argument("--base", default="data/panels/monthly.npz")
     p.add_argument("--market", default="data/panels/market.npz")

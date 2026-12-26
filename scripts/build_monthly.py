@@ -1,4 +1,4 @@
-"""Write data/panels/monthly.npz: every ordinary American share since 1963, dead ones included, with 209 signals.
+"""Write data/panels/monthly.npz: every ordinary share listed in America since 1963, dead ones included, 209 signals.
 
 Usage:
     python scripts/build_monthly.py            # about two minutes, 4 GB of memory
@@ -16,7 +16,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.returns.monthly import LEARN, build, month  # noqa: E402
+from src.returns.monthly import LEARN, Base, build, month  # noqa: E402
 
 
 def official(path: str, n_months: int) -> tuple[np.ndarray, np.ndarray]:
@@ -46,15 +46,13 @@ def main() -> None:
         base.update(market=market, bill=bill, findings=np.array(f.read()))
     np.savez(a.out, **base)  # type: ignore[arg-type]
 
-    weight = np.nan_to_num(base["value"]) * np.isfinite(base["dollars"])
-    ours = np.array([weight[k - 1] @ np.nan_to_num(base["ret"][k]) / weight[k - 1].sum()
-                     for k in range(LEARN, len(market))])
-    known = np.isfinite(market[LEARN:])
+    b, months = Base(a.out), np.flatnonzero(np.isfinite(market))
+    months = months[months > LEARN]
+    ours = np.array([b.weights(k - 1) @ b.next[k - 1, b.stock[b.rows(k - 1)]] for k in months])
     print(f"{len(base['permno'])} companies, {len(base['row'])} lines, {len(base['names'])} signals; "
           f"{base['failed'].sum()} companies failed")
-    print(f"market rebuilt against the official one: correlation "
-          f"{np.corrcoef(ours[known], market[LEARN:][known])[0, 1]:.4f}, "
-          f"{1200 * ours[known].mean():.1f} against {1200 * market[LEARN:][known].mean():.1f} % a year")
+    print(f"tradable shares against the official market: correlation {np.corrcoef(ours, market[months])[0, 1]:.4f}, "
+          f"{1200 * ours.mean():.1f} against {1200 * market[months].mean():.1f} % a year")
 
 
 if __name__ == "__main__":

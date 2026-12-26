@@ -9,7 +9,7 @@ market and than companies of the same size, once every cost has been paid?
 ## Data: every company, the dead included
 The daily price file cannot answer: it lacks most of the companies that failed, which flatters whoever buys fallen or
 volatile stocks by 8 % a year ([findings](../../data/findings.md)). The public library of Chen and Zimmermann (release of
-October 2026, computed from CRSP and Compustat) gives, for every ordinary American share, dead ones included, 209
+October 2026, computed from CRSP and Compustat) gives, for every ordinary share listed in America, dead ones included, 209
 published signals at the end of each month, as an investor would have known them. From it are rebuilt, from 1963 to
 November 2025 (the last month whose returns are exact):
 - monthly returns (exact for 98.6 % of the 3.7 million stock-months; the last month of a dead company is read from its
@@ -66,15 +66,42 @@ month; accounts = gain against the index after costs, % a year (t), for the best
 | Rules of purchase, linear model | 18, on both periods | Keeping a stock while it stays in the best three tenths, instead of the best tenth, halves the costs (2.1 to 1.0 % a year) and lowers the net gain by 11 to 25 %: accepted, to depend less on the cost model. Equal purchases gained more, in small companies that a real portfolio could hardly trade: refused |
 | Ways of testing, linear model | 4 | Section 5 of the results |
 
+## Second rule, written after reading the final test
+The main test failed against the index, although the forecasts had kept their value (link 0.050, t = 5.2) and beaten
+companies of the same size. The rule of purchase was at fault: it buys companies smaller than those of the index, a bet on size
+that the forecast does not ask for, and it holds 444 stocks out of 2,856, which moves 7.7 % a year away from the index. Such a
+gap hides any gain under 4.5 % a year.
+
+Second rule, for the same forecasts: **hold the whole index and lean it**. Each month a company weighs more or less than its
+share according to the place of its forecast, in proportion to the square root of its value, never under zero; in each of 20
+groups of companies of the same size, the total weight is that of the index. One setting, the strength of the lean.
+
+It was chosen on 1994-2013 only. Gain on the index after costs, % a year (t):
+
+| Trial | Linear, 1994-2003 | Linear, 2004-2013 | Average, 2004-2013 |
+|---|---|---|---|
+| Strength 0.25 | +1.3 (5.9) | +0.4 (3.9) | +0.6 (4.8) |
+| Strength 0.5 | +2.3 (5.6) | +0.8 (3.7) | +1.0 (4.8) |
+| Strength 1 | +3.8 (5.3) | +1.3 (3.7) | +1.7 (4.9) |
+| Strength 2 | +5.8 (5.0) | +2.1 (3.9) | +2.8 (5.1) |
+| The same four, a third of the way each month | +0.9 to +3.0 | +0.3 to +1.6 | +0.4 to +1.9 |
+| Strength 1, sizes of the index | +3.3 (5.2) | +1.0 (3.1) | +1.4 (4.1) |
+| **Strength 2, sizes of the index** | +4.7 (4.9) | +1.4 (2.9) | +2.0 (4.0) |
+
+Keeping the sizes of the index costs a little on these years; it was preferred because it removes the bet that made the first
+rule fail. **This is therefore a second look at 2014-2025**, thought of because of the first: its result is an estimate to be
+confirmed on the years to come, and the verdict of the main test does not change.
+
 ## Register of what was looked at after the rules were frozen
 Complements, to understand the result. None of them changed the models, the rule or the verdict.
 
 | Trial | Settings | Years | Where |
 |---|---|---|---|
-| Linear model with only the signals already published each year | 1 | 1994-2013 | Results, section 4 |
+| Index leaning towards the forecasts (second rule), five models | 1, then its sensitivity: 3 strengths, 1 speed, 4 lists of companies | 2014-2025 | Results, section 2 |
+| Linear model with only the signals already published each year | 1 | 1994-2025 | Sections 2 and 4 |
 | Four ways of testing the linear model | 4 | 2004-2013, 2014-2025 | Section 5 |
 | Cash profitability, momentum, both, calmest tenth, each with two sizes of purchase | 8 | 1994-2025 | Section 7 |
-| The main portfolios without the seven giants | 1 per portfolio | 2014-2025 | Sections 4 and 7 |
+| The portfolios of the first rule without the seven giants | 1 per portfolio | 2014-2025 | Sections 4 and 7 |
 | Calmest fifth of the stocks | 1 | 1963-2026 | Section 8 |
 | Prices only, one week ahead: two lists of stocks, three rules of sale | 6 | 2004-2013 | Section 9 |
 | Conservative formula, as published | 1 | 1973-2025 | Section 9 |

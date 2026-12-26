@@ -8,7 +8,7 @@ the older panels.
 | File | Content | Built by |
 |---|---|---|
 | `data/panels/market.npz` | Tiingo prices, 6,353 stocks, every day since 1995, repaired and checked against the other file | `scripts/build_market.py` (1 min) |
-| `data/panels/monthly.npz` | Every American ordinary share since 1963, dead ones included: monthly returns, company values, 209 published signals | `scripts/build_monthly.py` (1 min) |
+| `data/panels/monthly.npz` | Every ordinary share listed in America since 1963, dead ones included: monthly returns, company values, 209 published signals | `scripts/build_monthly.py` (1 min) |
 
 What is known of their defects is in [data/findings.md](../../../data/findings.md) and, as text, inside each file (key
 `findings`). **Read it before using them.** Rules:

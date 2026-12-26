@@ -1,4 +1,4 @@
-"""Every ordinary American share since 1963, month by month, dead ones included, with 209 published signals.
+"""Every ordinary share listed in America since 1963, month by month, dead ones included, with 209 published signals.
 
 The daily files of the vendor lack most of the companies that failed, which flatters whoever buys fallen stocks. The
 public library of Chen and Zimmermann (openassetpricing.com, computed from CRSP and Compustat) keeps them. It gives no
@@ -59,7 +59,7 @@ def build(path: str, doc: str, end: int) -> dict[str, np.ndarray]:
         other = five[k + 1] - log[k - 4:k].sum(0)
         fill = np.isnan(log[k]) & np.isfinite(other)
         log[k, fill], route[k, fill] = other[fill], 2
-    ordinary = (route > 0).any(0)  # funds and foreign companies have no such signal
+    ordinary = (route > 0).any(0)  # funds and certificates of foreign shares have none
     alive = (np.isfinite(traded[:n_m]) | np.isfinite(half_year[:n_m])) & ordinary
     last = np.where(alive.any(0), n_m - 1 - alive[::-1].argmax(0), -1)
     # The last month of the file stays unknown: its return can only be read in signals that are not published yet.
