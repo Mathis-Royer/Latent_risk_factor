@@ -252,6 +252,9 @@ general level of risk.
   flatters the most volatile stocks by 7.6 % a year and the equal-weight reference by 2.3 %, but the index and the calmest
   stocks by 0.2 % only: the conclusions on the index, the prudent and the balanced portfolios hold. The hedged portfolios
   are slightly penalised instead: they could not sell short the companies that failed.
+- The prices were repaired once more after the trainings (15,533 daily returns, checked month by month against a second
+  source). The accounts of section 5 were followed again on the repaired prices: no return moves by more than 0.1 % a year,
+  no Sharpe ratio by more than 0.01.
 - The years 2014-2026 had been looked at in earlier work with other models. Only data after 26 December 2026 can confirm.
 - Four networks have a single run per period. The latent layer was tried with 64 risks only; with more, it should come closer
   to the network without it (expected, not tested).
@@ -271,6 +274,7 @@ general level of risk.
 
 ## 11. Run it again
 ```
+python scripts/build_monthly.py                                           # the reference that repairs the prices
 python scripts/build_market.py                                            # from data/tiingo_v2, one minute
 modal run scripts/modal_risknet.py ...                                    # trainings in the cloud, see its header
 python scripts/evaluate_risknet.py measure --before 2014 --end 2018       # then 2018 2022 and 2022 2027, one hour in all

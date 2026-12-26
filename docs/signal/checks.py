@@ -83,8 +83,9 @@ def published(a: argparse.Namespace) -> None:
 
 def luck(a: argparse.Namespace) -> None:
     """Blocks of six months drawn again after removing the mean of every signal: what the best one still shows."""
-    g = gains(a, Base(a.base))[1][month(2014):]
-    x = np.nan_to_num(g[:, np.isfinite(g).sum(0) >= 130])
+    names, g = gains(a, Base(a.base))
+    ok = np.isfinite(g[month(2014):]).sum(0) >= 130
+    names, x = [q for q, y in zip(names, ok) if y], np.nan_to_num(g[month(2014):, ok])
     rng, n = np.random.default_rng(0), len(x)
 
     def t(z: np.ndarray) -> np.ndarray:
@@ -100,6 +101,15 @@ def luck(a: argparse.Namespace) -> None:
         best = np.median([z[rng.choice(x.shape[1], k, replace=False)].max() for z in drawn])
         print(f"best of {k} worthless signals: t {best:.2f}, or {best * 6 / (n / 12) ** 0.5:.1f} % a year when the "
               "portfolio moves 6 % a year away from the index")
+    # What to believe of a gain that was picked among many: the true gains follow a bell curve, fitted on all of them.
+    seen, error = 12 * x.mean(0), 12 * x.std(0, ddof=1) / n ** 0.5
+    curves = [(m, s) for m in np.arange(-4, 4, 0.1) for s in np.arange(0.1, 6, 0.1)]
+    mean, spread = max(curves, key=lambda c: -np.sum(np.log(c[1] ** 2 + error ** 2)
+                                                     + (seen - c[0]) ** 2 / (c[1] ** 2 + error ** 2)))
+    i = names.index("CBOperProf")
+    trust = spread ** 2 / (spread ** 2 + error[i] ** 2)
+    print(f"true gains: {mean:+.1f} % a year on average, spread {spread:.1f}. Cash profitability shows {seen[i]:+.1f}, "
+          f"believe {mean + trust * (seen[i] - mean):+.1f}, give or take {trust ** 0.5 * error[i]:.1f}")
 
 
 def abroad(a: argparse.Namespace) -> None:
