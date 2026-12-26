@@ -5,6 +5,7 @@
     python docs/signal/checks.py hindsight  # how flattering the development years are: most signals were found on them
     python docs/signal/checks.py abroad     # do the families that still pay in America pay elsewhere?
     python docs/signal/checks.py simple     # the plainest portfolios of these families, with their costs
+    python docs/signal/checks.py calm       # the calmest stocks: official portfolios since 1963, then the daily account
     python docs/signal/checks.py giants     # does a gain come from a few companies or from many? (after `forecast`)
     python docs/signal/checks.py weekly     # do prices alone pay one week ahead, where trades are cheap? (2004-2013)
     python docs/signal/checks.py missing    # how much the companies missing from the daily file flatter a portfolio
@@ -31,7 +32,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
 from src.returns.models import apply, linear, moments  # noqa: E402
 from src.returns.monthly import LEARN, START, Base, month  # noqa: E402
-from src.risknet.backtest import trading_cost  # noqa: E402
+from src.risknet import backtest  # noqa: E402
+from src.risknet.backtest import Order, trading_cost  # noqa: E402
 from src.risknet.data import Market  # noqa: E402
 
 DEVELOPED = "aus aut bel can che deu dnk esp fin fra gbr hkg irl isr ita jpn nld nor nzl prt sgp swe".split()
@@ -39,6 +41,7 @@ FAMILIES = ("RealizedVol", "High52", "Mom12m", "CBOperProf")
 # Apple, Microsoft, Alphabet (two shares), Amazon, Nvidia, Meta, Tesla
 GIANTS = (14593, 10107, 90319, 14542, 84788, 86580, 13407, 93436)
 END = month(2025, 11)
+BILLS = "data/external/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip"
 
 
 def gains(a: argparse.Namespace, base: Base) -> tuple[list[str], np.ndarray]:
@@ -173,6 +176,57 @@ def simple(a: argparse.Namespace) -> None:
                 print(f"{y0}-{y1 - 1} {q}, by {how}: " + ", ".join(f"{n} {v:.2f}" for n, v in x.items()))
 
 
+def official_table(path: str) -> tuple[list[str], dict[int, list[float]]]:
+    """Columns and months of the first table of a file of the library of Kenneth French."""
+    with zipfile.ZipFile(path) as z:
+        lines = z.read(z.namelist()[0]).decode("latin-1").splitlines()
+    head, out = next(i for i, x in enumerate(lines) if x.startswith(",")), {}
+    for x in lines[head + 1:]:
+        if not x.split(",")[0].strip().isdigit():
+            break
+        out[int(x.split(",")[0])] = [float(v) for v in x.split(",")[1:]]
+    return [x.strip() for x in lines[head].split(",")[1:]], out
+
+
+def calm(a: argparse.Namespace) -> None:
+    """The fifth of the stocks whose returns varied least over the last three months, bought in proportion to size."""
+    columns, by_variance = official_table(f"{a.french}/Portfolios_Formed_on_VAR.zip")
+    _, factors = official_table(f"{a.french}/F-F_Research_Data_5_Factors_2x3.zip")
+    print("official portfolios, monthly, before costs: return % / volatility % / Sharpe / worst fall %; alpha (t)")
+    for y0, y1 in ((1963, 1994), (1994, 2004), (2004, 2014), (2014, 2027), (1963, 2027)):
+        days = [d for d in by_variance if y0 <= d // 100 < y1 and d in factors]
+        bill = np.array([factors[d][-1] for d in days]) / 100
+        market = np.array([factors[d][0] for d in days]) / 100 + bill
+        quiet = np.array([by_variance[d][columns.index("Lo 20")] for d in days]) / 100
+        for name, r in (("market", market), ("calmest fifth", quiet)):
+            wealth, more, m = np.cumprod(1 + r), r - bill, market - bill
+            beta = np.cov(more, m)[0, 1] / m.var(ddof=1)
+            fall = (1 - wealth / np.maximum.accumulate(np.append(1, wealth))[1:]).max()
+            print(f"{days[0]}-{days[-1]} {name}: {100 * (wealth[-1] ** (12 / len(r)) - 1):.1f} / "
+                  f"{100 * r.std() * 12 ** 0.5:.1f} / {more.mean() / more.std() * 12 ** 0.5:.2f} / {100 * fall:.0f}; "
+                  f"{1200 * (more - beta * m).mean():+.1f} ({t_stat(more - beta * m):+.1f})")
+    # The same account as the portfolios of docs/risknet: same days, same rhythm, same costs, trade at the next close.
+    market, orders = Market(a.market, describe=False), []
+    names = ["index/reference", "calmest fifth", "linear/prudent", "attention/prudent", "linear/balanced"]
+    for path in sorted(glob.glob(f"{a.portfolios}/q_*.npz"), key=lambda f: int(f[:-4].rsplit("_", 1)[1])):
+        with np.load(path) as z:
+            column, saved, k = market.columns(z["permno"]), [str(x) for x in z["names"]], int(z["row"])
+            u, size, weights = column[column >= 0], z["dollars"][column >= 0], z["weights"][:, column >= 0]
+        w = size * (rank(np.nan_to_num(market.ret[k - 63:k][:, u]).var(0)) < 0.2)
+        rows = [w / w.sum() if name == "calmest fifth" else weights[saved.index(name)] for name in names]
+        orders.append(Order(k, u, np.stack(rows)))
+    first, end = orders[2].row + 1, min(orders[-1].row + 21, market.T)
+    bill = backtest.bill_rate(BILLS, market.dates)
+    out = backtest.simulate(market.ret, market.price, market.dollars, bill, orders, first, end, 3)
+    cash, r = bill[first:end], out["return"]
+    print(f"\ndaily account, {market.dates[first]} to {market.dates[end - 1]}, costs paid")
+    for p, name in enumerate(names):
+        x = backtest.indicators(out, p, cash, r[:, 0])
+        low, high = backtest.sharpe_interval(r[:, 1] - cash, r[:, p] - cash)
+        print(f"{name}: " + ", ".join(f"{q} {v:.2f}" for q, v in x.items())
+              + f"; Sharpe of the calmest fifth minus this one: {low:+.2f} to {high:+.2f}")
+
+
 def giants(a: argparse.Namespace) -> None:
     """The gain since 2014 with and without the seven largest companies, removed from the portfolio and the index."""
     base = Base(a.base)
@@ -280,13 +334,15 @@ def missing(a: argparse.Namespace) -> None:
 def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, giants, weekly, missing)}
+    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, giants, weekly, missing)}
     p.add_argument("action", choices=todo)
     p.add_argument("--base", default="data/panels/monthly.npz")
     p.add_argument("--market", default="data/panels/market.npz")
     p.add_argument("--library", default="data/external/osap")
     p.add_argument("--countries", default="data/external/jkp")
     p.add_argument("--forecasts", default="results/signal/forecast_2014.npz")
+    p.add_argument("--french", default="data/external/french")
+    p.add_argument("--portfolios", default="results/risknet/eval")
     a = p.parse_args()
     todo[a.action](a)
 
