@@ -20,6 +20,11 @@ classical allocations (1/N, inverse volatility, minimum variance, ERC).
 risk. The re-audit `docs/audit_v5/` traces this to seven shared root causes and proposes a redesign in which the VAE
 becomes one candidate risk model under a kill criterion. Nothing of the redesign is implemented yet.
 
+**Status (2026-12-26).** Two studies outside that pipeline, on every tradable stock. Risk: an attention network
+without a latent layer beats the linear model and every VAE, but only a portfolio that sells short profits from it
+(`docs/risknet/INDEX.md`). Returns, the owner's portfolio being one that only buys: published signals lean the index
+towards +1.4 % a year after costs (`docs/signal/INDEX.md`), to be confirmed on new data.
+
 **Users.** Quantitative researchers and portfolio managers evaluating non-linear factor models for risk budgeting.
 
 **Normative documents.** `docs/DVT_strategie_facteurs_risque_latents_v4_1.md` (vision, French),

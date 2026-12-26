@@ -47,13 +47,24 @@ A new strategy audit gets `docs/audit_<topic>/`; one consolidated `docs/REDESIGN
 Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `mosek.lic`) and the raw data cache
 (`data/tiingo_raw/`). Listed as regexes in `protected-paths.txt`.
 
-## Current state
-Workspace restored and reproducible (2026-11-07); 1158 tests pass. Strategy re-audit v5 delivered
-(`docs/audit_v5/`): seven root causes, a five-layer redesign and a phased migration with gates. Theory-only
-re-audit delivered (`docs/audit_theory/`). `docs/REDESIGN.md` revised 2026-11-08 from a web-grounded architecture
-study and review (`docs/architecture_survey.md`, `docs/redesign_review.md`): conditional probabilistic deep factor
-model vs matched linear twins; owner decision OD1 open; nothing run yet (next: E0 foundations, then E1, E2).
-Known open defects:
-`sigma_z_shrinkage="analytical_nonlinear"` silently falls back to spiked; VIX crisis labels are never wired in the CLI
-scripts (`vix_data=None`); Tiingo data has no real market caps or delisting returns (see reference/data.md); the
-original V1/V2 diagnostic runs were lost with Colab storage. Detailed history: [history/](history/README.md).
+## Current state (2026-12-26)
+- **Owner's decisions**: the portfolio only buys and must earn more than its costs; shares under 1 dollar are kept;
+  the old Colab results are no evidence; train again only what proved relevant.
+- **Data**: every new study starts from `data/panels/market.npz` (daily) or `data/panels/monthly.npz` (monthly, dead
+  companies included). Their defects are in `data/findings.md` and inside the files: see
+  [reference/data.md](reference/data.md).
+- **Risk** (`docs/risknet/INDEX.md`): an attention network without a latent layer forecasts best, a latent layer does
+  not help, the textbook VAE is last. The better forecast pays only when selling short; for a portfolio that only
+  buys, the linear model is enough.
+- **Returns** (`docs/signal/INDEX.md`): the test written down beforehand failed against the index. The index leaning
+  towards the forecasts gains 1.4 % a year after costs on 2014-2025 (t = 3.4); it is a second look, to be confirmed on
+  new data. Prices alone do not pay. **The years 2014-2025 are spent: no new search on them.**
+- **Next, not decided yet**: compute the signals of prices and accounts every month, then follow the portfolio on
+  paper.
+- **First pipeline** (`src/vae`, `src/risk_model`, `src/portfolio`, `src/walk_forward`...): unchanged since the
+  November audits (`docs/audit_v5/`, `docs/audit_theory/`) and the redesign that nobody ran (`docs/REDESIGN.md`, owner
+  decision OD1 open). Full test suite last run on 2026-11-07 (1158 passed). Known open defects:
+  `sigma_z_shrinkage="analytical_nonlinear"` silently falls back to spiked; VIX crisis labels are never wired in the
+  CLI scripts (`vix_data=None`); its Tiingo panel has no real market caps or delisting returns.
+
+Detailed history: [history/](history/README.md).

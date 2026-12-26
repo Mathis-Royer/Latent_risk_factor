@@ -100,6 +100,7 @@ docs/
         protocol.md                                  # Risk models on every tradable stock: protocol
     sigma_z_ewma_justification.md                    # Justification: sigma_z_ewma_half_life = 0
     signal/
+        INDEX.md                                     # A signal that earns more than its costs, buying only: results
         checks.py                                    # Questions asked around the final test, to understand it. Run from the project root
         protocol.md                                  # A signal that earns more than its costs, buying only: protocol
     strategic_paths_post_v2.md                       # Strategic Paths After V2 Diagnostic — Decision Framework
@@ -111,7 +112,7 @@ notebooks/
 scripts/
     backtest_cash.py                                 # Stocks plus a variable share of cash, judged on the Sharpe ratio above the Treasury-bill rate
     build_market.py                                  # Build the market file, the one data file that every study reads: every stock, every day, from t
-    build_monthly.py                                 # Write data/panels/monthly.npz: every ordinary American share since 1963, dead ones included, wi
+    build_monthly.py                                 # Write data/panels/monthly.npz: every ordinary share listed in America since 1963, dead ones inc
     build_panel.py                                   # Build the compact, point-in-time panel used by the forecast VAE from a merged Tiingo Parquet fi
     build_pretrain.py                                # Two markets to pretrain on, from the daily portfolios of Kenneth French (1926 on, dead companie
     compare_styles.py                                # Latent-risk portfolios against portfolios balanced over the classical named factors
@@ -193,9 +194,9 @@ src/
         sca_solver.py                                # Sequential Convex Approximation (SCA) solver with Armijo backtracking
     returns/
         account.py                                   # What a portfolio that only buys would have earned, month by month, after its costs, dead compan
-        daily.py                                     # The same portfolio on the daily file, with the repaired daily account: orders pass at the close
+        daily.py                                     # The same portfolios on the daily file, with the repaired daily account: orders pass at the clos
         models.py                                    # Three ways to turn the 209 signals of a stock into a forecast of its return over the next month
-        monthly.py                                   # Every ordinary American share since 1963, month by month, dead ones included, with 209 publishe
+        monthly.py                                   # Every ordinary share listed in America since 1963, month by month, dead ones included, with 209
     risk_model/
         conditioning.py                              # Conditioning guard for cross-sectional regression
         covariance.py                                # Covariance estimation: Sigma_z (Ledoit-Wolf), D_eps (idiosyncratic), Sigma_assets assembly
