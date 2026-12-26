@@ -52,17 +52,27 @@ def short_fee(dollars: np.ndarray, price: np.ndarray) -> np.ndarray:
     return np.where(easy, 0.004, np.where(hard, 0.05, 0.015))
 
 
-def bill_rate(path: str, dates: np.ndarray) -> np.ndarray:
-    """Daily Treasury-bill return from the French 5-factor file; the last known value is carried forward."""
+def official(path: str, dates: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Daily returns of the American market and of Treasury bills, from the 5-factor file of Kenneth French.
+
+    After its last day, the bill rate is carried forward and the market is unknown (NaN).
+    """
     with zipfile.ZipFile(path) as z:
         text = z.read(z.namelist()[0]).decode("latin-1")
     rows = [x.split(",") for x in text.splitlines()]
-    known = {x[0].strip(): float(x[6]) / 100 for x in rows if len(x) == 7 and x[0].strip().isdigit()}
-    out, last = np.zeros(len(dates)), 0.0
+    known = {x[0].strip(): (float(x[1]) / 100, float(x[6]) / 100) for x in rows
+             if len(x) == 7 and x[0].strip().isdigit()}
+    market, bill, last = np.full(len(dates), np.nan), np.zeros(len(dates)), 0.0
     for i, d in enumerate(dates.astype("datetime64[D]")):
-        last = known.get(str(d).replace("-", ""), last)
-        out[i] = last
-    return out
+        extra, last = known.get(str(d).replace("-", ""), (np.nan, last))
+        market[i], bill[i] = extra + last, last
+    return market, bill
+
+
+def bill_rate(path: str, dates: np.ndarray) -> np.ndarray:
+    """Daily Treasury-bill return; the last known value is carried forward."""
+    return official(path, dates)[1]
 
 
 def failing(ret: np.ndarray, price: np.ndarray, last: np.ndarray) -> np.ndarray:

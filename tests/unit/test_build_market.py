@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from scripts.build_market import HISTORY, choose, misread
+from scripts.build_market import CORRECTIONS, HISTORY, by_hand, choose, misread
 
 
 def test_large_moves_need_a_reason() -> None:
@@ -29,3 +29,14 @@ def test_an_inverse_fund_and_a_twin_cannot_be_held() -> None:
     dollars = np.full_like(ret, 1e7)
     dollars[:, 0] = 2e7  # of two lines of one company, the most traded stays
     assert sorted(choose(ret, dollars, days, 1e6)) == list(range(30))
+
+
+def test_corrections_made_by_hand_have_the_last_word() -> None:
+    days = np.arange("2013-05-28", "2013-06-02", dtype="datetime64[D]")
+    wide = {"ret": np.full((5, 2), 0.01), "night": np.full((5, 2), 0.02)}
+    wide["ret"][2, 1], wide["night"][2, 1] = 4.8, 4.8
+    by_hand(wide, days, ["AAA", "NBG"], ["NBG | 2013-05-30 | -0.42 | ten shares merged into one"])
+    assert wide["ret"][2].tolist() == [0.01, -0.42] and np.isclose(wide["night"][2, 1], -0.42)
+    with open(CORRECTIONS) as f:
+        lines = [x.split(" | ") for x in f if not x.startswith("#")]
+    assert all(len(x) == 4 and np.datetime64(x[1]) and float(x[2]) > -1 for x in lines)

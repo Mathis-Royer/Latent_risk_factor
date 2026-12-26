@@ -1,8 +1,9 @@
 # Risk models on every tradable stock: results
 
-26 December 2026. Question: which model best forecasts how thousands of American stocks move together, does it make better
-portfolios, and what should be learned, deduced or fixed in advance? Rules, data and all the development trials:
-[protocol.md](protocol.md). Explanations given in sections 3 to 6: [checks.py](checks.py).
+26 December 2026, corrected the same day (missing companies, section 9). Question: which model best forecasts how thousands
+of American stocks move together, does it make better portfolios, and what should be learned, deduced or fixed in advance?
+Rules, data and all the development trials: [protocol.md](protocol.md). Explanations given in sections 3 to 6:
+[checks.py](checks.py).
 
 ## Answer
 1. **Best forecast: an attention network without a latent layer.** Over 2014-2026 its error is 0.1848 against 0.2096 for the
@@ -21,8 +22,8 @@ portfolios, and what should be learned, deduced or fixed in advance? Rules, data
 
 ## 1. What was trained
 Thirty final models (linear and attention three times for each of the three periods, four other networks once), after 26
-development settings judged on 2010-2013. They see every tradable stock (758 in 1998, 3,267 in 2026, with those that
-died since, though the vendor kept few of them before 2013), every year since 1997, and batches of 8 dates x 512 stocks.
+development settings judged on 2010-2013. They see every tradable stock of the files (758 in 1998, 3,267 in 2026; most of
+the companies that died are missing, section 9), every year since 1997, and batches of 8 dates x 512 stocks.
 Cloud cost: 9.30 dollars.
 
 | Asked for | Done | What it changed (error on 2010-2013, where it was chosen) |
@@ -238,14 +239,19 @@ general level of risk.
 ## 8. Ideas that do not hold
 - **Every share, tradable or not.** Below 1 million dollars a day a trade costs more than 0.5 % and prices are stale. Every
   tradable share, penny stocks included: yes.
-- **All periods, for judging.** Before 2013 the vendor misses most companies that died: good enough to learn correlations, not
-  to judge returns.
+- **All periods, for judging.** Before 2009 the files have none of the companies that died: good enough to learn correlations,
+  not to judge returns. Returns are now judged on a file that keeps the dead ([docs/signal](../signal/INDEX.md)).
 - **Hourly prices.** Going from days to half-days gains 0.0027, eight times less than using all the stocks. They would only help
   a portfolio held for a few days, with higher costs.
 - **Learning everything**, and **the textbook VAE**: section 3.
 - **A hedged portfolio of 2,500 names on public signals.** It costs 2.7 % a year and earns nothing before costs.
 
 ## 9. Limits
+- **Most companies that failed are missing after 2013 too**, which was found after this page was written: 29 % of them are in
+  the daily file between 2014 and 2024 ([findings](../../data/findings.md)). Measured on a base that keeps them, this
+  flatters the most volatile stocks by 7.6 % a year and the equal-weight reference by 2.3 %, but the index and the calmest
+  stocks by 0.2 % only: the conclusions on the index, the prudent and the balanced portfolios hold. The hedged portfolios
+  are slightly penalised instead: they could not sell short the companies that failed.
 - The years 2014-2026 had been looked at in earlier work with other models. Only data after 26 December 2026 can confirm.
 - Four networks have a single run per period. The latent layer was tried with 64 risks only; with more, it should come closer
   to the network without it (expected, not tested).

@@ -1,0 +1,6 @@
+# Daily returns corrected by hand, after a look at the news: moves that no rule can judge and that the reference does not
+# cover. Applied last by scripts/build_market.py. Symbol | day | true return | why
+# Read on 26 December 2026: the 113 moves above +100 % or below -60 % of tradable stocks unknown to the reference. The
+# other 111 are real (bankruptcies, results of clinical trials, takeovers) or cannot be told from real ones.
+NBG | 2013-05-30 | -0.42 | National Bank of Greece merged ten shares into one; the vendor shows +480 %
+ENL | 2015-07-01 | 0.0 | Reed Elsevier became RELX with new shares; the vendor shows -66 % on the last day of the symbol
