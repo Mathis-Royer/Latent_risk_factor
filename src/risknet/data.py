@@ -82,6 +82,11 @@ class Market:
         u = self.universe[g]
         return u[u >= 0]
 
+    def columns(self, permno: np.ndarray) -> np.ndarray:
+        """Columns of these stocks in this version of the file, -1 for those that it no longer has."""
+        place = np.minimum(np.searchsorted(self.permno, permno), len(self.permno) - 1)
+        return np.where(self.permno[place] == permno, place, -1)
+
     def _describe(self) -> tuple[torch.Tensor, torch.Tensor]:
         """Rank features (grid, stocks, features) and market state (grid, N_STATE) of every grid date."""
         x = torch.zeros(*self.universe.shape, len(FEATURES), dtype=torch.float16)

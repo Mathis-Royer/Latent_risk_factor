@@ -140,14 +140,17 @@ def views(a: argparse.Namespace) -> None:
         fold = max(first for first, _ in FOLDS if first <= year)
         if fold not in weights:
             weights[fold] = fit_volatility(market, market.grid("1998-01-01", f"{fold}-01-01", STEP))
-        g, u, names = int(np.flatnonzero(market.reb == k)[0]), z["stocks"], [str(x) for x in z["names"]]
+        g, names = int(np.flatnonzero(market.reb == k)[0]), [str(x) for x in z["names"]]
+        u, column = market.members(g), market.columns(z["permno"])
+        held = np.zeros((len(names), len(market.permno)), np.float32)
+        held[:, column[column >= 0]] = z["weights"][:, column >= 0]
         vol = np.exp(look(market, g) @ weights[fold] / 2)
         x = market.x[g, :len(u)].float().numpy()
         view = np.sum([sign * x[:, FEATURES.index(name)] for name, sign in VIEWS], 0)
         gain = (view - view.mean()) / 2 * vol
         after = np.nan_to_num(market.ret[k + 1:k + 1 + 3 * 5 * STEP][:, u])
-        index = z["weights"][names.index("index/reference")]
-        for w, name in zip(z["weights"], names):
+        index = held[names.index("index/reference"), u]
+        for w, name in zip(held[:, u], names):
             model, kind = name.split("/")
             if kind in ("hedged", "compact", "indexed"):
                 w = w - index if kind == "indexed" else w

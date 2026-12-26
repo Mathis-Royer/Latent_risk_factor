@@ -188,6 +188,10 @@ def test_models_solved_together_do_not_mix() -> None:
     assert torch.allclose(together, alone, atol=2e-3)
 
 
+def test_saved_stocks_are_found_by_number(market: Market) -> None:
+    assert market.columns(np.append(market.permno[[3, 0]], -5)).tolist() == [3, 0, -1]
+
+
 def test_from_models_to_tables(path: str, market: Market, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     grid = market.grid("2001-01-01", "2003-06-01")
     for arm, cfg in (("linear", Config(attention=False)), ("attention", Config())):

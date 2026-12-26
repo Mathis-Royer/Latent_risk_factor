@@ -139,8 +139,8 @@ def one_date(market: Market, g: int, arms: dict[str, list], vol_w: np.ndarray, c
     seen_var = seen_variance(market, g) if full else np.full(n, np.nan)
     ok = np.isfinite(seen_var)
     note("vol_surprise", surprise(log_var[ok], seen_var[ok]).mean() if ok.any() else np.nan)
-    return out | {"row": np.array(k), "stocks": u, "names": np.array(names), "dollars": dollars.astype(np.float32),
-                  "weights": weights.cpu().numpy().astype(np.float32)}
+    return out | {"row": np.array(k), "permno": market.permno[u], "names": np.array(names),
+                  "dollars": dollars.astype(np.float32), "weights": weights.cpu().numpy().astype(np.float32)}
 
 
 def compare(d: np.ndarray, lag: int = 12) -> tuple[float, float]:
@@ -201,7 +201,10 @@ def report(a: argparse.Namespace) -> None:
     data = [dict(np.load(f)) for f in files]
     market = Market(a.market, describe=False)
     names = [str(x) for x in data[0]["names"]]
-    orders = [Order(int(z["row"]), z["stocks"], z["weights"]) for z in data]
+    orders = []
+    for z in data:  # stocks are saved by number: the file may have been built again since
+        column = market.columns(z["permno"])
+        orders.append(Order(int(z["row"]), column[column >= 0], z["weights"][:, column >= 0]))
     first = orders[SLEEVES - 1].row + 1
     end = min(orders[-1].row + STEP * 5 + 1, market.T)
     bill = bill_rate(BILLS, market.dates)[first:end]
