@@ -18,8 +18,7 @@
       "Bash(rm -rf *)",
       "Edit(**/.env)",
       "Edit(**/.env.*)",
-      "Write(**/.env)",
-      "Write(**/.env.*)"
+      "Edit(~/.ssh/**)"
     ],
     "additionalDirectories": [
       "/Users/mathis/.claude/plans"
