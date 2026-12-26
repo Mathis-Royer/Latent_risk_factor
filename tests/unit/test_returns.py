@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.returns.account import Rule, follow, index, indicators, trading_cost
-from src.returns.daily import orders
+from src.returns.account import GROUPS, Rule, follow, index, indicators, leaning, rank, size_groups, trading_cost
+from src.returns.daily import leaning_orders, orders
 from src.returns.models import Net, apply, level, linear, moments, predict, train
 from src.returns.monthly import LEARN, LOSS, Base
 from src.risknet.backtest import Frictions, simulate
@@ -59,6 +59,21 @@ def test_money_is_neither_created_nor_lost(base: Base) -> None:
     np.testing.assert_allclose(free["ret"], 0, atol=1e-12)
 
 
+def test_the_leaning_index_only_bets_on_forecasts(base: Base) -> None:
+    size, place = base.weights(LEARN), rank(np.random.default_rng(3).normal(size=STOCKS))
+    np.testing.assert_allclose(leaning(size, place, 0.0), size)
+    w, group = leaning(size, place, 2.0), size_groups(size)
+    assert w.min() >= 0
+    np.testing.assert_allclose(np.bincount(group, w, GROUPS), np.bincount(group, size, GROUPS))  # same mix of sizes
+    assert np.corrcoef(w / size, place)[0, 1] > 0.7
+    first, end = LEARN, MONTHS - 1
+    score = np.concatenate([base.next[k, base.stock[base.rows(k)]] for k in range(LEARN, MONTHS)])
+    market, bill = index(base, first, end)["ret"], base.next_bill[first:end]
+    fast, slow = (indicators(index(base, first, end, score=score, speed=v), market, bill) for v in (1.0, 0.3))
+    assert fast["minus index"] > slow["minus index"] > 0 and fast["traded"] > slow["traded"]
+    assert fast["gap volatility"] < indicators(follow(base, score, first, end), market, bill)["gap volatility"]
+
+
 def test_models_find_the_signal_that_works(base: Base) -> None:
     target = base.target()
     m, use, end = moments(base, target), np.ones(SIGNALS, bool), MONTHS - 10
@@ -97,3 +112,8 @@ def test_the_daily_account_tells_the_same_story(base: Base) -> None:
     path = np.append(np.zeros(1), out["return"][:, 0]).reshape(-1, 21)
     monthly = follow(base, score, first, end, Rule(cost=0.0))["ret"]
     np.testing.assert_allclose(np.prod(1 + path, 1) - 1, monthly, atol=1e-6)
+    o = leaning_orders(base, score, first, end, market)
+    out = simulate(ret, flat, flat, np.zeros(days), o, o[0].row + 1, days, 1, Frictions(cost=0.0))
+    for p, monthly in enumerate((index(base, first, end, 0.0), index(base, first, end, 0.0, score))):
+        path = np.append(np.zeros(1), out["return"][:, p]).reshape(-1, 21)
+        np.testing.assert_allclose(np.prod(1 + path, 1) - 1, monthly["ret"], atol=1e-6)

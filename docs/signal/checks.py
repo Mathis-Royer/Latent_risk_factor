@@ -7,6 +7,7 @@
     python docs/signal/checks.py simple     # the plainest portfolios of these families, with their costs
     python docs/signal/checks.py calm       # the calmest stocks: official portfolios since 1963, then the daily account
     python docs/signal/checks.py formula    # the best-known recipe that only buys, before and after it was published
+    python docs/signal/checks.py lean       # does the gain of the second rule hang on a setting, on a few companies?
     python docs/signal/checks.py giants     # does a gain come from a few companies or from many? (after `forecast`)
     python docs/signal/checks.py weekly     # do prices alone pay one week ahead, where trades are cheap? (2004-2013)
     python docs/signal/checks.py missing    # how much the companies missing from the daily file flatter a portfolio
@@ -272,19 +273,77 @@ def formula(a: argparse.Namespace) -> None:
         print(f"{y0}-{y1 - 1}: " + ", ".join(f"{q} {v:.2f}" for q, v in x.items() if "same size" not in q))
 
 
+def restrict(base: Base, keep: np.ndarray) -> Base:
+    """The same file with some of its lines only."""
+    few = copy.copy(base)
+    few.stock, few.signals, few.start = base.stock[keep], base.signals[keep], np.append(0, keep.cumsum())[base.start]
+    return few
+
+
+def judged(a: argparse.Namespace, base: Base) -> dict[str, np.ndarray]:
+    """Forecasts of the final test, one value per line of the monthly file."""
+    out = {}
+    with np.load(a.forecasts) as z:
+        for name, x in zip(z["names"], z["scores"]):
+            out[str(name)] = np.zeros(len(base.stock), np.float32)
+            out[str(name)][base.start[z["first"]]:base.start[z["end"]]] = x
+    return out
+
+
+def lean(a: argparse.Namespace) -> None:
+    """The index leaning towards the good forecasts, main model, 2014-2025: everything that could break the result."""
+    base, first = Base(a.base), month(2014) - 1
+    score = judged(a, base)
+    f, m = score["average"], index(base, first, END)["ret"]
+
+    def show(name: str, b: Base, x: np.ndarray, first: int = first, end: int = END, **how: float) -> np.ndarray:
+        market, r = index(b, first, end)["ret"], index(b, first, end, score=x, **how)
+        v = indicators(r, market, b.next_bill[first:end])
+        print(f"{name}: return {v['return']:.1f}, Sharpe {v['sharpe']:.2f}, minus index {v['minus index']:+.2f} "
+              f"({v['t index']:+.1f}), gap volatility {v['gap volatility']:.1f}, stocks {v['stocks']:.0f}, traded "
+              f"{v['traded']:.1f}, costs {v['costs']:.2f}")
+        return r["ret"]
+    r = show("as in the results", base, f)
+    for strength in (0.5, 1.0, 4.0):
+        show(f"strength {strength}", base, f, strength=strength)
+    show("without the seven giants", restrict(base, ~np.isin(base.permno[base.stock], GIANTS)),
+         f[~np.isin(base.permno[base.stock], GIANTS)])
+    place = np.concatenate([(-base.value[k, base.stock[base.rows(k)]]).argsort().argsort()
+                            for k in range(base.n_months)])
+    for name, keep in (("500 largest companies only", place < 500), ("1,000 largest companies only", place < 1000),
+                       ("all but the 1,000 largest", place >= 1000)):
+        show(name, restrict(base, keep), f[keep])
+    names, known = [str(x) for x in base.names], np.zeros(len(base.stock), np.float32)
+    links = moments(base, base.target())
+    for y in range(2014, 2026):
+        now, then = month(y) - 1, min(month(y + 1) - 1, END)
+        known[base.start[now]:base.start[then]] = apply(
+            base, linear(links, np.arange(LEARN, now), [0], base.published < y), now, then)
+    show("linear model, signals already published only", base, known)
+    cash = base.signals[:, names.index("CBOperProf")] + 1e-3 * np.random.default_rng(0).random(len(base.stock))
+    for y0, y1 in ((1994, 2004), (2004, 2014), (2014, 2026)):
+        show(f"cash profitability alone, {y0}-{y1 - 1}", base, cash, month(y0) - 1, min(month(y1) - 1, END))
+    gap, official, rng = r - m, base.market[first + 1:END + 1], np.random.default_rng(0)
+    n = len(gap)
+    draws = [gap[(rng.integers(0, n, n // 6 + 1)[:, None] + np.arange(6)).ravel()[:n] % n].mean() for _ in range(5000)]
+    low, high = 1200 * np.quantile(draws, [0.025, 0.975])
+    print(f"gain on the index, 95 %: {low:+.2f} to {high:+.2f}; months ahead {100 * (gap > 0).mean():.0f} %")
+    print("by year: " + ", ".join(f"{2014 + i} {1200 * gap[12 * i:12 * i + 12].mean():+.1f}" for i in range(12)))
+    print(f"against the official market: {1200 * (r - official).mean():+.2f} ({t_stat(r - official):+.1f}); our index "
+          f"against the official market: {1200 * (m - official).mean():+.2f}")
+    print("against the linear model: " + ", ".join(
+        f"{q} {1200 * d.mean():+.2f} ({t_stat(d):+.1f})" for q in ("network", "attention", "average") for d in [
+            index(base, first, END, score=score[q])["ret"] - index(base, first, END, score=score["linear"])["ret"]]))
+
+
 def giants(a: argparse.Namespace) -> None:
     """The gain since 2014 with and without the seven largest companies, removed from the portfolio and the index."""
     base = Base(a.base)
     column = [str(x) for x in base.names].index("CBOperProf")
-    scores = {"cash profitability": base.signals[:, column] + 1e-3 * np.random.default_rng(0).random(len(base.stock))}
-    if os.path.exists(a.forecasts):
-        with np.load(a.forecasts) as z:
-            for name, x in zip(z["names"], z["scores"]):
-                scores[str(name)] = np.zeros(len(base.stock), np.float32)
-                scores[str(name)][base.start[z["first"]]:base.start[z["end"]]] = x
+    scores = {"cash profitability": base.signals[:, column] + 1e-3 * np.random.default_rng(0).random(len(base.stock)),
+              **judged(a, base)}
     keep = ~np.isin(base.permno[base.stock], GIANTS)
-    few = copy.copy(base)
-    few.stock, few.signals, few.start = base.stock[keep], base.signals[keep], np.append(0, keep.cumsum())[base.start]
+    few = restrict(base, keep)
     for name, f in scores.items():
         for rule, how in ((Rule(), "root of value"), (Rule(power=1.0), "value")):
             brought = np.zeros(base.n_stocks)
@@ -379,7 +438,8 @@ def missing(a: argparse.Namespace) -> None:
 def main() -> None:
     """Command-line entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, formula, giants, weekly, missing)}
+    todo = {f.__name__: f for f in (published, luck, hindsight, abroad, simple, calm, formula, lean, giants, weekly,
+                                    missing)}
     p.add_argument("action", choices=todo)
     p.add_argument("--base", default="data/panels/monthly.npz")
     p.add_argument("--market", default="data/panels/market.npz")

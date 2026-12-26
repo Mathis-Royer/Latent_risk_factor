@@ -61,7 +61,7 @@ def follow(base: Base, score: np.ndarray, first: int, end: int, rule: Rule = Rul
         held[new] = bought
         paid += bought @ fee[new]
         cash -= bought.sum() + paid
-        group = np.minimum((rank(size) * GROUPS).astype(int), GROUPS - 1)
+        group = size_groups(size)
         mine = np.bincount(group, held[j], GROUPS) / held.sum()
         usual = np.bincount(group, base.next[k, j], GROUPS) / np.maximum(np.bincount(group, minlength=GROUPS), 1)
         share = held[held > 0] / held.sum()
@@ -80,17 +80,50 @@ def follow(base: Base, score: np.ndarray, first: int, end: int, rule: Rule = Rul
     return {x: np.array(v) for x, v in out.items()}
 
 
-def index(base: Base, first: int, end: int, cost: float = 1.0) -> dict[str, np.ndarray]:
-    """The whole list in proportion to company values: what `follow` gives for the market itself."""
+def size_groups(size: np.ndarray) -> np.ndarray:
+    """Group of each company, from the smallest ones (0) to the largest ones."""
+    return np.minimum((rank(size) * GROUPS).astype(int), GROUPS - 1)
+
+
+def leaning(size: np.ndarray, place: np.ndarray, strength: float) -> np.ndarray:
+    """
+    Weights of the index, leaning towards the good forecasts.
+
+    A company gains or loses weight with the place of its forecast, in proportion to the square root of its value; no
+    weight goes under zero. Companies of the same size keep together the weight that they have in the index.
+
+    :param size (np.ndarray): Shares of the index (companies,)
+    :param place (np.ndarray): Places of the forecasts, from 0 (worst) to 1 (best)
+    :param strength (float): 0 gives the index itself
+    """
+    root, group = size ** 0.5, size_groups(size)
+    w = np.maximum(size + strength * root / root.sum() * (2 * place - 1), 0)
+    return w * (np.bincount(group, size, GROUPS) / np.maximum(np.bincount(group, w, GROUPS), 1e-12))[group]
+
+
+def index(base: Base, first: int, end: int, cost: float = 1.0, score: np.ndarray | None = None, strength: float = 2.0,
+          speed: float = 1.0) -> dict[str, np.ndarray]:
+    """
+    The whole list in proportion to company values: what `follow` gives for the market itself.
+
+    :param cost (float): Multiplies the costs
+    :param score (np.ndarray | None): Forecast of every line of the file, to lean towards the good ones
+    :param strength (float): See `leaning`
+    :param speed (float): Part of the way made each month towards the weights wanted
+    """
     held = np.zeros(base.n_stocks)
     out: dict[str, list[float]] = {x: [] for x in ("ret", "cost", "traded", "n", "even", "twin")}
     for k in range(first, end):
-        w = np.zeros(base.n_stocks)
-        w[base.stock[base.rows(k)]] = base.weights(k)
+        s, share, w = base.rows(k), base.weights(k), np.zeros(base.n_stocks)
+        j = base.stock[s]
+        w[j] = share if score is None else leaning(share, rank(score[s]), strength)
+        if speed < 1 and k > first:
+            w[j] = held[j] + speed * (w[j] - held[j])
+            w /= w.sum()
         moved = np.abs(w - held) if k > first else np.zeros_like(w)  # the index is there from the start
         paid, before = float(moved @ trading_cost(base.dollars[k])) * cost, float(w @ base.next[k])
         held = w * (1 + base.next[k]) / (1 + before)
-        for x, v in zip(out, (before - paid, paid, moved.sum(), (w > 0).sum(), 1 / (w @ w), before)):
+        for x, v in zip(out, (before - paid, paid, moved.sum(), (w > 0).sum(), 1 / (w @ w), share @ base.next[k, j])):
             out[x].append(float(v))
     return {x: np.array(v) for x, v in out.items()}
 

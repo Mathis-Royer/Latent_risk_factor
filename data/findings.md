@@ -51,6 +51,8 @@ None of these files is in git.
   month of a dead company is approximate (`route` 3): its takeover premium is missed when the price ends above its yearly high.
 - A company that disappears under 35 % of its yearly high is counted as failed and loses 30 % more (Shumway, 1997).
 - Only ordinary shares of American companies: no real-estate funds, no foreign companies, no partnerships.
+- The accounts behind the signals are those of the database today: some may have been corrected after their publication.
+- The library comes out once a year and stops in December 2025: good for judging a method, not for buying today.
 - The list of tradable shares, weighted by value, moves like the official market (correlation 0.999) and earns a little less:
   0.3 % a year since 1970, 0.5 % since 2014.
 - The signals are ranks among tradable stocks; an unknown value counts as the middle. Some stop before 2025 (options, short

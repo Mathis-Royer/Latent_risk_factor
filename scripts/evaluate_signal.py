@@ -7,7 +7,8 @@ Usage:
     python scripts/evaluate_signal.py fairness --first 2004 --end 2014
 
 forecast: every model learns, then forecasts the months of the period, which it has not seen.
-report: accounts of every model with every figure, by period, with doubled costs and with other rules of purchase.
+report: accounts of every model with every figure, by period, with doubled costs and with other rules of purchase, then
+those of the index leaning towards the good forecasts (second rule).
 daily: the same portfolios followed day by day on the daily file, bought one day later: a check of the monthly accounts.
 fairness: the same model judged on later years, on other companies of the same years, on years before those it learned.
 """
@@ -23,7 +24,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.returns.account import Rule, follow, index, indicators, rank, t_stat  # noqa: E402
-from src.returns.daily import orders  # noqa: E402
+from src.returns.daily import leaning_orders, orders  # noqa: E402
 from src.returns.models import apply, level, linear, moments, predict, train  # noqa: E402
 from src.returns.monthly import LEARN, START, Base, month  # noqa: E402
 from src.risknet import backtest  # noqa: E402
@@ -36,6 +37,8 @@ LAST = month(2025, 11)  # last month whose returns are exact: no decision after 
 RULES = {"": Rule(), "costs doubled": Rule(cost=2.0), "equal purchases": Rule(power=0.0),
          "purchases by value": Rule(power=1.0), "sold as soon as out of the best tenth": Rule(keep=0.1),
          "a fifth of the stocks": Rule(buy=0.02, keep=0.06)}
+LEANING = {"leaning index": {}, "leaning index, costs doubled": {"cost": 2.0},
+           "leaning index, a third of the way each month": {"speed": 1 / 3}}
 
 
 def skill(base: Base, score: np.ndarray, target: np.ndarray, first: int, end: int) -> np.ndarray:
@@ -112,16 +115,20 @@ def daily(a: argparse.Namespace) -> None:
     with np.load(a.market) as z:
         market = {x: z[x] for x in ("dates", "months", "company", "reb", "universe", "ret", "price", "dollars")}
     index_day, bill = backtest.official(BILLS, market["dates"])
-    print("| Model | " + " | ".join(DAILY) + " | Minus index, % a year (t) |\n" + "|---" * (len(DAILY) + 2) + "|")
-    for q, f in score.items():
-        o = orders(base, f, first, end, market)
-        stop = int(np.searchsorted(market["dates"], np.datetime64(f"{START}-01") + end + 1))  # end of the last month
-        out = backtest.simulate(market["ret"], market["price"], market["dollars"], bill, o, o[0].row + 1, stop)
+    print("| Model | " + " | ".join(DAILY) + " | Minus official market, % a year (t) | Minus the index of the same "
+          "companies (t) |\n" + "|---" * (len(DAILY) + 3) + "|")
+    stop = int(np.searchsorted(market["dates"], np.datetime64(f"{START}-01") + end + 1))  # end of the last month
+
+    def show(name: str, o: list[backtest.Order], p: int) -> None:
         days = slice(o[0].row + 1, stop)
-        x = backtest.indicators(out, 0, bill[days], index_day[days])
-        gap = out["return"][:, 0] - index_day[days]
-        print(f"| {q} | " + " | ".join(f"{x[v]:.2f}" for v in DAILY) + f" | {25200 * gap.mean():+.1f} "
-              f"({t_stat(gap, 21):+.1f}) |", flush=True)
+        out = backtest.simulate(market["ret"], market["price"], market["dollars"], bill, o, days.start, stop)
+        x, r = backtest.indicators(out, p, bill[days], index_day[days]), out["return"]
+        gaps = [r[:, p] - index_day[days], *([r[:, p] - r[:, 0]] if p else [])]
+        print(f"| {name} | " + " | ".join(f"{x[v]:.2f}" for v in DAILY) + " | " + " | ".join(
+            f"{25200 * gap.mean():+.1f} ({t_stat(gap, 21):+.1f})" for gap in gaps) + " |" * (3 - len(gaps)), flush=True)
+    for q, f in score.items():
+        show(q, orders(base, f, first, end, market), 0)
+        show(f"{q}, leaning index", leaning_orders(base, f, first, end, market), 1)
 
 
 def report(a: argparse.Namespace) -> None:
@@ -138,6 +145,11 @@ def report(a: argparse.Namespace) -> None:
             accounts[q, label] = follow(base, f, first, end, rule)
             kept[f"{q} {label}".strip()] = indicators(accounts[q, label], market["ret"], bill)
             print(line(f"{q} {label}".strip(), kept[f"{q} {label}".strip()]))
+    for label, how in LEANING.items():
+        for q, f in score.items():
+            accounts[q, label] = index(base, first, end, score=f, **how)
+            kept[f"{q} {label}"] = indicators(accounts[q, label], market["ret"], bill)
+            print(line(f"{q} {label}", kept[f"{q} {label}"]))
     print("\n| Model | Link with the coming month (t) | By period |\n|---|---|---|")
     cuts = [first, *[month(y) - 1 for y in a.cuts], end]
     for q, f in score.items():
@@ -150,10 +162,12 @@ def report(a: argparse.Namespace) -> None:
         print(f"\nDecisions from {1963 + x // 12}-{x % 12 + 1:02d} to {1963 + (y - 1) // 12}-{(y - 1) % 12 + 1:02d}")
         print(HEAD)
         print(line("index", indicators({k: v[s] for k, v in market.items()}, market["ret"][s], bill[s])))
-        for q in score:
-            part = {k: v[s] for k, v in accounts[q, ""].items()}
-            kept[f"{q} {x}"] = indicators(part, market["ret"][s], bill[s])
-            print(line(q, kept[f"{q} {x}"]))
+        for label in ("", "leaning index"):
+            for q in score:
+                name = f"{q} {label}".strip()
+                kept[f"{name} {x}"] = indicators({k: v[s] for k, v in accounts[q, label].items()}, market["ret"][s],
+                                                 bill[s])
+                print(line(name, kept[f"{name} {x}"]))
     with open(f"{a.out}/figures_{a.first}.json", "w", encoding="utf-8") as h:
         json.dump(kept, h, indent=1, default=float)
 

@@ -65,3 +65,16 @@ month; accounts = gain against the index after costs, % a year (t), for the best
 | Attention with a latent layer of 8 | 1 | 0.046, less than without (0.050); kept out, as for risk |
 | Rules of purchase, linear model | 18, on both periods | Keeping a stock while it stays in the best three tenths, instead of the best tenth, halves the costs (2.1 to 1.0 % a year) and lowers the net gain by 11 to 25 %: accepted, to depend less on the cost model. Equal purchases gained more, in small companies that a real portfolio could hardly trade: refused |
 | Ways of testing, linear model | 4 | Section 5 of the results |
+
+## Register of what was looked at after the rules were frozen
+Complements, to understand the result. None of them changed the models, the rule or the verdict.
+
+| Trial | Settings | Years | Where |
+|---|---|---|---|
+| Linear model with only the signals already published each year | 1 | 1994-2013 | Results, section 4 |
+| Four ways of testing the linear model | 4 | 2004-2013, 2014-2025 | Section 5 |
+| Cash profitability, momentum, both, calmest tenth, each with two sizes of purchase | 8 | 1994-2025 | Section 7 |
+| The main portfolios without the seven giants | 1 per portfolio | 2014-2025 | Sections 4 and 7 |
+| Calmest fifth of the stocks | 1 | 1963-2026 | Section 8 |
+| Prices only, one week ahead: two lists of stocks, three rules of sale | 6 | 2004-2013 | Section 9 |
+| Conservative formula, as published | 1 | 1973-2025 | Section 9 |

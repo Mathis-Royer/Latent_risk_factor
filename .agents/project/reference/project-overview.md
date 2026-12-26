@@ -60,6 +60,16 @@ becomes one candidate risk model under a kill criterion. Nothing of the redesign
   `notebooks/dashboard.ipynb`, `notebooks/diagnostic_experiments.ipynb`.
 - **Output:** `results/diagnostic_runs/<timestamp>/` (report Markdown/JSON, plots, checkpoints).
 
+### Risk models on every tradable stock (December 2026, independent of the pipelines above)
+- **Goal:** forecast how 3,000 stocks move together; compare linear, PCA, VAE and attention models fairly.
+- **Main files:** `scripts/build_market.py`, `src/risknet/`, `scripts/evaluate_risknet.py`, `scripts/modal_risknet.py`.
+- **Input:** `data/panels/market.npz`. **Output:** `results/risknet/`; results in `docs/risknet/INDEX.md`.
+
+### Return forecasts for a portfolio that only buys (December 2026)
+- **Goal:** find a signal that earns more than its costs, dead companies included.
+- **Main files:** `scripts/build_monthly.py`, `src/returns/`, `scripts/evaluate_signal.py`, `docs/signal/checks.py`.
+- **Input:** `data/panels/monthly.npz`. **Output:** `results/signal/`; results in `docs/signal/INDEX.md`.
+
 ## Platforms
 
 Python 3.11+, PyTorch ≥ 2.1 (MPS on Apple Silicon, CUDA on Colab), CVXPY with MOSEK (ECOS fallback). Runs locally and
