@@ -63,9 +63,9 @@ def main() -> None:
     year = z[PAST - 252:PAST]
     strength = 100 * (whole[PAST - 252:PAST].var(0) * (b ** 2).sum(0)) / (year ** 2).sum(1).mean()
     with duckdb.connect("data/world.duckdb", read_only=True) as db:
-        t = db.execute("select symbol, name, sector, industry from asset where kind = 'stock' "
+        t = db.execute("select symbol, name from asset where kind = 'stock' "
                        "order by usable, last").df().drop_duplicates("symbol", keep="last").set_index("symbol")
-    names = {q: (str(t.name[q]) if q in t.index else q, str(t.industry[q]) if q in t.index else "") for q in m.ticker[s]}
+    names = {q: str(t.name[q]) if q in t.index else q for q in m.ticker[s]}
     text = [f"# Risks found in American stocks on {m.dates[k]}", "",
             f"Written by `docs/latent/atlas.py {name}`: {RISKS} risks among the {len(s)} most traded stocks, links "
             f"of the model `{name}`, market removed. Checked on the {NEXT} following days (to "
@@ -82,7 +82,7 @@ def main() -> None:
     for i, r in enumerate(order):
         up, down = np.argsort(-b[:, r])[:6], np.argsort(b[:, r])[:3]
         down = [q for q in down if -b[q, r] > 0.5 * b[up[0], r]]
-        who = [", ".join(names[m.ticker[s[q]]][0].replace("|", "") for q in w) for w in (up, down)]
+        who = [", ".join(names[m.ticker[s[q]]].replace("|", "") for q in w) for w in (up, down)]
         text.append(f"| {i + 1} | {strength[r]:.1f} | {again[r]:.2f} | {100 * max(known[r], 0):.0f} | "
                     f"{beyond[r]:.2f} | {who[0]} | {who[1]} |")
     real, new = again > chance, (again > chance) & (beyond > chance2)

@@ -38,3 +38,5 @@ date,study,question,trials,years looked at,where
 2026-12-27,gap,"both stages day by day: 4 stock parts, 5 mixes",20,2006-2026,docs/gap/protocol.md
 2026-12-27,gap,"robustness of the mix: 5 shares, with and without gold, raw materials, inflation bonds",21,1954-2026,docs/gap/protocol.md
 2026-12-27,latent,"identity again with a stricter control and a fair test, networks added (nothing trained)",4,2010-2026,docs/latent/identity.py
+2026-12-27,latent,"risks beyond fine industries: 4 maps, two sizes (nothing trained)",7,2010-2026,docs/latent/beyond.py
+2026-12-27,gap,"the index with 20, 50, 100 stocks: 3 models against PCA, sectors, largest",12,2010-2026,docs/gap/few.py
