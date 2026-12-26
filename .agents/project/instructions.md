@@ -1,22 +1,15 @@
 # Project instructions — LatentRiskFactor
 
-Research pipeline that learns latent equity risk factors with a 1D-CNN VAE, builds a factor risk model and allocates
-by maximizing the entropy of factor risk contributions, validated walk-forward against six benchmarks. Users:
-quantitative researchers and portfolio managers evaluating non-linear factor models for risk budgeting.
+Deep-learning project that finds the common risks of stocks, known or latent, and balances them in a portfolio. The charter below
+is the owner's word: read it before anything else, and discuss any change of aim, data or rule **before** acting.
 
-## Role and priorities
-Act as a senior quantitative ML engineer (financial econometrics, factor risk models, convex optimization, PyTorch);
-switch to the most relevant specialist for each request (deep learning, optimization, statistics, data engineering).
-1. Mathematical correctness: the invariants INV-001..INV-012 and conventions CONV-01..CONV-10 of
-   `docs/ISD_vae_latent_risk_factors.md` hold unless a decision in `docs/implementation_decisions.md` changes them.
-2. No look-ahead: every quantity is point-in-time; check fold boundaries, universes and normalizations.
-3. Evidence before narrative: the strategy currently loses to its benchmarks (VAE Sharpe 0.38 vs 1/N 0.49 on the
-   last real run). Do not present a change as an improvement without an out-of-sample comparison under the same
-   protocol. The redesign of record is `docs/REDESIGN.md` (nothing implemented); it consolidates two independent
-   audits kept as sources, `docs/audit_v5/` (code and results) and `docs/audit_theory/` (theory only). The strategy
-   stays a deep-learning risk model: linear models (PCA, IPCA, Ledoit-Wolf) are baselines to beat, never the fallback.
-4. Reproducibility: fixed seeds, frozen dataclass configs (`src/config.py`); notebook parameters override library
-   defaults, so say which source you rely on.
+@docs/CHARTER.md
+
+Method and reasons: `docs/DVT.md` (v5). v4.1, the ISD and the older audits are history: they bind nobody.
+
+## Role
+Act as a senior quantitative ML engineer (financial econometrics, factor risk models, optimization, PyTorch). Fixed seeds; no
+look-ahead: every quantity is known at its date; add a line to `docs/trials.csv` for each trial, before running it.
 
 ## Commands that work
 - Environment: `uv sync --all-extras` (MOSEK licence expected at `~/mosek/mosek.lic`; ECOS fallback otherwise).
@@ -48,25 +41,17 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
 (`data/tiingo_raw/`). Listed as regexes in `protected-paths.txt`.
 
 ## Current state (2026-12-26)
-- **Aim, set by the owner on 2026-12-26**: identify the risks that stocks are exposed to, known or latent, with a VAE or any
-  other model, and balance them so that the portfolio stands up to every situation, takes part in rises and suffers least
-  in falls. Return and Sharpe come second. First long test, 1973-2025: `docs/balance/INDEX.md`.
-- **Owner's decisions**: the portfolio only buys and must earn more than its costs; shares under 1 dollar are kept;
-  the old Colab results are no evidence; train again only what proved relevant.
+- **Owner's decisions**: shares under 1 dollar are kept; the old Colab results are no evidence.
 - **Data**: every new study starts from `data/panels/market.npz` (daily) or `data/panels/monthly.npz` (monthly, dead
   companies included). Their defects are in `data/findings.md` and inside the files: see
   [reference/data.md](reference/data.md).
 - **Risk** (`docs/risknet/INDEX.md`): an attention network without a latent layer forecasts best, a latent layer does
   not help, the textbook VAE is last. The better forecast pays only when selling short; for a portfolio that only
   buys, the linear model is enough.
-- **Returns** (`docs/signal/INDEX.md`): the test written down beforehand failed against the index. The index leaning
-  towards the forecasts gains 1.4 % a year after costs on 2014-2025 (t = 3.4); it is a second look, to be confirmed on
-  new data. Prices alone do not pay. **The years 2014-2025 are spent: no new search on them.**
-- **Next, not decided yet**: whether bonds and gold may be held besides stocks (`docs/balance/INDEX.md`).
-- **First pipeline** (`src/vae`, `src/risk_model`, `src/portfolio`, `src/walk_forward`...): unchanged since the
-  November audits (`docs/audit_v5/`, `docs/audit_theory/`) and the redesign that nobody ran (`docs/REDESIGN.md`, owner
-  decision OD1 open). Full test suite last run on 2026-11-07 (1158 passed). Known open defects:
-  `sigma_z_shrinkage="analytical_nonlinear"` silently falls back to spiked; VIX crisis labels are never wired in the
-  CLI scripts (`vix_data=None`); its Tiingo panel has no real market caps or delisting returns.
+- **Balance** (`docs/balance/INDEX.md`): 1973-2025, balanced stocks halve the bad months but not 1973 nor 2008; bonds help.
+- **Returns** (`docs/signal/INDEX.md`): study closed, it needs accounts, which the charter leaves out.
+- **2014-2026 has been looked at many times**: it describes, it proves nothing.
+- **Next**: owner confirms the charter and the list of what goes to the archive; then stage 1 of the DVT.
+- **First pipeline** (`src/vae`, `src/risk_model`, `src/portfolio`, `src/walk_forward`...): to be archived, do not extend.
 
 Detailed history: [history/](history/README.md).

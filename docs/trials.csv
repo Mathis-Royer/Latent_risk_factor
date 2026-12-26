@@ -1,0 +1,11 @@
+date,study,question,trials,years looked at,where
+2026-12-25,forecast_vae,VAE reading one stock at a time against PCA,8,2010-2015,docs/forecast_vae.md
+2026-12-25,cross_vae,VAE reading all stocks: first design and variants,8,2010-2021,docs/cross_vae.md
+2026-12-25,pretraining,learning first on real groups or on invented markets,2,2016-2026,docs/pretraining.md
+2026-12-25,cash_rule,cash when the forecast risk rises,3,2016-2026,docs/cash_rule_protocol.md
+2026-12-26,risknet,which model forecasts common movements best: development,31,2010-2013,docs/risknet/protocol.md
+2026-12-26,risknet,final models and portfolios,8,2014-2026,docs/risknet/INDEX.md
+2026-12-26,signal,forecast of returns: development of both rules,71,1994-2013,docs/signal/protocol.md
+2026-12-26,signal,forecast of returns: frozen test then second rule and variants,45,1994-2025,docs/signal/protocol.md
+2026-12-26,balance,balanced portfolios with known and hidden risks,9,1973-2025,docs/balance/INDEX.md
+2026-12-26,balance,the same with bonds and gold,8,1973-2025,docs/balance/INDEX.md
