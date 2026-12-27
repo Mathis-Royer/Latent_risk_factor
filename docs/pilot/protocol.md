@@ -73,6 +73,8 @@ Written after the third wave and before this run, 27 December 2026, 5.30 am. Sam
 |---|---|---|
 | attentioncrowd | 768 stocks at each step in place of 384, 3,000 steps, one draw | Worth its fourfold cost if better than the best draw of attentionlong (-0.0149), and more than 53 real risks of 60 |
 
+**Outcome.** Not finished: out of memory on the laptop, stopped at 200 steps. No decision taken.
+
 # Portfolios
 
 Written before the accounts, 26 December 2026. The judge gives volatility without costs; here is the money. Choice among the 1,000 most traded American stocks (failed companies included as far

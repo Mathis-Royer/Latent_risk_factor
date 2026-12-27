@@ -75,7 +75,8 @@ Two draws of the same network share 48 risks of 60: the map does not hang on the
 four stocks by raw PCA, barely by the widest network. Networks are thus better on real markets and not on these.
 
 ## Limits
-- A fourth wave (768 stocks at each step) is running.
+- **The fourth wave (768 stocks at each step) gave no answer.** Stopped by hand after 3 h 37, with 200 steps of 3,000 written: 40 minutes of computing, the rest lost to memory written on the disk (13 GB; 3 GB once it was
+  stopped). It does not fit on the 16 GB laptop in this form. Whether more stocks at each step help is still open.
 - One draw for most lines; three for plain attention, 250 risks, and the long network.
 - The decisions rest on 16 dates of a calm period. 2014-2026 agrees with them, but was not blind.
 - The simple rivals can be made stronger (regression with shrinkage): to be done before calling the network necessary.

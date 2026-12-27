@@ -533,7 +533,8 @@ case that only buys (America only, with few of the companies that died).
 measure choices together: four choices of two values (A, C, D, E) in eight well-chosen runs give each main effect free of any pair [8], and three draws of the reference give the noise. Then the assembled model itself, in three draws. No genetic search: with some 117 separate
 quarters of history it would mostly find luck [7].
 
-**Cost: nothing but nights.** One run of 3,000 steps takes 25 to 35 minutes on the laptop, so that these fourteen runs hold in one night. Modal is only needed for all the stocks at once, or to learn again every few years.
+**Cost: nothing but nights.** One run of 3,000 steps takes 25 to 35 minutes on the laptop, so that these fourteen runs hold in one night. 384 stocks at each step is the ceiling known to work there: 768 overflowed the memory (stopped at 200 steps of 3,000, no
+answer), so whether more stocks at once help stays open. Modal is only needed for that.
 
 **What proves in the end?** 2014-2026 has been looked at many times: it describes. The proof is the sealed groups of Europe, Japan and Asia-Pacific, opened once, then paper trading. *Not to be opened yet*: the use of the map (question 1 of section 9) must be
 settled first, since the seal can be broken only once.
