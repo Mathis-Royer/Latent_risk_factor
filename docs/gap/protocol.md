@@ -27,3 +27,12 @@ Written before the runs, night of 26 to 27 December 2026. Free, on the laptop. I
 | G7 | `robust.py`: is the gain of the mix due to falling rates, to gold, or to "three times"? | Part of it to falling rates | It holds in 1954-1981, when rates rose from 2.5 to 15 % |
 | G8 | `few.py`: the S&P 500 held with 20, 50 or 100 stocks. Do the links of the networks bring the portfolio nearer to it than the largest companies, or sectors, or PCA? | Yes: the distance to the index is a hedged portfolio, where links pay | Distance not smaller than with the linear model or PCA |
 | G9 | `china.py`: does a second market, linked at 0.23 with the first, make the whole calmer? | Lower volatility and falls, unknown return | Same volatility at equal return |
+
+## Second series of networks that start from the index
+Written on 27 December, 1.30 am, after G5 and before the runs. In G5, the three draws of "variance + 2 x variance of the distance to the index" had a better Sharpe ratio than the index in 2010-2013 (1.17 to 1.21
+against 0.96) and in 2014-2026 (0.75 to 0.77 against 0.72), with 85 % of its volatility.
+| Run | Question | Refuted if |
+|---|---|---|
+| index2005, three draws, learned on 1997-2004 only | Does it hold in 2005-2013, with the fall of 2008, for a network that has never seen it? | Sharpe ratio of the mean of the draws not above that of the index in 2005-2013 |
+| index_pull1, index_pull4 | Does the gain depend on the one value of the pull that was tried? | Only the value 2 beats the index |
+| index_long, 3,000 steps | Is it better, as for the links? | Nothing changes: 1,000 steps are kept |

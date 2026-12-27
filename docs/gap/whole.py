@@ -2,7 +2,7 @@
 long government bonds and gold.
 
     python docs/gap/whole.py 2006 linear                       # the falls of 2008 included
-    python docs/gap/whole.py 2010 linear attentionlong_mean    # the networks
+    python docs/gap/whole.py 2010 linear direct_index          # mean of the draws of networks that give weights
 
 "3 to 1": each asset weighs in inverse proportion to its volatility measured each day on the past, stocks three
 times more; it trades when a share is 5 points away from the one wanted, at 0.05 %. Bonds: fund VUSTX. Gold: fund
@@ -10,6 +10,7 @@ GLD. "At the risk of the index": what the same mix would have given if it could 
 Treasury bills to the volatility of the index: a comparison, not a portfolio, since enlarging asks for a loan.
 """
 
+import glob
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -37,7 +38,8 @@ def risk(r: np.ndarray, stocks: bool) -> np.ndarray:
 
 def main() -> None:
     """Accounts of the stock parts, then of the mixes."""
-    since, models = sys.argv[1], sys.argv[2:]
+    since, models = sys.argv[1], [m for m in sys.argv[2:] if not m.startswith("direct")]
+    direct = [m for m in sys.argv[2:] if m.startswith("direct")]
     world = World()
     rows = world.rows(f"{int(since) - 1}-08-01")
     places = [(k, world.stocks(k)) for k in rows]
@@ -50,6 +52,8 @@ def main() -> None:
         table = {"by value": capped(world.worth(k, s), 0.05)}
         for j, m in enumerate(models):
             table |= {f"{m}, pull {p}": made[i * len(models) + j][f"whole, pull {p}, 5 %"] for p in PULLS}
+        for m in direct:
+            table[m] = np.mean([np.load(f"{p}/{k}.npy") for p in glob.glob(f"{LINKS}/{m}_s?")], 0)
         names = list(table)
         orders.append(Order(k, s, np.stack(list(table.values()))))
     first, end = np.searchsorted(world.dates, np.array([f"{since}-01-01", LAST], "datetime64[D]"))

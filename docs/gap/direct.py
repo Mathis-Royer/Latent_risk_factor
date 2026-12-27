@@ -2,6 +2,7 @@
 of the index.
 
     python docs/gap/direct.py                 # results/gap/direct_<aim>_s<draw>/<row>.npy
+    python docs/gap/direct.py second          # index only: learned before 2005 (three draws); other pulls; longer
 
 volatility: least volatility of the next 63 days, as in the pilot (draw 0 is that of the pilot, with its
 companies). index: variance + 2 x variance of the distance to the index, starting from it: what tilt.py computes
@@ -24,7 +25,12 @@ from docs.pilot.direct import Direct, money  # noqa: E402
 from src.risknet.data import Market  # noqa: E402
 
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
-STEPS, DATES, STOCKS, TOP, PULL = 1000, 8, 384, 1000, 2
+DATES, STOCKS, TOP = 8, 384, 1000
+FIRST = [(f"{aim}_s{s}", aim, s, 2010, 2, 1000) for s in range(3) for aim in ("index", "volatility")]
+# Name, aim, draw, first year not learned, pull towards the index, steps.
+SECOND = [*((f"index2005_s{s}", "index", s, 2005, 2, 1000) for s in range(3)),
+          ("index_pull1_s0", "index", 0, 2010, 1, 1000), ("index_pull4_s0", "index", 0, 2010, 4, 1000),
+          ("index_long_s0", "index", 0, 2010, 2, 3000)]
 
 
 def worth(world: World, k: int, s: np.ndarray) -> np.ndarray:
@@ -33,16 +39,17 @@ def worth(world: World, k: int, s: np.ndarray) -> np.ndarray:
     return np.maximum(w, np.quantile(w[w > 0], 0.02))
 
 
-def train(market: Market, world: World, aim: str, seed: int, path: str) -> None:
+def train(market: Market, world: World, job: tuple, path: str) -> None:
     """One network."""
-    grid = market.grid("1997-01-01", "2010-01-01")
+    name, aim, seed, before, pull, steps = job
+    grid = market.grid("1997-01-01", f"{before}-01-01")
     torch.manual_seed(seed)
     rng, model, t, curve = np.random.default_rng(seed), Direct().to(DEVICE), time.time(), []
     if aim == "index":
         model.power.data.zero_()
     opt = torch.optim.AdamW(model.parameters(), weight_decay=1e-3)
-    for step in range(STEPS):
-        opt.param_groups[0]["lr"] = 2e-3 * min(1, step / 100) * 0.5 * (1 + math.cos(math.pi * step / STEPS))
+    for step in range(steps):
+        opt.param_groups[0]["lr"] = 2e-3 * min(1, step / 100) * 0.5 * (1 + math.cos(math.pi * step / steps))
         dates = rng.choice(grid, DATES, False)
         ok = [np.flatnonzero(~market.witness[market.members(g)[:TOP]]) for g in dates]
         who = [rng.choice(x, min(STOCKS, *map(len, ok)), False) for x in ok]
@@ -54,7 +61,7 @@ def train(market: Market, world: World, aim: str, seed: int, path: str) -> None:
             index = torch.tensor(index / index.sum(1, keepdims=True), dtype=torch.float32, device=DEVICE)
             mine = (ahead * model(b, vol, base=index.log())[:, None]).sum(2)
             away = mine - (ahead * index[:, None]).sum(2)
-            loss = 0.5 * (mine.var(1) + PULL * away.var(1)).log().mean()
+            loss = 0.5 * (mine.var(1) + pull * away.var(1)).log().mean()
         else:
             loss = (ahead * model(b, vol)[:, None]).sum(2).std(1).log().mean()
         opt.zero_grad()
@@ -63,7 +70,7 @@ def train(market: Market, world: World, aim: str, seed: int, path: str) -> None:
         opt.step()
         curve.append(loss.item())
         if step % 250 == 249:
-            print(aim, seed, step + 1, f"{np.mean(curve[-250:]):.4f}", f"{(time.time() - t) / 60:.1f} min", flush=True)
+            print(name, step + 1, f"{np.mean(curve[-250:]):.4f}", f"{(time.time() - t) / 60:.1f} min", flush=True)
     torch.save(model.state_dict(), path)
 
 
@@ -71,18 +78,17 @@ def train(market: Market, world: World, aim: str, seed: int, path: str) -> None:
 def main() -> None:
     """Train what is missing, then write the weights at each date of decision."""
     market, world = Market("data/panels/market.npz", DEVICE), World()
-    for aim, seed in (("index", 0), ("volatility", 1), ("index", 1), ("volatility", 2), ("index", 2),
-                      ("volatility", 0)):
-        name = f"direct_{aim}_s{seed}"
+    for job in SECOND if sys.argv[1:] == ["second"] else FIRST:
+        name, aim, before = f"direct_{job[0]}", job[1], job[3]
         path = "results/risknet/pilot/direct_volatility.pt" if name == "direct_volatility_s0" else f"{LINKS}/{name}.pt"
         if not os.path.exists(path):
             with torch.enable_grad():
-                train(market, world, aim, seed, path)
+                train(market, world, job, path)
         model = Direct().to(DEVICE)
         model.load_state_dict(torch.load(path, map_location=DEVICE, weights_only=True))
         model.eval()
         os.makedirs(f"{LINKS}/{name}", exist_ok=True)
-        for k in world.rows("2009-06-01"):
+        for k in world.rows(f"{before - 1}-06-01"):
             g, s = int(np.searchsorted(market.reb, k)), world.stocks(k)
             b = market.batch(np.array([g]), [np.arange(len(s))])
             vol, _ = money(market, torch.tensor([k], device=DEVICE), torch.tensor(s[None], device=DEVICE))
