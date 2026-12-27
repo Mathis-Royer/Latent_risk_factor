@@ -246,6 +246,10 @@ A sale can follow a change of volatility or of links, never the price alone.
 volatility (luck: 6 %; ordinary days: 24 %). So it did tell which stocks would fall together. But what hurts is the common part: stocks lost 27 % on average, and in 2007-2009 the calmest fifth lost 48 % when all lost 57 %. **No choice
 among stocks escapes such a fall; 2008 was not a sleeping risk that a better map would have shown** (few of the companies that died are in the file).
 
+**Why evenness cannot protect, in one figure.** Seen through the best map, the market makes 95 % of the variance of the S&P 500 (2010-2026) and the 60 latent risks 4 % ([X-ray](gap/INDEX.md)). Removing them all, were it free, would lower its volatility by some 2 %.
+The share grew to 8 to 11 % since 2024, carried by the makers of machines for chips and by the group Amazon, Meta, Alphabet: 5 % of volatility at stake. The map is right about them: the five risks that it calls the heaviest tell 31 % of what the index does beyond the market over the
+next 60 days, against 5 % for five drawn at random.
+
 **What the map is good for: taking risk out of the index.** An even portfolio starts from nothing and holds small companies, which lagged for ten years: that, and not the models, was the gap with the S&P 500. Starting from the index
 instead ([gap study](gap/INDEX.md)), a network reads prices and the weights of the index, and learns on past quarters to lower *variance + 2 x variance of the distance to the index*:
 | After costs, 5 % at most per stock, some 360 stocks | Return | Volatility | Sharpe | Fall |

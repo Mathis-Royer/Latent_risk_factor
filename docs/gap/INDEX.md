@@ -80,6 +80,19 @@ A map is worth more than sectors here (t = 18), whichever model draws it. With t
 China moves with the S&P 500 at 0.23 only (weeks). Three parts of risk in America and one in China, 2008-2026: 11.4 % a year, volatility 16.0 %, Sharpe ratio 0.67, fall 36 %, against 11.2 %, 19.7 %, 0.57 and 52 % (interval of the
 difference: -0.07 to +0.26). Since 2014: 0.71 against 0.72, with 15.0 % of volatility. *Limit*: few dead Chinese companies in the file, so its return is flattered, above all before 2014. [china.txt](china.txt)
 
+## G10. X-ray: which latent risks does the index carry?
+Map of 60 risks from the network with 64 risks and weak links, 2010-2026 ([xray.txt](xray.txt)). Asked after the other results; it describes, no portfolio was chosen from it.
+| Share of the variance forecast | Index, 2010-2026 | Index, 2024-2026 | Learned network, 2010-2026 |
+|---|---|---|---|
+| Market | 95 % | 88 to 91 % | 91 % |
+| 60 latent risks | 4 % | 8 to 11 % | 8 % |
+| Risks that weigh | 11 | 6 to 8 | 11 |
+
+- **This is why an even map does not protect.** Removing every latent risk of the index, were it free, would lower its volatility by about 2 % of itself over the period, 5 % today.
+- **The share has more than doubled since 2023**: makers of machines for chips, then the group Amazon, Meta, Alphabet, are now its two heaviest latent risks.
+- *The map tells the truth here*: the five risks announced as the heaviest tell 31 % of what the index does beyond the market over the next 60 days; five drawn at random 5 %; the sixty 65 %.
+- *The learned network does not remove latent risks, it removes market*: it holds calmer stocks, and carries twice as much latent risk in proportion. It leaves room for a network that would be asked to do both.
+
 ## Limits
 - Some 160 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.

@@ -39,3 +39,8 @@ against 0.96) and in 2014-2026 (0.75 to 0.77 against 0.72), with 85 % of its vol
 
 **As if lived** (`direct.py walk`, written at 3.20 am after the second series: it held in 2005-2013, 0.48 against 0.35, and was equal in 2014-2026, 0.71 against 0.72). The same network learned again on all the past before 2005,
 2010, 2014, 2018 and 2022, three draws, each used until the next one. No setting is changed. Expected: a Sharpe ratio above that of the index over 2005-2026, and above that of the networks frozen in 2005 after 2014. Refuted if learning again brings nothing.
+
+# X-ray (G10)
+
+Written 27 December 2026, after the results above. Which latent risks does the index carry, and does the network that starts from it remove them? Map of 60 risks (risks64linkslong). We expect the network to carry less latent risk than the index; refuted if its
+share is equal or higher. No portfolio is chosen from this.
