@@ -5,7 +5,8 @@
 Links and map: network with 64 risks and weak links (3,000 steps, learned before 2010), 60 risks, turned so that each
 touches few stocks. Variance forecast of a portfolio = market + each risk + what is proper to the stocks. Then the check
 on the next 60 days: the daily moves of the portfolio beyond the market, told by the five risks announced as the
-heaviest, against five risks drawn at random and against all of them.
+heaviest, then by all of them; the same with the axes of the map turned at random, and with the names of the stocks
+exchanged. The heaviest five always tell more than five at random, by construction: only these controls count.
 """
 
 import os
@@ -50,21 +51,26 @@ def main() -> None:
             last[name] = (w, 100 * each / total, b, s)
             if k + AFTER < len(m.dates):
                 z = without_market(m.window(k - 504, k + AFTER, s), 504)[-AFTER:]
-                f = z @ np.linalg.solve(b.T @ b + 0.05 * (b ** 2).sum() / RISKS * np.eye(RISKS), b.T).T
-                move, part = z @ (x * own), f * ((b * own[:, None]).T @ x)
-                order = np.argsort(-each)
-                told = [1 - (move - part[:, q].sum(1)).var() / move.var()
-                        for q in (order[:5], *(g.permutation(RISKS)[:5] for _ in range(20)))]
-                check[name].append((told[0], np.mean(told[1:]), 1 - (move - part.sum(1)).var() / move.var()))
+                move, told = z @ (x * own), []
+                turned = np.linalg.qr(g.normal(size=(RISKS, RISKS)))[0]
+                for c in (b, b @ turned, b[g.permutation(len(b))]):
+                    f = z @ np.linalg.solve(c.T @ c + 0.05 * (c ** 2).sum() / RISKS * np.eye(RISKS), c.T).T
+                    heavy = (c * own[:, None]).T @ x
+                    part = f * heavy
+                    told += [1 - (move - q.sum(1)).var() / move.var()
+                             for q in (part[:, np.argsort(-heavy ** 2)[:5]], part)]
+                check[name].append(told)
     years = m.dates[rows].astype("datetime64[Y]").astype(int) + 1970
     print("year | portfolio | market, % of variance | latent risks, % | five heaviest, % of latent | risks that weigh "
           "| volatility forecast, %")
     for name, v in kept.items():
         v = np.array(v)
-        for y in (2010, 2014, 2018, 2020, 2022, 2024, 2025, 2026):
+        for y in range(2010, 2027):
             print(f"{y} | {name} | " + " | ".join(f"{q:.1f}" for q in v[years == y].mean(0)))
         print(f"all | {name} | " + " | ".join(f"{q:.1f}" for q in v.mean(0)))
-    print("\nmovements beyond the market over the next 60 days, share told by: five heaviest | five at random | all 60")
+    print("\nmovements beyond the market over the next 60 days, share told by the map, five heaviest | all 60 | "
+          "axes turned at random, five | 60 | "
+          "names exchanged, five | 60")
     for name, v in check.items():
         print(f"{name} | " + " | ".join(f"{100 * q:.0f} %" for q in np.mean(v, 0)))
     with duckdb.connect("data/world.duckdb", read_only=True) as db:

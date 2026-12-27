@@ -5,10 +5,10 @@ renewed every 60 days, costs and failures counted. "Fall" is the largest one. In
 
 ## In short
 1. **The gap came from the size of the companies held, not from the models.** Weights by company value give back the index.
-2. **Networks that start from the index and learn to take risk out of it come nearest to the aim**: over a whole test, its return less about half a point, with 81 to 86 % of its volatility. Better Sharpe ratio in every period but one, never
-   by enough to be proven.
-3. **Bonds and gold halve the great falls. They do not raise the Sharpe ratio over 1954-2025**: 0.54 against 0.52. The better figures since 2006 owe much to falling rates, then to gold.
-4. **The index can be followed with some 60 stocks at 2.0 % of distance a year** when links choose them, against 2.8 % when sectors do.
+2. **Networks that start from the index and learn to lower its variance come nearest to the aim**: over a whole test, its return less about half a point, with 81 to 86 % of its volatility. The gain of Sharpe ratio is not proven over a whole test, and most of
+   it was made before 2014: since then, 0.71 to 0.77 against 0.72. *It is no merit of the map*: these networks read prices and have none.
+3. **Bonds and gold cut the falls by a third to a half. They do not raise the Sharpe ratio over 1954-2025**: 0.54 against 0.52. The better figures since 2006 owe much to falling rates, then to gold.
+4. **Links help to hold the index with few stocks**, by little once in an account: with some 62 stocks, 2.2 to 2.3 % of distance a year, against 2.5 % with 54 stocks chosen by sectors. PCA is enough for that.
 
 ## G1. Where the gap came from (2014-2026)
 | Weights | Return | Volatility | Sharpe |
@@ -32,13 +32,17 @@ Every portfolio of the [pilot](../pilot/INDEX.md) started from one of the last t
 | Computed, linear model, k = 2 | 9.6 % | 14.6 % | 0.58 | -0.06 to +0.14 | 44 % |
 | **Learned before 2005**, frozen, mean of three draws | **10.5 %** | **15.3 %** | **0.61** | -0.03 to +0.17 | 45 % |
 
-- **2008 was a true test**: the second network had learned on 1997-2004 only. It lost 44 % from October 2007 to March 2009, against 55 %.
+- **2008**: the second network had learned on 1997-2004 only. It lost 44 % from October 2007 to March 2009, against 55 %; the computation from the linear model lost 44 % as well. Both hold calmer stocks (0.73 to 0.79 of the moves of the index). *Not a blind test*:
+  the aim and k = 2 came from tables that already covered 2008.
+- *After 2014* the network frozen in 2005 loses 1.7 points of return a year (11.9 against 13.7 %) for a Sharpe ratio of 0.71 against 0.72.
+- **G2 is refuted as it was written**: on 1998-2013 the Sharpe ratio falls steadily from 0.66 (k = 0, the least movement) to 0.34 (k = 8); no mix beats both ends. k = 2 is a choice of closeness to the index, in the light of 2014-2026 where k = 0 lags by
+  6 points a year: it was not chosen on the past alone.
 - *Draws*: learned before 2010, the three have a Sharpe ratio of 0.75 to 0.77 in 2014-2026 (index 0.72); learned before 2005, 0.67 to 0.75.
 - *Why better than the computation*: the latter leaves the 200 largest companies (-21 points) for smaller ones, which lagged. The network stays in them, and moves from technology (-3.8 points) and industry to food and household
   goods (+4.4), energy and communication. It has not been told to: size is one of its inputs.
 - *What it is not*: a proven source of return. Market, size, value, profits, investment and momentum explain all but 0.9 % a year (t = 1.1) of the first, 0.3 % (t = 0.4) of the second.
 - *Settings*: a pull of 1, 2 or 4 gives 0.72, 0.75, 0.75 in 2014-2026 and 1.36, 1.21, 1.07 in 2010-2013 (one draw): a dial between calm and closeness to the index, not a lucky value. Learning three times longer changes nothing.
-- *Better links instead of those of the linear model* bring next to nothing here (G3 refuted). Sharpe ratio in 2014-2026, k = 2: linear 0.68, attention 0.65, mean of the three long networks 0.71, 64 risks and weak links 0.67. Networks that only seek the least volatility have a Sharpe ratio of 0.52 to 0.62: the index as starting point is what counts.
+- *Better links instead of those of the linear model* bring next to nothing here (G3: the distance is a little lower, 4.6 to 4.7 % against 5.0 %, the volatility a little higher, the aim as a whole no better). Sharpe ratio in 2014-2026, k = 2: linear 0.68, attention 0.65, mean of the three long networks 0.71, 64 risks and weak links 0.67. Networks that only seek the least volatility have a Sharpe ratio of 0.52 to 0.62: the index as starting point is what counts. *G5, contrary to what we expected*: their smaller fall of 2020 holds in the three draws (29 to 30 % against 34 % for the index and 40 % for the same risk in each stock).
 
 Without missing companies, by months, 1973-2025, computed with a simple model: 10.6 % a year against 10.7 %, volatility 13.0 against 15.5 %, fall 43 against 51 %; gain at equal volatility 0.6 % a year (t = 1.5), positive in the
 three periods. [century.txt](century.txt), [look_index.txt](look_index.txt), [look_index2005.txt](look_index2005.txt), [look_settings.txt](look_settings.txt)
@@ -60,7 +64,9 @@ three periods. [century.txt](century.txt), [look_index.txt](look_index.txt), [lo
 | 3 to 1 | **0.25** | 0.74 | 0.61 | 0.54 | 27 % |
 | 3 to 1 without gold | 0.22 | 0.77 | 0.13 | 0.53 | 27 % |
 
-- Stage 2 is kept for what it does in every period: a volatility and falls cut by almost half. Not for a better Sharpe ratio.
+- Stage 2 is kept for what it does in every period: a volatility almost halved, falls cut by a third (2010-2026, 2022-2025) to a half. Not for a better Sharpe ratio.
+- *Against fixed shares of the same average (G4)*: better in 1996-2026 with bonds (0.66 against 0.58, +0.02 to +0.15) and in 2006-2026 with gold (0.83 against 0.71, +0.03 to +0.22); not proven since 2014 (-0.02 to +0.13); nothing over 1954-2025
+  (0.54, against 0.56 for a fixed 60/25/15). It depends on the period.
 - The number three is not special: from 2 to 6, the Sharpe ratio stays within 0.02 over 1954-2025.
 - Inside the mix, the index less its risks computed from the linear model adds nothing to the plain index (0.85 against 0.84, 2006-2026); the learned network adds a little (1.03 against 0.97, 2010-2026).
 - Reducing stocks for cash when measured risk rises brings no proven gain over a fixed mix (1937-2026: 0.55 against 0.51), and small networks do no better. [stage2.txt](stage2.txt), [robust.txt](robust.txt),
@@ -74,7 +80,8 @@ three periods. [century.txt](century.txt), [look_index.txt](look_index.txt), [lo
 | By the links: PCA | **3.4 %** | 2.0 % | 1.3 % |
 | By the links: linear, attention (short, long), 250 risks, 64 and weak links | 3.5 to 3.6 % | 2.0 to 2.1 % | 1.3 % |
 
-A map is worth more than sectors here (t = 18), whichever model draws it. With two halves renewed in turn, about 62 stocks are held for "50". Return and Sharpe ratio are those of the index, neither better nor worse. [few.txt](few.txt)
+A map is worth more than sectors here (t = 18), whichever model draws it. The table is the distance of one basket. *In an account*, two halves renewed in turn hold about 62 stocks for "50", at 2.2 to 2.3 % from the index, against 2.5 % by sectors (54 stocks); for "100" the lead vanishes. Return and Sharpe ratio are close to those of the
+index, a little below for nearly all. [few.txt](few.txt)
 
 ## G9. A second market
 China moves with the S&P 500 at 0.23 only (weeks). Three parts of risk in America and one in China, 2008-2026: 11.4 % a year, volatility 16.0 %, Sharpe ratio 0.67, fall 36 %, against 11.2 %, 19.7 %, 0.57 and 52 % (interval of the
@@ -88,12 +95,15 @@ Map of 60 risks from the network with 64 risks and weak links, 2010-2026 ([xray.
 | 60 latent risks | 4 % | 8 to 11 % | 8 % |
 | Risks that weigh | 11 | 6 to 8 | 11 |
 
-- **This is why an even map does not protect.** Removing every latent risk of the index, were it free, would lower its volatility by about 2 % of itself over the period, 5 % today.
-- **The share has more than doubled since 2023**: makers of machines for chips, then the group Amazon, Meta, Alphabet, are now its two heaviest latent risks.
-- *The map tells the truth here*: the five risks announced as the heaviest tell 31 % of what the index does beyond the market over the next 60 days; five drawn at random 5 %; the sixty 65 %.
+- **This is why an even map does not protect.** Removing every latent risk of the index, were it free, would lower its volatility by about 2 % of itself over the period, 4 % today.
+- **The share doubled in 2024** (4.7 % in 2023, 10.6 % in 2024, 7.9 % in 2026): makers of machines for chips, then the group Amazon, Meta, Alphabet, are now its two heaviest latent risks.
+- *Does the map tell the truth here?* Taken together, yes: its sixty risks follow 65 % of what the index does beyond the market over the next 60 days, 8 % once the names of the stocks are exchanged. For each risk taken alone, hardly: the five heaviest follow 31 %, but 27 % with axes turned at
+  random. The space is real; its axes are one way among others to read it.
+- *"Market"* is the common movement of the 1,000 stocks as the model sees it; the shares depend on that definition.
 - *The learned network does not remove latent risks, it removes market*: it holds calmer stocks, and carries twice as much latent risk in proportion. Its aim, the least total variance, tells it to: the market is where the variance is.
 
 ## Limits
+- `direct.py walk`, networks learned again every four or five years, is running: its results will come here.
 - Some 160 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.

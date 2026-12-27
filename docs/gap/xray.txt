@@ -1,26 +1,44 @@
 year | portfolio | market, % of variance | latent risks, % | five heaviest, % of latent | risks that weigh | volatility forecast, %
 2010 | index | 98.1 | 1.7 | 59.5 | 9.7 | 22.1
+2011 | index | 98.4 | 1.4 | 49.7 | 13.6 | 18.8
+2012 | index | 98.4 | 1.4 | 45.9 | 16.6 | 20.9
+2013 | index | 97.8 | 1.9 | 45.8 | 15.6 | 15.1
 2014 | index | 97.8 | 1.9 | 46.8 | 15.0 | 14.2
+2015 | index | 98.0 | 1.8 | 50.5 | 14.4 | 15.8
+2016 | index | 97.9 | 1.9 | 53.2 | 12.4 | 17.9
+2017 | index | 96.4 | 3.3 | 51.7 | 13.4 | 12.5
 2018 | index | 96.5 | 3.2 | 58.5 | 9.9 | 15.0
+2019 | index | 96.4 | 3.3 | 64.7 | 6.2 | 18.0
 2020 | index | 94.3 | 5.3 | 70.7 | 4.9 | 26.7
+2021 | index | 92.8 | 6.6 | 71.2 | 6.8 | 22.4
 2022 | index | 95.7 | 3.6 | 55.5 | 12.5 | 21.6
+2023 | index | 94.6 | 4.7 | 58.9 | 11.2 | 22.5
 2024 | index | 88.1 | 10.6 | 72.4 | 7.1 | 17.5
 2025 | index | 89.7 | 9.0 | 66.5 | 7.5 | 22.9
 2026 | index | 90.6 | 7.9 | 68.4 | 6.0 | 21.3
 all | index | 95.4 | 4.0 | 58.1 | 10.8 | 19.0
 2010 | network | 91.7 | 7.5 | 59.8 | 9.1 | 16.1
+2011 | network | 91.6 | 7.8 | 64.7 | 7.8 | 14.4
+2012 | network | 91.5 | 7.8 | 61.3 | 8.9 | 15.8
+2013 | network | 91.3 | 7.8 | 59.9 | 8.4 | 12.3
 2014 | network | 90.5 | 8.3 | 61.4 | 7.5 | 11.3
+2015 | network | 94.1 | 5.4 | 59.7 | 8.1 | 13.3
+2016 | network | 93.4 | 5.9 | 55.2 | 11.6 | 15.7
+2017 | network | 88.9 | 9.9 | 48.4 | 14.0 | 10.8
 2018 | network | 93.2 | 5.9 | 46.4 | 15.6 | 12.6
+2019 | network | 93.7 | 5.5 | 52.6 | 12.2 | 15.6
 2020 | network | 91.8 | 7.6 | 56.1 | 11.3 | 23.2
+2021 | network | 91.1 | 7.8 | 54.8 | 11.2 | 20.2
 2022 | network | 89.4 | 9.5 | 64.2 | 7.7 | 16.9
+2023 | network | 92.7 | 6.4 | 44.9 | 17.1 | 18.6
 2024 | network | 85.3 | 13.2 | 57.6 | 12.3 | 15.0
 2025 | network | 88.1 | 10.3 | 63.4 | 9.2 | 20.1
 2026 | network | 86.7 | 11.1 | 68.0 | 7.1 | 19.8
 all | network | 90.9 | 8.1 | 57.4 | 10.6 | 15.9
 
-movements beyond the market over the next 60 days, share told by: five heaviest | five at random | all 60
-index | 31 % | 5 % | 65 %
-network | 39 % | 5 % | 75 %
+movements beyond the market over the next 60 days, share told by the map, five heaviest | all 60 | axes turned at random, five | 60 | names exchanged, five | 60
+index | 31 % | 65 % | 27 % | 65 % | 3 % | 8 %
+network | 39 % | 75 % | 27 % | 75 % | 2 % | 9 %
 
 2026-08-20: heaviest latent risks of the index
 share of variance, index, % | network, % | stocks that carry it most | weight in the index of its 20 stocks, % | in the network

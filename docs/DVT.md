@@ -31,11 +31,11 @@ reveal, then build a portfolio whose own map is even.** We do not forecast which
 | H1 | The map is real: the risks drawn at a date exist on days, and among companies, that did not serve to draw it | No better than a map drawn from shuffled returns | **Shown** (section 2): 53 of 60 risks for the best network, 34 once industries are removed; shuffled: 0 |
 | H2 | A deep model draws a better map than the best simple method | Difference of error not below zero, or lost in the other market | **Shown for the map**: 53 real risks against 40, three draws, 28 dates of 28; for links as well, China included. Rivals still to be strengthened |
 | H3 | A model can keep the memory of risks asleep, and it helps when they wake | No gain in the falls that follow | **Refuted in the form tried**: a register of risks two to ten years old adds no more than a few more risks of the present, falls included |
-| H4 | An even map means smaller losses, at equal volatility | No better than equal weights, or than a map whose axes are drawn at random | **Not shown, with any of our models**: the market is 97 % of the risk. What works is another use of the map: section 4 |
-| H5 | Moving between stocks, bonds and cash limits the great falls | No better than a fixed mix of the same average shares | Falls almost halved, **but no better Sharpe ratio over 1954-2025**, and little better than a fixed mix: section 5 |
+| H4 | An even map means smaller losses, at equal volatility | No better than equal weights, or than a map whose axes are drawn at random | **Not shown, with any of our models**: the market is 97 % of the risk. And latent risks are 4 % of the variance of the index: there is little to protect from. Section 4 |
+| H5 | Moving between stocks, bonds and cash limits the great falls | No better than a fixed mix of the same average shares | Falls cut by a third to a half, **but no better Sharpe ratio over 1954-2025**; better than a fixed mix in 1996-2026, not over 1954-2025: section 5 |
 
-H4 was the heart of the project; it fails in its first form. H2 holds, so that the question has become: **what is a true map of latent risks good for?** Two uses have worked so far: taking risk out of the index
-while staying near it, and holding the index with few stocks (section 4).
+H4 was the heart of the project; it fails, for a reason now measured: **latent risks are real, but small beside the market**. So the question has become: *what is a true map good for?* To say what one holds, and to follow the index with fewer stocks. What brought us nearer to the S&P 500 is
+a network that starts from its weights and has no map (section 4). The project thus has two results that do not yet meet.
 
 ## 2. Definitions, and what is known of them
 At date *T*, the return of stock *i* on day *t* is written
@@ -196,7 +196,7 @@ pure luck. Two ways to examine it, both without any forecast of returns:
 
 Both were tried: learning from hidden days or from following days gives the same links (section 10). We keep the following days, the simplest.
 
-**Memory.** Three inputs side by side: recent links, links of the long past, library of episodes (section 2). A memory attached to the name of a company
+**Memory.** *Today, recent links only.* The two other inputs that we wanted, links of the long past and a library of episodes, were tried and brought nothing (section 2). A memory attached to the name of a company
 fails: a bank of 2008 may have changed, a new one has no past. **It must be attached to resemblance**: which stocks behave today like those that fell
 together then. Today, networks read five years at most, so that 2008 left their sight in 2013; within these five years only PCA sees a strong group asleep for
 three years (link of 0.4), and new groups of six months are missed by all.
@@ -247,10 +247,10 @@ volatility (luck: 6 %; ordinary days: 24 %). So it did tell which stocks would f
 among stocks escapes such a fall; 2008 was not a sleeping risk that a better map would have shown** (few of the companies that died are in the file).
 
 **Why evenness cannot protect, in one figure.** Seen through the best map, the market makes 95 % of the variance of the S&P 500 (2010-2026) and the 60 latent risks 4 % ([X-ray](gap/INDEX.md)). Removing them all, were it free, would lower its volatility by some 2 %.
-The share grew to 8 to 11 % since 2024, carried by the makers of machines for chips and by the group Amazon, Meta, Alphabet: 5 % of volatility at stake. The map is right about them: the five risks that it calls the heaviest tell 31 % of what the index does beyond the market over the
-next 60 days, against 5 % for five drawn at random.
+The share grew to 8 to 11 % since 2024, carried above all by the makers of machines for chips and by the group Amazon, Meta, Alphabet: 4 to 5 % of volatility at stake. The sixty risks together follow 65 % of what the index does beyond the market over the
+next 60 days (8 % with the names of the stocks exchanged): the space is real, small beside the market.
 
-**What the map is good for: taking risk out of the index.** An even portfolio starts from nothing and holds small companies, which lagged for ten years: that, and not the models, was the gap with the S&P 500. Starting from the index
+**Nearer to the index: a network without a map.** An even portfolio starts from nothing and holds small companies, which lagged for ten years: that, and not the models, was the gap with the S&P 500. Starting from the index
 instead ([gap study](gap/INDEX.md)), a network reads prices and the weights of the index, and learns on past quarters to lower *variance + 2 x variance of the distance to the index*:
 | After costs, 5 % at most per stock, some 360 stocks | Return | Volatility | Sharpe | Fall |
 |---|---|---|---|---|
@@ -259,14 +259,13 @@ instead ([gap study](gap/INDEX.md)), a network reads prices and the weights of t
 | S&P 500, 2005-2026 | 10.9 % | 18.9 % | 0.55 | 55 % |
 | Network learned before 2005, frozen (mean of three draws) | 10.5 % | 15.3 % | 0.61 | 45 % |
 
-The volatility is lower in every period and every draw; the gain of Sharpe ratio is not proven (intervals from -0.03 to +0.20). The second use of links: about 60 stocks follow the index at 2.0 % a year, against 2.8 % when they are chosen by sectors; there, PCA is
-as good as a network.
+The volatility is lower in every period and every draw; the gain of Sharpe ratio is not proven (intervals from -0.03 to +0.20). The second use of links: some 62 stocks follow the index at 2.2 to 2.3 % a year, against 2.5 % for 54 chosen by sectors; there, PCA is
+as good as a network. This network lowers its share of the market, and carries more latent risk than the index, not less. Since 2014 it does no better than the index (0.71 to 0.77 against 0.72).
 
-## 5. Stage 2: stocks, government bonds, cash
-A small network reads the past prices of the three and the risk forecast by stage 1, and gives their shares. It learns directly what we
-want: long growth of the money, costs paid, with a penalty for deep falls.
-- **Small**, because 16 falls of more than 20 % in a century are few examples.
-- **It learns to measure risk each day, not to announce crashes.**
+## 5. Stage 2: stocks, government bonds, gold
+**Kept: a rule.** Each asset in inverse proportion to its volatility, stocks three times more. The first idea, a small network that learns the shares of stocks, bonds and cash, was tried and did no better. What guided it still holds:
+- **Simple**, because 16 falls of more than 20 % in a century are few examples.
+- **It measures risk each day, it does not announce crashes.**
 - **Cash as well as bonds**: in 2022 both stocks and bonds fell.
 - **To beat**: a fixed mix with the same average shares. Rules based on volatility often fail in real conditions, and our first cash
   rule failed in 2023-2026.
@@ -281,7 +280,7 @@ want: long growth of the money, costs paid, with a penalty for deep falls.
 | The same with bonds, and gold from 1975, 3 to 1 | 8.4 % | 8.0 % | 0.54 | 27 % |
 
 - **What holds over 72 years is the size of the falls, not the Sharpe ratio.** When rates rose (1954-1981) the mix did worse than stocks: 0.25 against 0.41. The good years since 2006 come from falling rates, then from gold.
-- Following risk day by day adds little to fixed shares, and a small network no more than a rule: with 16 great falls in a century there is little to learn. **We keep a rule, not a network.**
+- Following risk day by day beats fixed shares of the same average in 1996-2026 (0.66 against 0.58), not over 1954-2025; a small network does no more than a rule: with 16 great falls in a century there is little to learn. **We keep a rule, not a network.**
 - A second market helps as well: with a quarter of the risk in China, 2008-2026, same return as the S&P 500 (11.4 against 11.2 %) for 16.0 % of volatility against 19.7 %; dead Chinese companies are missing.
 
 ## 6. Assets, markets and years
@@ -462,8 +461,8 @@ From the most general to the most particular.
 
 | | Question | What we know | Next | Cost |
 |---|---|---|---|---|
-| 1 | **What is a true map good for?** | Evenness does not protect, whatever the model. Taking risk out of the index works a little; following it with few stocks works well | The links of the long networks change nothing in these two uses. Left to try: the least exposure to the risks *seen again* only; the map given to the network that starts from the index | Free |
-| 2 | **Which shares for stage 2?** | Falls halved, Sharpe ratio unchanged over 72 years; bonds fail when rates rise | A choice of the owner, not a measurement: how much fall is acceptable? A second and a third market in place of part of the bonds | Free |
+| 1 | **What is a true map good for?** | Evenness does not protect, whatever the model. It names the risks held, and helps a little to follow the index with few stocks, where PCA is enough. Beside the market, latent risks are small | The links of the long networks change nothing in these two uses. Left to try: the least exposure to the risks *seen again* only; the map given to the network that starts from the index | Free |
+| 2 | **Which shares for stage 2?** | Falls cut by a third to a half, Sharpe ratio unchanged over 72 years; bonds fail when rates rise | A choice of the owner, not a measurement: how much fall is acceptable? A second and a third market in place of part of the bonds | Free |
 | 3 | **How far can the network go?** | A third more real risks than PCA; three times more steps counted more than any idea of architecture | America and China together; regression with shrinkage as a stronger rival (section 10) | Nights |
 | 4 | **Memory of rare and strong risks** | A register of old risks and a library read by a network both bring nothing | Set aside, unless hidden groups in invented markets become an aim of their own | - |
 | 5 | Was 2008 a sleeping risk? | **No**: the whole market fell, the calmest fifth lost 48 % | Closed | - |
