@@ -32,8 +32,18 @@ class Recipe:
     even: bool = False  # every day of the target counts the same, however agitated
 
 
+@dataclass
+class Lesson:
+    """One stage of a training: where each step draws its dates and stocks from."""
+
+    steps: int
+    sources: list[tuple[Market, np.ndarray, float]]  # market, dates, share of the steps
+    top: int = 0  # the most traded stocks only
+
+
 def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int, start: dict[str, Any] | None = None,
-        folder: str | None = None, watch: np.ndarray | None = None) -> Model:
+        folder: str | None = None, watch: np.ndarray | None = None,
+        lessons: list[Lesson] | None = None) -> Model:
     """
     Train one model.
 
@@ -46,6 +56,8 @@ def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int
     :param folder (str | None): Where to write the curves and the final weights
     :param watch (np.ndarray | None): Dates of the second curve, which nothing depends on; default: the held-out
         companies on the learning dates
+    :param lessons (list[Lesson] | None): First lessons, in order; what is left of the steps goes to the last one. The
+        length and the learning rate stay those of the recipe. None = `market` and `grid` from end to end
 
     :return model (Model): Averaged weights, evaluation mode
     """
@@ -68,11 +80,16 @@ def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int
     if folder:
         os.makedirs(folder, exist_ok=True)
         open(os.path.join(folder, "history.jsonl"), "w").close()
+    lessons = lessons or [Lesson(recipe.steps, [(market, grid, 1.0)], recipe.top)]
+    ends = np.cumsum([x.steps for x in lessons])
     for i in range(recipe.steps):
+        now = lessons[min(int(np.searchsorted(ends, i, "right")), len(lessons) - 1)]
+        place, dates, _ = now.sources[rng.choice(len(now.sources), p=[x[2] for x in now.sources])
+                                      if len(now.sources) > 1 else 0]
         for group, rate in zip(opt.param_groups, (recipe.rate_heads, recipe.rate_body)):
             group["lr"] = rate * min(1, i / 100) * 0.5 * (1 + math.cos(math.pi * i / recipe.steps))
         model.train()
-        b = market.draw(grid, recipe.dates, recipe.stocks, rng, recipe.top, recipe.after, recipe.few)
+        b = place.draw(dates, recipe.dates, recipe.stocks, rng, now.top, recipe.after, recipe.few)
         out = model(b, sample=True)
         error = gaussian_loss(out.C, b.y).mean()
         loss = gaussian_loss(out.C, b.y, even=True).mean() if recipe.even else error
