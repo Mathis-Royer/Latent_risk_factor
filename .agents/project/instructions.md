@@ -45,19 +45,18 @@ the scratchpad, old documents in the git tag `archive-2026-12-26`. `.agents/proj
 Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `mosek.lic`) and the raw data cache
 (`data/tiingo_raw/`). Listed as regexes in `protected-paths.txt`.
 
-## Current state (2026-12-26)
-- **Owner's decisions**: shares under 1 dollar are kept; the old Colab results are no evidence.
+## Current state (2026-12-27)
+- **Owner's decisions**: shares under 1 dollar are kept; buying only; the old Colab results are no evidence.
 - **Data**: every new study starts from `data/world.duckdb` (all markets, through `src/world.py`), `data/panels/market.npz` (America, daily) or
   `data/panels/monthly.npz` (monthly, dead companies included). Their defects are in `data/findings.md` and inside the files: see
   [reference/data.md](reference/data.md).
-- **Risk** (`docs/risknet/INDEX.md`): an attention network without a latent layer forecasts best, a latent layer does
-  not help, the textbook VAE is last. The better forecast pays only when selling short; for a portfolio that only
-  buys, the linear model is enough.
-- **Balance** (`docs/balance/INDEX.md`): 1973-2025, balanced stocks halve the bad months but not 1973 nor 2008; bonds help.
-- **Returns** (`docs/signal/INDEX.md`): study closed, it needs accounts, which the charter leaves out.
-- **Latent risks** (`docs/TESTS.md`): twelve quick tests; the attention network carries over to China; no model remembers
-  sleeping risks; a buy-only portfolio can be even on 30 risks but the market keeps 97 % of its risk.
+- **Map** (`docs/pilot/INDEX.md`): attention trained for 3,000 steps finds 53 real risks of 60 against 43 for a PCA given the same returns, and 28 against 21 in China, never seen. A layer of 64 risks with the weak links
+  kept beside it gives the map without loss: it is the model kept. VAE last.
+- **Use of the map**: latent risks are 4 % of the variance of the index (8 to 11 % since 2024), the market 95 %: an even map does not protect. A register of old risks brings nothing.
+- **Near the S&P 500** (`docs/gap/INDEX.md`): the gap came from the size of companies. A network that starts from the weights of the index (it has no map) keeps the return less half a point with 14 % less volatility; the
+  Sharpe ratio is not proven better. Bonds and gold cut falls by a third to a half, no better Sharpe ratio over 1954-2025.
+- **Earlier studies**: `docs/risknet/INDEX.md`, `docs/balance/INDEX.md` (1973-2025), `docs/signal/INDEX.md` (closed: returns cannot be forecast from prices after costs).
 - **2014-2026 has been looked at many times**: it describes, it proves nothing.
-- **Next**: free questions of DVT section 9, then the campaign of section 10, to be agreed before any training.
+- **Next**: section 9 (questions) and section 10 (four choices left, eight runs, free on the laptop at night) of the DVT.
 
 Detailed history: [history/](history/README.md).

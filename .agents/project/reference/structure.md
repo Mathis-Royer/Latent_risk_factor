@@ -11,6 +11,7 @@
 | `docs/latent/*.py`, `scripts/run_tests.py` | Quick tests, and the table of their answers (`docs/TESTS.md`, `docs/tests/`) |
 | `scripts/build_pretrain.py`, `build_panel.py` | Invented markets with planted risks; rules shared by the builders |
 | `scripts/train_risknet.py`, `evaluate_risknet.py`, `modal_risknet.py`, `watch_training.py` | Train, judge, rent a GPU, watch |
+| `docs/pilot/*.py`, `docs/gap/*.py` | Studies of the first trainings and of the gap with the index; kept links and weights in `results/gap/` |
 | `docs/trials.csv` | One line per series of trials |
 
 Outside git: `data/world.duckdb`, `data/panels/`, `data/tiingo_world/`, `data/tiingo_v2/`, `data/external/`, `results/`.

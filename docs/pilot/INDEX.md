@@ -60,7 +60,7 @@ Three questions, on 60 risks and the 1,000 most traded American stocks ([identit
 
 **The map can be read in the layer itself** ([layer.py](../latent/layer.py)): 54 real risks of 60 with either form, against 52 when it is drawn afterwards from the links of the same model with 64 risks (t = 4.5); the other long networks are within luck of it.
 
-"Real" is here the question fair to all: one map, followed through two halves of the companies. The severe one, two maps drawn apart, gives 26 for this PCA, 25 for the linear model, 36 to 38 for the long networks. PCA with learned sizes and shrinkage keep the axes of PCA.
+"Real" is here the question fair to all: one map, followed through two halves of the companies. The severe one, two maps drawn apart, gives 25 for this PCA, 25 for the linear model, 36 to 37 for the long networks. PCA with learned sizes and shrinkage keep the axes of PCA.
 
 Two draws of the same network share 48 risks of 60: the map does not hang on the luck of a training. It shares 33 with PCA. In the last column, both maps read five years of prices, most of them in common.
 
