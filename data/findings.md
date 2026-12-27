@@ -75,7 +75,9 @@ document (section 2.4) will follow the new ones.
 | "Jump without volume" set to zero: when the reference can judge, zero is right 9 times of 63 | Kept, and the stock leaves the universe while the day is in the window |
 | A monthly gap put on one day: the right day is found 8 % of the time for 1 point, 77 % for 10 points | Repaired from 10 points only |
 | 4,338 of the 6,107 doubtful months are in 1996: prices dated a few days late | First decision in 2002 |
-| ABM and ACBCQ: request refused during the download | To ask again with the next download |
+| ABM and ACBCQ: our access key was refused (401 or 403) and the symbol was never asked again; 27 other symbols of the catalogue have no price at all | Ask the two again with the next download |
+| A symbol taken over by another company: Tiingo gives the prices of the second only (its own documentation says so). 500 lines lost, 118 of them duplicates, and 148 files shorter than announced (`docs/pipeline/selection.py`) | Nothing to do without another source |
+| Certificates, all of them, last five years: no move on 54 % of days on average, but 163 trade over 1 M$ a day and move almost every day | Usable one by one, not as a market |
 
 ## What the monthly file does not know
 - **Returns are deduced from published signals**: exact for 98.6 % of the 3.7 million stock-months (`route` 1 and 2). The last

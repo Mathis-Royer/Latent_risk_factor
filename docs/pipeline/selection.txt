@@ -1,0 +1,20 @@
+catalogue 16627; warrants, units, rights, preferred 4572; under two years 2853; same symbol twice 268; left 8934
+  of the same symbol twice, periods that overlap: 118
+files 9831; funds and debts 176; test symbols 45
+files under 504 days 323, of which history of another company 232; longer files that start later than announced 148
+never eligible 2706: always under 1 M$ 2152; 1 M$ only before 504 days 441; others 113; eligible 6581
+companies read by the reference model, decisions from 2002: 1485
+1996: 3901 companies, found 22 %, by value 48.7 %, of the 500 most traded 38 %; listed for under five years: by value 10.9 %, 95 of the 500
+2000: 2789 companies, found 36 %, by value 62.3 %, of the 500 most traded 48 %; listed for under five years: by value 14.7 %, 142 of the 500
+2002: 2863 companies, found 47 %, by value 73.5 %, of the 500 most traded 61 %; listed for under five years: by value 7.7 %, 58 of the 500
+2006: 3149 companies, found 58 %, by value 79.6 %, of the 500 most traded 71 %; listed for under five years: by value 7.5 %, 35 of the 500
+2008: 2689 companies, found 70 %, by value 86.1 %, of the 500 most traded 83 %; listed for under five years: by value 7.1 %, 36 of the 500
+2012: 2448 companies, found 82 %, by value 92.9 %, of the 500 most traded 90 %; listed for under five years: by value 5.6 %, 30 of the 500
+2014: 2612 companies, found 88 %, by value 94.0 %, of the 500 most traded 92 %; listed for under five years: by value 6.8 %, 42 of the 500
+2018: 2673 companies, found 93 %, by value 97.8 %, of the 500 most traded 97 %; listed for under five years: by value 7.0 %, 32 of the 500
+2020: 2768 companies, found 94 %, by value 98.9 %, of the 500 most traded 98 %; listed for under five years: by value 6.2 %, 45 of the 500
+2021: 3211 companies, found 92 %, by value 99.0 %, of the 500 most traded 97 %; listed for under five years: by value 6.4 %, 59 of the 500
+2024: 2986 companies, found 96 %, by value 99.7 %, of the 500 most traded 99 %; listed for under five years: by value 3.5 %, 35 of the 500
+2025: 3008 companies, found 96 %, by value 99.8 %, of the 500 most traded 100 %; listed for under five years: by value 4.8 %, 44 of the 500
+certificate: 1511 files with recent prices; days without a move 54 %; over 1 M a day and moving on 95 % of days 163
+china: 4402 files with recent prices; days without a move 4 %; over 1 M a day and moving on 95 % of days 3394

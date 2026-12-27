@@ -153,7 +153,8 @@ def main() -> None:
         w.writerows([tick[b], days[a], f"{x:.6f}", f"{y:.6f}", WHY[r]]
                     for a, b, x, y, r in sorted(zip(d, j, fixes[:, 2], fixes[:, 3], why)))
     state = z["checked"]
-    say("stock-months:", {t: int((state == s).sum()) for s, t in enumerate(("unknown", "agree", "repaired", "doubt"))})
+    say("months and stocks of the whole grid, quoted or not:",
+        {t: int((state == s).sum()) for s, t in enumerate(("unknown", "agree", "repaired", "doubt"))})
     year = days.astype("datetime64[Y]").astype(int) + 1970
     fig, ax = plt.subplots(figsize=(6.3, 2.5))
     low, ys = np.zeros(32), np.arange(1995, 2027)

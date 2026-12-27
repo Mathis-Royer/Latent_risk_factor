@@ -10,7 +10,7 @@ règle automatique corrigée par la base mensuelle | 11 | 0.1 % | 11 stocks | me
 à la main | 2 | 0.0 % | 2 stocks | median change 293.88 points | beyond 50 points 2
 unexplained 0
 changes of the automatic rules undone by the monthly file: 32
-stock-months: {'unknown': 1523626, 'agree': 983101, 'repaired': 14270, 'doubt': 6107}
+months and stocks of the whole grid, quoted or not: {'unknown': 1523626, 'agree': 983101, 'repaired': 14270, 'doubt': 6107}
 date | quoted | 95 % of 504 days | + last 5 days | + 1 M$ | of them too calm | pinned | kept | with one hole or more | at 0.1 M$ | 5 M$ | 10 M$
 1998-01-05 [1957, 1632, 1617, 785, 0, 0, 775, 2, 1249, 412, 288]
 2002-01-04 [2645, 2286, 2266, 1065, 1, 1, 1044, 6, 1538, 658, 494]
