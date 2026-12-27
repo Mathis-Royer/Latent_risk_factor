@@ -69,3 +69,6 @@ date,study,question,trials,years looked at,where
 2026-12-27,campaign,"half of the steps on the dates when sleeping risks woke, two draws",2,1997-2026,docs/gap/protocol.md
 2026-12-27,gap,"controls of the balance: latent risks of other stocks (3 draws) and axes turned at random (2 more draws)",5,2005-2026,docs/gap/balance_stocks.py
 2026-12-27,gap,"balance and small total risk with at most 5, 2, 1, 0.5 % per stock",6,2005-2026,docs/gap/many.py
+2026-12-27,gap,"risks shared by few companies: no limit, companies counted as risks, room by breadth",3,2005-2026,docs/gap/breadth.py
+2026-12-27,gap,"speed of the share of stocks: slow, usual, fast, fast to come back, floor, VIX",6,1937-2026,docs/gap/timing.py
+2026-12-27,gap,"price on the risk of the companies in place of the limit per stock",3,2005-2026,docs/gap/breadth.py

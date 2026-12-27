@@ -264,8 +264,52 @@ Remark of the owner: rather the risk of the market than too few stocks. The rule
 - *The rule written before is not met*: it asked for two points better than the index in falls in both periods. In 2005-2013 (linear links) no limit does it, not even 5 % (-3.6 against -4.7). **2 % is thus a choice of prudence, not a proven result.**
 - *Limits*: four limits tried on years already seen; the risk of the companies is the one forecast when built, and the file lacks most companies that died before 2014, which flatters short lists. [many.txt](many.txt)
 
+## G24. A risk shared by two companies, another by ten
+Question of the owner: does balance put as much risk on two companies as on ten? And should each stock have its own weight? 500 most traded American stocks of the day, after costs; network links 2010-2026, linear links 2005-2026.
+| Network links, 2010-2026 | Held | That count | Ten largest | Money at the limit | Companies that carry each risk held | Volatility of the companies | Sharpe | 6 quarters of loss | Trades a year |
+|---|---|---|---|---|---|---|---|---|---|
+| No limit | 47 | 7 | 94 % | - | 5 | 4.7 % | 0.54 | -2.5 | 4.1 |
+| Each company counted as one more risk | 32 | 7 | 99 % | - | 5 | 5.0 % | 0.53 | -3.1 | 4.3 |
+| At most 5 % | 65 | 22 | 50 % | 79 % | 13 | 2.8 % | 0.78 | -2.6 | 3.0 |
+| At most 2 % | 91 | 52 | 20 % | **94 %** | 28 | 1.9 % | 0.77 | -3.5 | 2.2 |
+| At most 2 %, room by the number of companies | 91 | 52 | 20 % | 93 % | 28 | 1.9 % | 0.76 | -3.1 | 2.3 |
+| **Price 0.5 on the risk of the companies** | **136** | **70** | **26 %** | none | **47** | **1.5 %** | **0.75** | **-3.5** | **1.9** |
+| Price 1 | 223 | 115 | 17 % | none | 78 | 1.1 % | 0.72 | -4.4 | 1.5 |
+
+- **The fear is founded.** Risks are of very different width: 9 companies that count in the narrowest fifth, 91 in the broadest. Balance alone puts nearly all the money in ten companies: each risk is held through five, and the Sharpe ratio falls from 0.77 to 0.54 (interval of the difference: -0.49 to -0.02).
+- **Narrow risks are not false**: over the next 60 days they keep 82 % of the size announced, the broadest 67 % (network). They must be held, but through more companies. A narrow risk is also carried a little by many other stocks: at 2 %, each of the six narrowest is held through 25.
+- **A flat limit hides a fault: it sets the weights, not the model.** At 2 %, 94 % of the money sits at the limit: some fifty equal lines. This corrects G23.
+- **Better: a price on the risk of the companies** (least *log variance - entropy + 0.5 x log of the sum of squared own risks*). Each stock has its own weight, calm and useful stocks more, and more stocks are held. With the linear links: 112 held, Sharpe ratio 0.55 against 0.53, quarters of loss -3.1 against -3.5.
+- *Refuted*: counting each company as one more risk, my first idea, spreads nothing: among 531 risks, that of a company is too small to weigh. Giving room by the number of companies changes nothing measurable.
+- *The rule written before is missed by 0.02 of Sharpe ratio* with the network links (interval -0.09 to +0.05: a tie). The price is kept for its meaning, not for a proven gain; the limit of 5 % of the charter stays above it. *Limits*: three prices tried; *fault found*: in G19 and G23 the limit of 5 % was met only to about 6 % (the clipping stopped too early); here it is exact, and the results move by 0.01 to 0.02 of Sharpe ratio. [breadth.txt](breadth.txt)
+
+## G25. More stocks when they rise, fewer when they fall, without delay?
+American stocks and Treasury bills, daily, 1937-2026, 16 falls beyond 20 %.
+| Out from each peak to each trough, known in advance, but late by... | Return | Sharpe |
+|---|---|---|
+| 0 day | 19.2 % | 1.23 |
+| 5 days | 17.1 % | 1.11 |
+| 21 days | 14.9 % | 0.94 |
+| 63 days | 12.8 % | 0.77 |
+| Never out | 10.4 % | 0.51 |
+
+| Rule that reads agitation only (1937-2026) | Stocks held | Share of falls suffered | Share of the 63 days after the trough caught | Sharpe | Less that of fixed shares, 95 % |
+|---|---|---|---|---|---|
+| Fixed shares | 86 % | 86 % | 85 % | | |
+| Usual (half-lives of 10, 42 and 252 days) | 86 % | 70 % | 49 % | 0.55 | -0.02 to +0.11 |
+| Fast (5 days) | 84 % | 64 % | 43 % | 0.54 | -0.06 to +0.10 |
+| Fast to come back | 86 % | 70 % | 50 % | 0.53 | -0.05 to +0.08 |
+| **Usual, never under 50 % of stocks** | 86 % | 72 % | 57 % | 0.55 | -0.02 to +0.09 |
+| VIX (1992-2026; usual rule on the same years: 59 %, 42 %, 0.58) | 87 % | 71 % | 49 % | 0.51 | -0.11 to +0.08 |
+
+- **The delay feared by the owner is real, and it is the price of any rule that waits for a sign.** The usual rule avoids 16 points of the falls and misses 36 points of the rebounds. Reading faster avoids more and misses more.
+- **Best and worst days are neighbours**: 67 % of the 100 best days are less than a month from one of the 100 worst, 96 % come while stocks are more than 10 % under their peak. Without the 100 best days, 4.9 % a year instead of 10.4; without the 100 worst, 17.1.
+- **Expected and refuted**: coming back fast does not help, neither does the VIX. *Expected and seen*: a few weeks late lose half of the gain of a clairvoyant.
+- **No rule replaces the present one** (no interval above zero). A floor of 50 % costs nothing and catches a little more of the rebounds: a choice of prudence. What works without any forecast is to keep fixed shares of risk among classes: when stocks fall more than the rest, bringing the shares back buys them low.
+- *Limits*: one market; 16 falls; peaks and troughs are named afterwards; bills only, no bonds or gold here. [timing.txt](timing.txt)
+
 ## Limits
 - Company values are missing for 8 to 21 % of the stocks at the dates sampled: they get no weight wherever stocks are weighted by value.
-- Some 250 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Some 260 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.
