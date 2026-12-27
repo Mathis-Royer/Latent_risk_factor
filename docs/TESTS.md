@@ -50,7 +50,7 @@ Run only with the agreement of the owner. A question is never closed by a quick 
 | Can the share of stocks follow rises and falls without delay? | No: rules that read agitation avoid 16 points of the falls and miss 36 points of the rebounds (1937-2026) | up to date | [gap](gap/INDEX.md) |
 | Does selling each rise and buying each fall earn more than holding? | No: 9.9 % a year held, 2.0 to 8.2 % otherwise at 0.05 % per trade (1998-2026) | up to date | [gap](gap/INDEX.md) |
 | Does a change of training or of form beat the reference network? | None of seven is confirmed (2018-2021, America and China); China added helps in China only | up to date | [campaign](campaign/INDEX.md) |
-| Does a transformer that also reads time help? | No: exam on invented markets failed, -0.06 where up to 3.5 was possible | up to date | [campaign](campaign/INDEX.md) |
+| Does a transformer that also reads time help? | No: exam on invented markets failed, -0.06, where knowing the true groups gives 3.5 | up to date | [campaign](campaign/INDEX.md) |
 
 ## Every choice of method that may change the final model
 
@@ -84,7 +84,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | measured | Invented markets first: worse; narrow market first: worse |
+| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | measured | Invented or narrow market first: not adopted, harm not shown |
 | invented markets | neat blocks; overlapping risks, awake and asleep; drawn from real residues | overlapping, nested, asleep and awake | paid | first lessons | written | Same profile of links as America before 2018 (src/risknet/invented.py) |
 | what is kept of the first lessons | all free; first layers frozen; slower rate | all free | paid | first lessons | after first lessons |  |
 
