@@ -158,3 +158,25 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | years judged | 2006-2013 to choose; 2014-2026 to describe; after 2026 to prove | as listed | rule |  | rule |  |
 | benchmarks | S&P 500; same money; index + bills at equal volatility; fixed mix; least movement on shrinkage; map with random axes | all | rule |  | rule |  |
 | loss when a company fails | 30 %; 100 % | 30 % | free | rule | to do |  |
+
+### Pipeline V0: taken out, to add back one by one
+
+| Choice | Values to compare | Today | Cost | Depends on | State | What we know |
+|---|---|---|---|---|---|---|
+| E1 open, high, low; night and day | out; in | out | paid |  | later | used by attention, never isolated |
+| E2 China | out; in | out | paid |  | later | attention transfers to China |
+| E3 Europe and Japan | out; in | out | paid |  | later | no data at Tiingo |
+| E4 1,000 or 1,500 stocks | out; in | out | paid |  | later | higher ceiling, more noise |
+| E5 expected volatility, clipping, Student likelihood | out; in | out | paid |  | later | first test after V0 |
+| E6 window of 504 or 2,520 days | out; in | out | paid |  | later | 1,260 best for PCA |
+| E7 market removed first | out; in | out | paid |  | later | done by attention |
+| E8 memory of sleeping risks | out; in | out | paid |  | later | three forms, no gain |
+| E9 forecast volatility in the covariance | out; in | out | paid |  | later | -4 % of volatility |
+| E10 dropout, weight decay, beta | out; in | out | paid |  | later | price of information decisive in older VAEs |
+| E11 price on the risk of companies | out; in | out | paid |  | later | 70 stocks that count against 22, like Sharpe ratio |
+| E12 weights learned end to end | out; in | out | paid |  | later | no gain measured |
+| E13 links at several horizons, denoised, lagged | out; in | out | paid |  | later | never isolated |
+| E14 links in falls, shared agitation | out; in | out | paid |  | later | never isolated |
+| E15 22 descriptions of stocks | out; in | out | paid |  | later | needed by attention as trained |
+| E16 hourly prices | out; in | out | paid |  | later | better links, no past before 2017 |
+| E17 bonds, gold, cash | out; in | out | paid |  | later | later stage |

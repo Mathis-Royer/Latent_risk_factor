@@ -20,7 +20,10 @@ limits. At each exchange: answer every remark, reread all of `docs/`, update wha
 files changed and where in each.** A remark of the owner is a subject to discuss and criticise, not an order; treat all remarks together. At each
 exchange, have part of the documents attacked by read-only sub-agents (Opus, low effort, in parallel; the owner allows it) and check their claims.
 Write documents to the standard of a research paper.
-`docs/DVT.md` is the only document between the owner and you: after each discussion, rewrite the sections concerned (never a diary) and
+**Since 27 December 2026 `docs/pipeline/pipeline.tex` (French, with its PDF) is the only interface with the owner on the pipeline**: each remark is
+sorted (misunderstanding, change, weak choice, disagreement), answered in it and listed in its register; the reply in the chat is only its link.
+The code never departs from it without being written there first. V0 restarts from a VAE; attention is the fallback.
+`docs/DVT.md` keeps the methods and results behind it (its V0 defers to the pipeline document): after each discussion, rewrite the sections concerned (never a diary) and
 keep its open questions and next experiment up to date. No training before its hypothesis has been shown there.
 
 ## Commands that work
@@ -38,6 +41,7 @@ keep its open questions and next experiment up to date. No training before its h
 go to Modal (`scripts/modal_campaign.py`, entry points `main` and `studies` (any script of `docs/`): 5 minutes and about 0.15 dollar per run of 3,000 steps, against 30 on the laptop); give the cost before.
 
 ## Where documents go
+`docs/pipeline/` (interface document, figures, `facts.py` that recomputes its figures; build: `latexmk -pdf pipeline.tex` there),
 `docs/DVT.md` (method and priorities), `docs/TESTS.md` (every test and its answer, written by a script). Each study has one folder in `docs/` with `protocol.md` (written before the runs) and `INDEX.md` (results). Nothing else: drafts stay in
 the scratchpad, old documents in the git tag `archive-2026-12-26`. `.agents/project/history/` is for agent tooling only.
 
@@ -58,7 +62,7 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
   Sharpe ratio is not proven better. Bonds and gold cut falls by a third to a half, no better Sharpe ratio over 1954-2025.
 - **Earlier studies**: `docs/risknet/INDEX.md`, `docs/balance/INDEX.md` (1973-2025), `docs/signal/INDEX.md` (closed: returns cannot be forecast from prices after costs).
 - **2014-2026 has been looked at many times**: it describes, it proves nothing.
-- **Next**: question 1 of the DVT, section 9: limits on the latent risks of the network that starts from the index; one map for all classes of assets.
+- **Next**: validation by the owner of V0 in `docs/pipeline/pipeline.pdf` (section 12 lists the open decisions); nothing coded before. Then, set aside meanwhile, question 1 of the DVT, section 9: limits on the latent risks of the network that starts from the index; one map for all classes of assets.
 - **One network for risks and weights** (G27): no better than the map followed by a formula. Learning again more often than every four years: nothing (G17).
 - **Campaign** (`docs/campaign/INDEX.md`): seven changes of training or form (China added, equal days, invented or narrow market first, strong awakenings, 768 stocks, a transformer that reads time), none confirmed. The recipe stays. **One single network** (draw 0, 3,000 steps), never an average, by decision of the owner; 9,000 steps are worse, teaching by others no better.
 - **What limits the portfolio** (G28-G32): the volatility of each stock (weighted past, no network) more than the links; at an equal share of the market, more evenness between latent risks changes nothing measurable; bonds and gold lower that share more cheaply than the balanced formula, since 2014 only.

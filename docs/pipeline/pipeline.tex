@@ -1,0 +1,718 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,array,tabularx,xcolor,float,enumitem,caption}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\graphicspath{{fig/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\frenchsetup{StandardLists=true}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\statut}[2]{\textcolor{#1}{\textsf{\small\bfseries [#2]}}}
+\newcommand{\vz}{\statut{blue!60!black}{V0}}
+\newcommand{\exi}{\statut{black!55}{EXISTANT}}
+\newcommand{\ouv}{\statut{red!70!black}{OUVERT}}
+\newcommand{\ret}[1]{\statut{orange!70!black}{RETIRÉ $\rightarrow$ #1}}
+\newcommand{\file}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\KL}{KL}
+
+\title{\textbf{Pipeline de référence}\\[2pt]\large LatentRiskFactor : découverte et équilibrage des facteurs de risque latents}
+\author{}
+\date{Version 1 -- 27 décembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Ce document décrit chaque étape de la pipeline, du téléchargement des cours au compte simulé, avec pour chaque choix sa définition, sa justification et son statut. La version de travail, dite V0, est volontairement minimale : clôture ajustée et volume quotidiens, 500 actions américaines, un \emph{variational autoencoder} (VAE) qui lit toutes les actions ensemble et dont le décodeur est la heatmap titres $\times$ risques, puis un portefeuille qui minimise la variance et égalise les contributions au risque. Tout le reste est retiré de V0 et listé comme piste d'exploration. \textbf{V0 est spécifiée ici, elle n'est ni codée ni entraînée.} Le réseau d'attention existant est décrit comme architecture de repli.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Mode d'emploi et vue d'ensemble}
+\subsection{Règles du document}
+\begin{itemize}
+\item C'est la seule interface de discussion sur la pipeline. Toute remarque produit une modification ou une précision ici ; toute déviation du code est soit interdite, soit inscrite ici d'abord.
+\item Chaque choix porte un statut : \vz{} retenu dans la version de travail, provisoirement ; \exi{} ce que fait le code actuel ; \ret{E\,n} sorti de V0 et reporté à la piste E\,$n$ (section~\ref{sec:pistes}) ; \ouv{} décision attendue (section~\ref{sec:ouvert}).
+\item Chaque remarque est enregistrée en annexe~\ref{sec:registre} et classée : \textbf{P} (le texte précédent était imprécis ou a été mal compris ; rien n'est changé, le point est précisé), \textbf{D} (demande de changement ; elle est appliquée), \textbf{C} (la question révèle un choix faible, ou non justifié ; il est corrigé ou signalé), \textbf{X} (désaccord technique, argumenté).
+\item Les chiffres sur les données sont recalculés par \file{docs/pipeline/facts.py} (sortie : \file{docs/pipeline/facts.txt}).
+\end{itemize}
+
+\subsection{La pipeline V0 en une page}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{overview.pdf}\caption{Les six étapes de V0.}\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{2.6cm}YL{4.4cm}}
+\toprule
+Étape & V0 & Retiré par rapport à l'existant \\ \midrule
+Données (sec.~\ref{sec:donnees}) & Clôture ajustée et volume, quotidiens, actions américaines & Open, high, low ; nuit et séance ; volume comme entrée du modèle \\
+Univers (sec.~\ref{sec:univers}) & 500 titres les plus échangés ayant une cotation à chacune des 1\,260 dernières séances & Seuils de 95\,\% et de 1\,M\$ \\
+Entrée (sec.~\ref{sec:entree}) & Log-rendements quotidiens, z-score par titre sur la fenêtre & 18 matrices de corrélation, 22 descripteurs, bornage à $\pm5$, volatilité EWMA \\
+Modèle (sec.~\ref{sec:vae}) & VAE : une observation = un jour, 500 titres ; $K=64$ & Réseau d'attention (repli, sec.~\ref{sec:attention}) \\
+Perte & ELBO standard, $\beta=1$ & Vraisemblance des 63 jours suivants, gardée comme mesure de test \\
+Sorties & Heatmap $B$, variances spécifiques $\Psi$, facteurs $z_t$, covariance $\Sigma$ & \\
+Portefeuille (sec.~\ref{sec:portefeuille}) & Variance minimale et entropie des contributions ; achat seul ; 5\,\% par titre & Pénalité sur le risque spécifique ; limite à 30 facteurs \\
+Simulation (sec.~\ref{sec:simulation}) & Décision toutes les 63 séances, exécution à la clôture suivante, coûts par titre & Deux moitiés renouvelées en alternance \\
+Références & PCA, factor analysis, équipondération, S\&P 500 & \\
+\bottomrule
+\end{tabularx}
+\caption{V0 et ce qui en est sorti.}\label{tab:v0}
+\end{table}
+
+\subsection{Notations}
+$N$ titres, $W$ séances dans la fenêtre d'estimation, $K$ facteurs latents. $P_{i,t}$ : clôture ajustée du titre $i$ au jour $t$ ; $r_{i,t}$ : rendement ; $x_{i,t}$ : rendement standardisé ; $z_t\in\R^K$ : facteurs latents du jour $t$ ; $B\in\R^{N\times K}$ : expositions (\emph{loadings}) ; $\Psi$ : matrice diagonale des variances spécifiques (idiosyncratiques) ; $\Sigma$ : covariance des rendements ; $C$ : corrélation ; $w$ : poids du portefeuille. Une séance est un jour de bourse ; un an compte 252 séances, un trimestre 63.
+
+%======================================================================
+\section{Données}\label{sec:donnees}
+\subsection{Source, fréquence et champs}
+Fournisseur : Tiingo, API \emph{end-of-day}. \textbf{Toutes les séries sont quotidiennes} ; aucune donnée horaire, hebdomadaire ou mensuelle n'entre dans un modèle. Un fichier par symbole, jamais modifié, dans \file{data/tiingo_v2/tiingo_raw/}.
+
+\textbf{Champs de V0} \vz{} : la clôture et le volume, conformément à votre demande. Une précision est nécessaire sur la clôture, car Tiingo en fournit deux :
+\begin{itemize}
+\item \texttt{close} : cours affiché ce jour-là. Lors d'un split 4 pour 1 (Apple, 31 août 2020), il est divisé par quatre sans que l'actionnaire perde rien. Le rendement calculé sur \texttt{close} vaudrait environ $-74\,\%$.
+\item \texttt{adjClose} : même série, corrigée par Tiingo des splits et des dividendes. Son rendement est celui que touche l'actionnaire (\emph{total return}).
+\end{itemize}
+Les 9\,610 fichiers d'entreprises contiennent 7\,770 splits et 222\,661 dividendes depuis 1995. Sur \texttt{close} seul, 7\,229 rendements quotidiens, dans 3\,653 fichiers, seraient faux de plus de 20 points. \textbf{V0 utilise donc une seule série de prix, \texttt{adjClose}.} Dividendes et splits n'ont jamais été des variables d'entrée d'un modèle ; ils ne servent qu'au fournisseur pour ajuster le cours, et à notre contrôle de qualité (section~\ref{sec:nettoyage}). \ouv{} O1 : confirmer.
+
+\textbf{Volume} \vz{} : $V_{i,t}=\texttt{close}\times\texttt{volume}$, en dollars, sert à choisir les 500 titres et à calculer les coûts. Il n'est pas une entrée du modèle, comme la charte le prévoit. Le code existant dérogeait à cette règle avec le descripteur \og dollars échangés \fg{} (section~\ref{sec:descripteurs}). \ouv{} O2 : votre message peut aussi se lire comme \og le volume est une entrée du modèle \fg{}.
+
+\textbf{Open, high, low} \ret{E1} : ils servaient à séparer nuit et séance et à estimer la variance d'un jour par son amplitude.
+
+\subsection{Combien d'actions américaines, et pourquoi ce nombre ?}
+6\,581 n'a pas été choisi : c'est ce qui reste après des filtres successifs (tableau~\ref{tab:entonnoir}). C'est la totalité des actions américaines de Tiingo qui ont été admissibles au moins un jour, pas la totalité des actions américaines ayant existé : les entreprises disparues avant 2008 manquent presque toutes (section~\ref{sec:mortes}).
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{Yrr}
+\toprule
+Étape & Retirés & Restent \\ \midrule
+Lignes \og Stock \fg{}, en dollars, NYSE, Nasdaq, AMEX, NYSE Arca, NYSE MKT, BATS & & 16\,627 \\
+Warrants, units, droits, actions préférentielles (reconnus au suffixe du symbole) & 4\,572 & 12\,055 \\
+Cotation de moins de deux ans & 2\,853 & 9\,202 \\
+Symboles réutilisés (dernière cotation gardée) & 268 & 8\,934 \\
+Symboles d'entreprises en faillite, marché hors cote & $+926$ & 9\,860 \\ \midrule
+Fichiers présents aujourd'hui dans \file{tiingo_raw} & & 9\,831 \\
+Titres qui ne sont pas des entreprises (annexe~\ref{sec:exclus}) & 176 & 9\,655 \\
+Symboles de test des bourses & 45 & 9\,610 \\
+Moins de 504 séances de cours & 323 & 9\,287 \\
+Jamais admissibles (seuil de liquidité, doublons, historique ; section~\ref{sec:univers}) & 2\,706 & \textbf{6\,581} \\
+\bottomrule
+\end{tabularx}
+\caption{De la liste de Tiingo au fichier \texttt{data/panels/market.npz}. L'écart de 29 entre 9\,860 symboles demandés et 9\,831 fichiers n'a pas été expliqué fichier par fichier.}\label{tab:entonnoir}
+\end{table}
+
+Période : 3 janvier 1995 -- 24 décembre 2026, soit 8\,049 séances et 27\,277\,516 rendements. La borne de 1995 est fixée dans le script : avant, le fichier ne contient pratiquement que des survivants.
+
+\subsection{Chine et autres marchés}
+\textbf{Chine.} 5\,264 actions ordinaires de Shanghai (2\,335) et Shenzhen (2\,929) existent chez Tiingo. 4\,466 sont téléchargées ; le panel actuel \file{data/panels/china.npz} a été construit plus tôt, avec 1\,391 d'entre elles, dont 1\,387 utilisables. Il commence en 2007 et contient 248 titres admissibles début 2009, 1\,300 en août 2025. La Chine sert à tester la généralisation, jamais à l'entraînement de la version retenue. Raison mesurée : l'ajouter à l'entraînement améliorait les prévisions en Chine et les dégradait légèrement aux États-Unis, sans confirmation sur de nouveaux tirages. \vz{} : la Chine n'est pas utilisée dans V0 \ret{E2}.
+
+\textbf{Pourquoi pas d'autres marchés ?} Par absence de données, non par choix : \textbf{Tiingo ne couvre aucune bourse d'Europe, du Japon, de Corée ni d'Inde.} Les certificats étrangers cotés de gré à gré aux États-Unis (\emph{OTC}) sont téléchargés en grande partie, mais 73\,\% de leurs séances sont sans variation de cours (136 premiers examinés) : ils sont inutilisables pour estimer des co-mouvements quotidiens. Une source complémentaire serait payante \ret{E3}.
+
+\subsection{État du téléchargement Tiingo}
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{lrrrl}
+\toprule
+Groupe & À télécharger & Fait & Reste & Statut \\ \midrule
+Actions américaines, grandes bourses & 8\,934 & 8\,933 & 1 & terminé \\
+Faillites passées hors cote & 926 & 925 & 1 & terminé \\
+Actions chinoises & 5\,264 & 4\,466 & 798 & interrompu (quota) \\
+Certificats étrangers (OTC) & 2\,116 & 1\,795 & 321 & interrompu (quota) \\
+Petites sociétés OTC & 6\,614 & 0 & 6\,614 & non commencé \\
+Lignes étrangères OTC & 9\,839 & 0 & 9\,839 & non commencé \\
+Fonds (obligations, matières premières, devises, pays) & 132 & 132 & 0 & terminé \\
+Cryptomonnaies (22 plus anciennes) & 22 & 22 & 0 & terminé, inutilisables \\
+Horaire, 120 grandes actions, depuis 2017 & 120 & 120 & 0 & échantillon \\
+\bottomrule
+\end{tabular}
+\caption{État au 27 décembre 2026. Aucun téléchargement n'est en cours. Volontairement exclus : environ 40\,000 fonds communs et 6\,000 ETF, qui sont des paniers d'actions déjà présentes.}
+\end{table}
+Pour V0, il ne manque rien de ce que Tiingo peut fournir. Les 16\,453 lignes OTC restantes s'échangent très peu ; quelques entreprises défaillantes peuvent s'y trouver. \ouv{} O3 : terminer la Chine (798 titres) et abandonner l'OTC ?
+
+\subsection{Nettoyage}\label{sec:nettoyage}
+\paragraph{Définitions.}
+\begin{itemize}
+\item \textbf{Split mal compté.} Un split 2 pour 1 ou une distribution d'actifs doit modifier le facteur d'ajustement le bon jour, une seule fois. Lorsque Tiingo l'applique deux fois, ou un autre jour, \texttt{adjClose} saute alors que le cours affiché ne bouge pas. C'est une erreur du fournisseur. Exemple : Liberty Media, 18 avril 2016, $-52\,\%$ chez Tiingo, $-5\,\%$ en réalité.
+\item \textbf{Faute de frappe.} Cours erroné un seul jour : variation de plus de 50\,\% annulée à moins de 10\,\% près le lendemain. Les deux jours sont fusionnés.
+\item \textbf{Saut sans volume.} Le cours double, ou perd 60\,\%, alors que le volume est inférieur à la médiane des 63 jours précédents (ou à son quart pour une baisse). Il s'agit en général d'un autre titre coté sous le même symbole. Le rendement est mis à zéro.
+\end{itemize}
+
+\paragraph{La base mensuelle de référence.} \file{data/panels/monthly.npz} : rendements mensuels de toutes les actions ordinaires américaines de 1963 à novembre 2025, \textbf{entreprises disparues comprises}. Elle est reconstruite à partir de la bibliothèque publique de Chen et Zimmermann (Open Source Asset Pricing, version d'octobre 2026), elle-même calculée sur CRSP, la base académique standard. La comparaison sert à trois choses : (1) détecter les rendements faux du fournisseur, en comparant le rendement mensuel composé de Tiingo à celui de la référence, avec une tolérance de 0,5 point ; (2) identifier l'entreprise derrière chaque symbole, mois par mois, car un symbole peut changer de main ; (3) compter les entreprises absentes de Tiingo. Elle n'est jamais une entrée du modèle.
+
+\paragraph{Détail des modifications.} 19\,116 rendements sur 27\,277\,516, soit 0,070\,\%, dans 3\,115 titres.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{Yrrrr}
+\toprule
+Raison & Rendements & Part & Titres & Changement médian (points) \\ \midrule
+Écart mensuel avec la référence, imputé au jour qui l'explique le mieux & 14\,271 & 74,7\,\% & 2\,874 & 1,7 \\
+Saut sans volume, mis à zéro & 3\,671 & 19,2\,\% & 380 & 99,8 \\
+Faute de frappe annulée le lendemain & 1\,082 & 5,7\,\% & 356 & 56,5 \\
+Split ou distribution mal compté & 79 & 0,4\,\% & 61 & 90,9 \\
+Règle automatique elle-même corrigée par la référence & 11 & 0,1\,\% & 11 & 64,4 \\
+Correction manuelle, après lecture des nouvelles & 2 & 0,0\,\% & 2 & 294 \\ \midrule
+Total & 19\,116 & 100\,\% & 3\,115 & \\
+\bottomrule
+\end{tabularx}
+\caption{Modifications par raison. Les trois quarts sont petites ; 4\,119 dépassent 50 points. La référence a en outre annulé 32 corrections automatiques erronées.}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{fixes.pdf}\caption{Modifications par année et par raison. Après novembre 2025, la référence n'existe plus : seules les règles automatiques agissent.}\end{figure}
+
+Bilan mois par mois : 983\,101 titres-mois concordent, 14\,270 ont été réparés, 6\,107 restent douteux (écart qu'aucun jour n'explique ; signalés, non modifiés), 1\,523\,626 n'ont pas de référence. Ces derniers comprennent toutes les cases vides du tableau (titre pas encore coté ou disparu), les certificats étrangers, l'immobilier coté et les \emph{partnerships}.
+
+\paragraph{Où sont-elles enregistrées ?} Trois fichiers distincts : le brut, jamais modifié (\file{data/tiingo_v2/tiingo_raw/}) ; le nettoyé (\file{data/panels/market.npz}), dont la clé \texttt{fixes} donne pour chaque modification le jour, le titre, la valeur du fournisseur et la valeur gardée ; et, entre les deux, un journal lisible qui n'existait pas et qui répond à votre question : \file{data/fixes.csv} (symbole, date, rendement du fournisseur, rendement gardé, raison). Les corrections manuelles sont dans \file{data/corrections.txt}, les règles dans \file{scripts/build_market.py}.
+
+\paragraph{Titres exclus.} 176 sur 9\,831 fichiers, soit 1,8\,\% : 55 dettes cotées, 53 actions préférentielles, units ou droits, 35 \emph{closed-end funds}, 33 ETF et ETN. Tiingo les classe comme actions. Ils sont dangereux pour nous : un ETN inverse a une corrélation négative avec le marché et une obligation cotée une volatilité très faible, si bien qu'un optimiseur de variance les choisit en priorité. Liste complète en annexe~\ref{sec:exclus}.
+
+\subsection{Biais de survie}\label{sec:mortes}
+\textbf{Méthode de comptage.} En juin de chaque année, on prend dans la référence toutes les actions ordinaires suffisamment échangées, et on regarde lesquelles cessent de coter dans les douze mois (rachat, fusion, radiation ou défaillance), puis lesquelles d'entre elles sont dans notre fichier. Une \textbf{défaillance} est une disparition à moins de 35\,\% du plus haut de l'année.
+\begin{figure}[H]\centering\includegraphics[width=.95\textwidth]{dead.pdf}\caption{Entreprises qui cessent de coter dans les douze mois suivant juin de l'année indiquée, présentes ou absentes de notre fichier quotidien.}\end{figure}
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Toutes les sorties de cote} & \multicolumn{3}{c}{Dont défaillances} \\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Période & Référence & Présentes & Part & Référence & Présentes & Part \\ \midrule
+1996--2007 & 2\,811 & 33 & 1\,\% & 428 & 4 & 1\,\% \\
+2008--2013 & 745 & 160 & 21\,\% & 115 & 16 & 14\,\% \\
+2014--2024 & 1\,602 & 1\,119 & 70\,\% & 234 & 138 & 59\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Biais de survie du fichier quotidien. Le détail annuel est dans \texttt{facts.txt}.}
+\end{table}
+\textbf{Fiabilité.} La référence dérive de CRSP, qui conserve les entreprises radiées ; c'est la meilleure base disponible. Limites : le critère de 35\,\% est le nôtre (la référence ne donne pas le code de radiation) ; un titre présent chez Tiingo mais non apparié compte comme absent ; seules les actions ordinaires sont couvertes. \textbf{Conséquence} : les corrélations sont peu affectées, mais tout rendement ou \emph{drawdown} simulé avant 2014 est optimiste. Aucun rendement ne doit servir de preuve sur cette période.
+
+%======================================================================
+\section{Univers d'investissement}\label{sec:univers}
+\subsection{Règle V0}
+\vz{} À chaque date de décision $k$, avec les seules données antérieures à $k$ :
+\begin{enumerate}
+\item le titre a une cotation à \textbf{chacune} des $W=1\,260$ dernières séances ;
+\item il n'est pas un doublon (corrélation supérieure à 0,95 avec un titre plus échangé, ou même entreprise sous un autre symbole) ;
+\item il n'est pas figé par une offre d'achat (voir ci-dessous) ;
+\item parmi eux, on garde les $N=500$ plus forts volumes médians en dollars sur 63 séances.
+\end{enumerate}
+
+\subsection{Justification et réponse à vos remarques}
+\paragraph{\og Coté 95\,\% du temps \fg{}.} Vous avez raison d'exiger une cotation systématique. La règle existante \exi{} était double : cotation sur 95\,\% des 504 dernières séances, pour tolérer quelques jours sans prix (suspension de cotation, ligne manquante chez Tiingo), \emph{et} cotation à chacune des 5 dernières. Un titre non coté au moment d'acheter n'entrait donc jamais. La tolérance était surtout inutile : selon l'année, 2 à 63 titres seulement sur 785 à 3\,317 en profitaient. V0 exige 100\,\%.
+
+\paragraph{Seuil de 1\,M\$ par jour.} C'était un chiffre rond, \textbf{sans justification bibliographique}. La pratique courante est relative : Fama et French (2008), puis Hou, Xue et Zhang (2020), isolent les \emph{microcaps} sous le 20\textsuperscript{e} percentile de capitalisation du NYSE. V0 remplace le seuil par un rang. Le 500\textsuperscript{e} titre échangeait 5,1\,M\$ par jour en 2000, 47\,M\$ en 2010 et 191\,M\$ en 2026 : le seuil de 1\,M\$ ne mordrait jamais.
+
+\paragraph{Pourquoi 500 ?} (1) Le rapport $N/W$ gouverne le bruit d'estimation d'une covariance : $500/1\,260\approx0{,}4$. Avec 3\,000 titres il serait de 2,4 et la matrice empirique singulière. (2) Les coûts sont faibles à ce niveau de liquidité. (3) L'univers est comparable au S\&P 500. \emph{Coût connu} : avec des liens parfaits, un choix parmi 1\,500 titres réduisait davantage la volatilité ($-38\,\%$ contre $-24\,\%$) ; passer à 1\,000 ou 1\,500 titres est la piste \textbf{E4}.
+
+\paragraph{Pourquoi un historique de 1\,260 séances ?} Il dispense de toute valeur manquante. Coût : parmi les 500 titres les plus échangés, 429 (en 2000) à 477 (en 2012) ont cinq ans d'historique complet ; les autres, surtout des introductions récentes, sont remplacés par les suivants au classement.
+
+\paragraph{Titres presque immobiles : ce n'est pas un doublon du volume.} Désaccord factuel. Un titre peut être très échangé et ne plus bouger : quand une offre d'achat ferme est annoncée à 50\,\$, le cours se fixe vers 49,80\,\$ et les arbitragistes échangent des volumes élevés jusqu'à la clôture de l'opération. En janvier 2026, 23 titres échangeant plus de 1\,M\$ par jour étaient dans ce cas, 20 en janvier 2010. Leur corrélation passée ne dit plus rien de leur risque futur et un optimiseur de variance s'y précipite. Règle : exclu si la médiane des $|r|$ sur 15 jours est inférieure à 20\,\% de celle de l'année. La règle est donc maintenue dans V0. En revanche l'autre filtre, volatilité inférieure à 30\,\% de la médiane, ne retirait que 0 à 6 titres, pour l'essentiel couverts par la liste d'exclusion : il est abandonné.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & Cotés & 95\,\% de 504 & et 5 derniers & et 1\,M\$ & Figés & Admissibles \\ \midrule
+Janvier 1998 & 1\,957 & 1\,632 & 1\,617 & 785 & 0 & 775 \\
+Janvier 2006 & 3\,223 & 2\,872 & 2\,840 & 1\,718 & 1 & 1\,672 \\
+Janvier 2010 & 4\,039 & 3\,792 & 3\,699 & 2\,133 & 20 & 2\,050 \\
+Janvier 2018 & 5\,242 & 4\,671 & 4\,498 & 2\,832 & 4 & 2\,777 \\
+Janvier 2026 & 5\,490 & 5\,186 & 5\,046 & 3\,317 & 23 & 3\,271 \\
+\bottomrule
+\end{tabular}
+\caption{Effet successif des filtres existants. La différence entre les deux dernières étapes vient aussi des doublons.}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.9\textwidth]{universe.pdf}\caption{Nombre de titres admissibles selon les règles existantes, liste renouvelée toutes les 5 séances, et univers de V0. La croissance reflète à la fois l'inflation des volumes et le biais de survie : ce n'est pas l'évolution du nombre de sociétés cotées.}\end{figure}
+
+%======================================================================
+\section{Construction de l'entrée}\label{sec:entree}
+\subsection{Rendement}
+\vz{} Log-rendement quotidien, de clôture à clôture :
+\begin{equation} r_{i,t}=\ln P_{i,t}-\ln P_{i,t-1}. \end{equation}
+Le code existant utilise le rendement simple $P_{i,t}/P_{i,t-1}-1$ ; l'écart est négligeable à l'échelle d'un jour. Le log-rendement est additif dans le temps. Les comptes de la section~\ref{sec:simulation} restent en rendements simples, seuls exacts pour un portefeuille.
+
+\subsection{Standardisation}
+\vz{} z-score par titre sur la fenêtre, avec moyenne et écart-type calculés sur cette seule fenêtre :
+\begin{equation} x_{i,t}=\frac{r_{i,t}-\bar r_i}{s_i},\qquad t=k-W,\dots,k-1. \end{equation}
+C'est la forme la plus standard. Sans elle, les titres volatils domineraient la reconstruction. La volatilité n'est pas perdue : $s_i$ est réinjectée dans la covariance (section~\ref{sec:sorties}).
+
+\paragraph{Ce que faisait le code existant, et pourquoi} \exi{} \ret{E5}. Chaque rendement était divisé par une \emph{volatilité conditionnelle prévue},
+\begin{equation} \hat\sigma^2_{i,t}=(1-\lambda)\,r^2_{i,t-1}+\lambda\,\hat\sigma^2_{i,t-1},\qquad \lambda=0{,}5^{1/33}\approx0{,}979 . \end{equation}
+C'est l'EWMA de RiskMetrics, avec une demi-vie de 33 séances. Ma formulation, \og volatilité attendue la veille \fg{}, était ambiguë. Il s'agit de la volatilité \emph{du jour $t$}, estimée avec les données connues \emph{la veille au soir}, et non de la volatilité de la veille. Trois points :
+\begin{itemize}
+\item La volatilité d'un jour n'est pas observable : on n'observe qu'un rendement par jour, dont on ne peut pas tirer un écart-type. \og La vraie valeur de la veille \fg{} n'existe donc pas ; on ne peut que l'estimer sur plusieurs jours.
+\item Inclure $r_{i,t}$ dans son propre dénominateur écraserait les grands mouvements, qui sont ceux qui nous intéressent : une chute de 10\,\% serait divisée par une volatilité gonflée par cette chute.
+\item L'intérêt d'une volatilité conditionnelle est de donner le même poids aux périodes calmes et agitées. Dans V0, les séances de 2008 ou de mars 2020 pèseront davantage. C'est le prix de la simplicité, et le premier point à tester (E5).
+\end{itemize}
+
+\paragraph{Bornage.} \ret{E5} Les valeurs standardisées étaient ramenées dans $[-5,5]$ (\emph{winsorizing}), pratique courante parce qu'une perte quadratique est dominée par les extrêmes. Vous avez raison, de l'information est perdue : 0,31\,\% des valeurs étaient concernées, mais elles portaient 9,5\,\% de la somme des carrés. V0 ne borne rien. Si l'entraînement est instable, la réponse correcte est une vraisemblance de Student, non une troncature.
+
+\subsection{Longueur de la fenêtre}
+\og Le modèle lit 5 ans \fg{} signifie : \emph{à chaque date}, la carte est estimée sur les $W=1\,260$ dernières séances. Ce n'est pas la longueur de l'historique d'entraînement, qui était de 21 ans (1997--2017) pour le réseau d'attention.
+
+\begin{itemize}
+\item \textbf{Pourquoi pas moins ?} Bruit d'estimation : avec $W=504$, $N/W\approx1$. Pour une PCA à 40 facteurs, 1\,260 séances était la meilleure de neuf configurations testées sur 2010--2013.
+\item \textbf{Pourquoi pas plus ?} Les expositions changent, et l'exigence d'un historique complet éliminerait davantage de titres. Conséquence assumée : la crise de 2008 sort de la fenêtre en 2013. C'est la limite principale de V0 au regard de votre idée de mémoire des risques dormants (E8).
+\item \vz{} $W=1\,260$ ; variantes 504 et 2\,520 (E6). \ouv{} O4.
+\end{itemize}
+
+\subsection{Nuit et séance}
+\exi{} \ret{E1} Le rendement d'un jour se décompose en rendement de nuit (clôture de $t-1$ à ouverture de $t$) et rendement de séance (ouverture à clôture de $t$). Les trois versions, jour, nuit et séance, étaient bien \emph{toutes} données au modèle, chacune dans des matrices identifiées : il pouvait les distinguer, ce que vous proposez. La motivation était que les annonces de résultats tombent hors séance. Cette décomposition demande le cours d'ouverture, que vous écartez ; elle disparaît.
+
+\subsection{Le marché}
+\vz{} \textbf{Le marché n'est ni calculé ni retiré.} C'est un facteur commun comme les autres, que le modèle doit trouver seul : c'est votre remarque, et elle est fondée. Il apparaîtra comme premier facteur, et il pèse lourd : la première composante principale porte 22 à 42\,\% de la variance standardisée des 500 titres selon la date.
+
+\paragraph{Pourquoi le code existant le retirait-il ?} \exi{} \ret{E7} Avec un premier facteur aussi dominant, la qualité d'une carte se lit mal : tous les modèles expliquent le marché. L'ôter faisait porter l'effort sur les autres risques. V0 garde cette séparation \emph{dans l'évaluation uniquement}.
+
+\paragraph{Pourquoi la moyenne des actions ?} J'ai lu \og réseau de charbon \fg{} comme \og ratio de Sharpe \fg{}. Le ratio de Sharpe n'utilise pas le marché mais le taux sans risque (bons du Trésor américain à un mois). Le portefeuille de marché intervient dans le CAPM et le bêta. Le standard y est la moyenne \textbf{pondérée par la capitalisation} (indice CRSP, série \emph{Mkt} de K.~French). Le code utilisait la moyenne équipondérée parce que Tiingo ne donne pas les capitalisations. Les deux sont proches : corrélation quotidienne de 0,972 avec la série de K.~French pour les 500 titres les plus échangés, de 0,935 pour tous les titres admissibles (1998--2026). \vz{} : pour l'évaluation des portefeuilles, la série de K.~French est la référence de marché.
+
+%======================================================================
+\section{Le modèle V0 : un VAE cross-sectionnel}\label{sec:vae}
+\subsection{Ce qui a réellement été testé : correction}\label{sec:passe}
+Deux affirmations doivent être rectifiées, l'une de vous, l'une de moi.
+
+\textbf{Le VAE d'origine ne lisait pas toutes les actions ensemble.} Le document DVT v4.1 (section~4) définit un encodeur CNN 1D qui reçoit une fenêtre $504\times2$, soit les rendements et la volatilité d'\emph{un seul} titre, et la compresse en un vecteur. Votre souvenir décrit un meilleur modèle que celui qui était écrit. Un encodeur par titre ne voit pas quels titres bougent \emph{les mêmes jours} ; or c'est exactement ce qui définit un risque commun.
+
+\textbf{J'ai écrit qu'aucun VAE lisant toutes les actions ensemble n'avait été testé. C'est inexact.} Un VAE inter-titres a existé le 25 décembre 2026, mais il lisait des matrices de corrélation passées, et prévoyait les corrélations futures.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{2.9cm}L{3.4cm}L{3.1cm}Y}
+\toprule
+Modèle & Entrée & Tâche & Résultat \\ \midrule
+VAE v4.1 & Fenêtre de 504 jours d'\emph{un} titre & Reconstruire la fenêtre & Anciens essais, écartés par votre décision : ni pour, ni contre \\
+Forecast VAE & Rendements d'\emph{un} titre et 10 composantes PCA & Loi jointe des 63 jours suivants & Corrélations prévues identiques à 0,998 à celles de la PCA (500 titres, 2014--2015) \\
+Cross VAE, 20 facteurs & 9 matrices de corrélation et 16 rangs, \emph{tous} les titres & Corrélations des 63 jours suivants & Erreur 0,159, contre 0,174 pour le linéaire et 0,237 pour la PCA (2016--2021, $t=-3{,}1$) ; aucun gain en portefeuille ; le même réseau sans variable latente faisait aussi bien \\
+VAE à 64 facteurs sur le réseau d'attention & 18 matrices et 22 descripteurs & Vraisemblance des 63 jours suivants & Avec $\beta=1$, 2 facteurs sur 64 survivent ; dernier du classement \\
+VAE des rendements quotidiens des facteurs & Idem & Idem, loi de Student & Proche du modèle linéaire \\ \midrule
+\textbf{V0} & \textbf{Rendements bruts de tous les titres, jour par jour} & \textbf{Reconstruire la période} & \textbf{Jamais testé} \\
+\bottomrule
+\end{tabularx}
+\caption{Historique des VAE du projet.}\label{tab:vaes}
+\end{table}
+
+\textbf{Pourquoi ces VAE perdaient leurs facteurs, et pourquoi V0 devrait y échapper.} Leur variable latente était l'exposition de \emph{chaque titre} à chaque facteur : $N\times K$ quantités à payer dans le terme KL, pour expliquer un trimestre de rendements. Dans V0, la variable latente est le rendement des $K$ facteurs \emph{chaque jour} : $K$ quantités pour reconstruire $N=500$ rendements. L'information gagnée par facteur est bien plus grande que son coût. C'est aussi la formulation standard.
+
+\subsection{Modèle génératif}
+Une observation est un jour, $x_t\in\R^{N}$ avec $N=500$. Une fenêtre fournit $W=1\,260$ observations.
+\begin{equation}
+z_t\sim\mathcal N(0,I_K),\qquad x_t\mid z_t\sim\mathcal N\!\left(B z_t,\;\Psi\right),\qquad \Psi=\diag(\psi_1,\dots,\psi_N).\label{eq:gen}
+\end{equation}
+\begin{itemize}
+\item $B$ \textbf{est la heatmap recherchée} : une ligne par titre, une colonne par risque, valeurs continues et signées.
+\item $z_{t}$ est le rendement des facteurs le jour $t$ ; il indique \emph{quand} chaque risque a été actif.
+\item $\psi_i$ est la part de variance propre à l'entreprise.
+\end{itemize}
+Le modèle représente bien \emph{la période donnée}, sans rien prévoir. C'est la thèse initiale.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{vae.pdf}\caption{Architecture V0. Environ 193\,000 paramètres : 161\,152 dans l'encodeur, 32\,000 dans $B$, 500 dans $\Psi$ ; pour $1\,260\times500=630\,000$ rendements par fenêtre.}\label{fig:vae}\end{figure}
+
+\subsection{Encodeur et fonction de perte}
+L'encodeur donne la loi approchée $q_\phi(z_t\mid x_t)=\mathcal N(\mu_t,\diag(s_t^2))$ ; l'échantillonnage utilise le \emph{reparameterization trick}. La perte est l'opposé de l'ELBO (Kingma et Welling, 2014) :
+\begin{equation}
+\mathcal L=\frac1W\sum_t\Bigg[\underbrace{\sum_{i=1}^{N}\frac{(x_{i,t}-\hat x_{i,t})^2}{2\psi_i}+\frac12\ln(2\pi\psi_i)}_{\text{reconstruction}}+\beta\,\underbrace{\frac12\sum_{k=1}^{K}\left(\mu_{t,k}^2+s_{t,k}^2-1-\ln s_{t,k}^2\right)}_{\KL(q\,\|\,\mathcal N(0,I))}\Bigg],\qquad\beta=1 .\label{eq:elbo}
+\end{equation}
+\begin{itemize}
+\item Le premier terme demande de reconstruire les rendements de tous les titres. Chaque titre est pondéré par sa variance spécifique, qui est apprise : c'est ce qui évite de régler $\beta$ à la main.
+\item Le second pénalise l'information transmise. Un facteur qui n'aide pas à reconstruire voit son KL tendre vers zéro ; il est dit inactif.
+\end{itemize}
+
+\subsection{Une limite théorique à connaître avant de coder}\label{sec:limite}
+Le modèle~\eqref{eq:gen}, à décodeur linéaire, est exactement une \emph{factor analysis} ; si tous les $\psi_i$ sont égaux, c'est la PCA probabiliste (Tipping et Bishop, 1999). Comme l'ELBO minore la log-vraisemblance,
+\begin{equation}\text{ELBO}(B,\Psi,\phi)\;\le\;\ln p(x\mid B,\Psi)\;\le\;\max_{B,\Psi}\ln p(x\mid B,\Psi)=\text{factor analysis}.\end{equation}
+\textbf{Sur la fenêtre d'estimation, un VAE à décodeur linéaire ne peut donc pas dépasser une factor analysis}, aussi profond que soit son encodeur (voir aussi Lucas et al., 2019). Il peut la retrouver, ou s'en écarter par régularisation. V0 est par conséquent une étape de validation du code et de la lecture de la heatmap, non le test de la thèse. Le test se joue sur deux extensions, ajoutées une par une :
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{1.1cm}L{3.9cm}Y L{3.6cm}}
+\toprule
+Étape & Modèle & Question & Résultat attendu \\ \midrule
+V0.a & Encodeur et décodeur linéaires & Le code est-il correct ? & Égal à la factor analysis \\
+V0.b & Encodeur MLP, décodeur linéaire (fig.~\ref{fig:vae}) & L'encodeur profond change-t-il la carte ? & Au mieux égal, sur la fenêtre \\
+V0.c & Encodeur et décodeur MLP & Existe-t-il des risques non linéaires, par exemple un lien qui n'apparaît que dans les fortes baisses ? & Incertain \\
+V1 & Encodeur partagé entre dates et titres, qui lit la fenêtre $W\times N$ et produit $B$ & Apprendre sur 25 ans \emph{comment} dessiner une carte fait-il mieux que repartir de zéro à chaque date ? & Le meilleur espoir d'un gain ; à spécifier après V0 \\
+\bottomrule
+\end{tabularx}
+\caption{Échelle d'expériences VAE. Avec un décodeur non linéaire (V0.c), la heatmap devient locale : $B(z)=\partial\hat x/\partial z$, moyennée sur les jours de la fenêtre ; la covariance s'obtient par simulation de $z\sim\mathcal N(0,I)$.}\label{tab:echelle}
+\end{table}
+\ouv{} O5 : valider cette échelle.
+
+\subsection{Nombre de facteurs}\label{sec:k}
+\vz{} $K=64$ est un plafond \textbf{fixé par nous}, hérité des essais précédents, non une découverte du modèle. Élément de comparaison : pour 500 titres, 12 à 18 valeurs propres dépassent la borne de Marchenko-Pastur, c'est-à-dire ce que produirait du bruit pur (figure~\ref{fig:spectre}). $K=64$ laisse donc une marge de trois à cinq fois ce nombre.
+
+\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{spectrum.pdf}\caption{Valeurs propres de la matrice de corrélation, 500 titres, 1\,260 séances. 64 composantes portent 60 à 73\,\% de la variance ; 10 en portent 39 à 57\,\%, dont 22 à 42\,\% pour la première, le marché.}\label{fig:spectre}\end{figure}
+
+\textbf{Réserve sur le principe fondateur \og le VAE trouve seul le nombre de risques \fg{}.} À l'optimum d'une PCA probabiliste, un facteur reste actif si sa valeur propre dépasse $\psi$, qui est la moyenne des valeurs propres \emph{écartées}. Comme elles sont classées par ordre décroissant, c'est toujours le cas, même pour du bruit pur, dont la plus grande valeur propre atteint ici 2,7. Je m'attends donc à voir les 64 facteurs rester actifs, bruit compris : le nombre d'\emph{active units} serait un \emph{majorant}, pas le nombre de risques réels. Règle : $K\in\{16,32,64,128\}$, choisi par la vraisemblance de jours cachés (section~\ref{sec:entrainement}) sur 2000--2009, puis fixé.
+
+\subsection{Sorties}\label{sec:sorties}
+\begin{enumerate}
+\item $B$ ($500\times64$), dont les colonnes sont ordonnées par force $\|B_{\cdot k}\|^2$. \emph{Convention d'axes} : la vraisemblance de~\eqref{eq:gen} est invariante par rotation, $BQ$ donnant la même covariance que $B$ pour toute matrice orthogonale $Q$. Une heatmap n'est donc définie qu'à une rotation près. V0 retient les axes principaux de $BB'$ ; la rotation varimax, plus lisible, sert à l'interprétation seule.
+\item $z_t$, série quotidienne des facteurs, et l'information $\KL_k$ de chacun ; un facteur est actif si $\KL_k>0{,}01$ nat en moyenne.
+\item La covariance, qui réunit corrélation et volatilité :
+\begin{equation}\Sigma=S\,(BB'+\Psi)\,S,\qquad S=\diag(s_1,\dots,s_N).\label{eq:cov}\end{equation}
+\end{enumerate}
+C'est la réponse à votre question sur la \og métrique fusionnée \fg{} : la covariance \emph{est} cette fusion, $\Sigma_{ij}=\rho_{ij}\,\sigma_i\,\sigma_j$. On les estime séparément parce qu'elles n'ont pas la même dynamique : la volatilité change en quelques semaines, la corrélation en quelques trimestres. La piste E9 remplace $S$ par une prévision de volatilité, déjà mesurée comme utile.
+
+%======================================================================
+\section{Entraînement de V0}\label{sec:entrainement}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{3.6cm}L{3.3cm}Y}
+\toprule
+Réglage & Valeur & Nature du choix \\ \midrule
+Fréquence d'entraînement & Un modèle par date, toutes les 63 séances & Le décodeur a une ligne par titre : il est propre à un univers et à une fenêtre. V1 lèvera cette contrainte \\
+Initialisation & Aléatoire (défaut PyTorch) & Standard. Aucun départ depuis un autre modèle \\
+Optimiseur & Adam, pas $10^{-3}$ & Valeurs par défaut de la littérature, non optimisées \\
+Batch & 64 jours & Valeur usuelle, non optimisée \\
+Arrêt & \emph{Early stopping} sur jours cachés, patience 20 époques, 500 au plus & Évite l'apprentissage par cœur. Leçon du réseau d'attention : trois fois trop de pas dégradait nettement \\
+Jours cachés & 10\,\% de la fenêtre, par blocs de 21 séances contiguës & Des jours isolés seraient trop semblables à leurs voisins \\
+Dropout, weight decay & Aucun & Version minimale ; piste E10 \\
+Tirages & 3 graines aléatoires & Mesurent la variabilité. Le modèle retenu est toujours la graine 0 ; pas de moyenne de modèles \\
+\bottomrule
+\end{tabularx}
+\caption{Protocole d'entraînement V0.}
+\end{table}
+\textbf{Périodes.} La première date possible est début 2000 (1995 $+$ 5 ans). Réglages choisis sur 2000--2009 (environ 40 dates), jugement sur 2010--2026 (environ 66 dates). À chaque date, le modèle n'a vu que le passé : tout jugement est hors échantillon. \emph{Réserve} : 2010--2026 a déjà été regardée pour d'autres modèles ; ce n'est pas une période vierge. Seuls les mois postérieurs à décembre 2026 le seront.
+
+%======================================================================
+\section{Évaluation de la carte}\label{sec:eval}
+Le problème : personne ne connaît les vrais facteurs. On ne peut donc pas mesurer une distance à la vérité. On dispose de trois types de questions indirectes, posées à tous les modèles, aux mêmes dates et sur les mêmes titres.
+
+\subsection{Concurrents}
+\begin{itemize}
+\item \textbf{PCA}, même $K$, même fenêtre, même entrée : référence historique du domaine.
+\item \textbf{Factor analysis} (maximum de vraisemblance, scikit-learn) : le jumeau linéaire exact du VAE. \textbf{C'est le concurrent décisif} : un gain sur la PCA mais pas sur la factor analysis viendrait des variances spécifiques, pas du deep learning.
+\item Le réseau d'attention et le modèle linéaire existants, à titre indicatif : ils apprennent sur plusieurs décennies et résolvent une autre tâche.
+\end{itemize}
+
+\subsection{M1 -- Vraisemblance des jours suivants (critère principal)}
+\textbf{Question} : la carte dessinée au jour $k$ décrit-elle encore les 63 séances suivantes, qu'elle n'a pas vues ? Soit $C=\,$la matrice de corrélation issue de~\eqref{eq:cov} et $y_t$ les rendements futurs, standardisés titre par titre par leur volatilité réalisée, la même pour tous les modèles :
+\begin{equation}
+\mathrm{NLL}(C)=\frac{1}{2N}\Big[\ln\det C+\frac1{63}\sum_{t=k}^{k+62}y_t'\,C^{-1}y_t\Big].\label{eq:nll}
+\end{equation}
+\textbf{Interprétation.} C'est la log-vraisemblance négative d'une loi normale de corrélation $C$, par titre et par jour, constante omise. $y'C^{-1}y$ est grand lorsque deux titres annoncés liés divergent, ou que deux titres annoncés indépendants bougent ensemble. $\ln\det C$ empêche de tricher en annonçant tout possible. En espérance, aucune matrice ne bat la vraie : c'est une \emph{proper scoring rule}. Plus bas est meilleur ; la valeur absolue n'a pas de sens, seules les différences entre modèles en ont.
+
+\subsection{M2 -- Part de variance expliquée chez d'autres entreprises}
+\textbf{Question} : les facteurs sont-ils réellement communs ? On coupe au hasard les 500 titres en deux moitiés $\mathcal A$ et $\mathcal B$. Pour chaque jour des 126 suivants, on déduit les facteurs des seuls titres de $\mathcal A$ par régression ridge, $\hat f_t=(B_{\mathcal A}'B_{\mathcal A}+\lambda I)^{-1}B_{\mathcal A}'x_{\mathcal A,t}$, puis on prédit les rendements de $\mathcal B$ :
+\begin{equation}R^2_{\mathcal B}=1-\frac{\sum_t\|x_{\mathcal B,t}-B_{\mathcal B}\hat f_t\|^2}{\sum_t\|x_{\mathcal B,t}\|^2}.\end{equation}
+Mesure donnée avec, puis sans le facteur de marché. Témoin : noms des titres permutés, qui doit donner 0. Cette mesure ne dépend ni de la rotation des axes, ni d'un seuil arbitraire.
+
+\subsection{M3 -- Stabilité de la carte}
+\textbf{Question} : retrouve-t-on les mêmes facteurs (a) avec une autre graine, (b) à la date suivante ? On apparie les colonnes de deux cartes et on calcule le \emph{congruence coefficient} de Tucker, $\langle b,b'\rangle/(\|b\|\|b'\|)$ ; un facteur est dit stable au-dessus de 0,85, seuil usuel. Une carte qui change à chaque graine ne peut pas être interprétée.
+
+\subsection{Marchés synthétiques}
+Avant les données réelles : rendements simulés par~\eqref{eq:gen} avec 20 facteurs connus. C'est le seul cas où $B$ est connu ; V0.a doit retrouver la factor analysis, et l'on mesure combien de facteurs actifs sont annoncés pour 20 vrais.
+
+\subsection{Tests statistiques et règle de décision sur le VAE}\label{sec:decision}
+Les modèles sont comparés date par date, sur 66 dates sans recouvrement ; $t$ de Student sur les différences appariées, avec correction de Newey-West. Seuil $|t|>3$, plus exigeant que 2 parce que plusieurs centaines d'essais ont déjà été menés dans ce projet.
+
+\textbf{Le VAE est retenu} si V0.c ou V1 bat la factor analysis sur M1 avec $|t|>3$, dans le même sens sur 2010--2017 et 2018--2026, sans être inférieur sur M2 et M3. \textbf{Il est rejeté} si ni V0.c ni V1 n'y parviennent après l'exploration de $K$, $W$, de la vraisemblance de Student et de la volatilité EWMA. On repart alors du réseau d'attention simplifié (section~\ref{sec:simplifie}). Un résultat intermédiaire est discuté ici avant toute suite.
+
+%======================================================================
+\section{Portefeuille}\label{sec:portefeuille}
+\subsection{Objectif V0}
+C'est la formule du texte fondateur : variance totale faible, et contributions des facteurs égales, marché compris. Avec $b(w)=B'Sw$ les expositions du portefeuille (facteurs de variance 1) et $\mathcal K$ l'ensemble des facteurs actifs :
+\begin{equation}
+q_k=\frac{b_k(w)^2}{\sum_{j\in\mathcal K}b_j(w)^2},\qquad
+\min_w\;\ln\!\left(w'\Sigma w\right)+\alpha\sum_{k\in\mathcal K}q_k\ln q_k,\qquad w_i\ge0,\;\sum_i w_i=1,\;w_i\le5\,\%.\label{eq:pf}
+\end{equation}
+Le second terme est l'opposé de l'entropie : minimal lorsque tous les $q_k$ sont égaux. \vz{} $\alpha=1$ ; $\alpha=0$ donne le portefeuille de variance minimale et sert de témoin. Le problème n'est pas convexe : résolution par descente de gradient (Adam, 300 itérations) sur des poids paramétrés par softmax, graine fixe.
+
+\subsection{Justifications}
+\paragraph{Tous les facteurs actifs, et non 30.} \exi{} Le code équilibre 30 facteurs alors que le réseau en extrait 64. Ce 30 venait d'une étude antérieure et n'a jamais été réaccordé : \textbf{incohérence de ma part}, corrigée dans V0. Attention cependant : équilibrer des facteurs qui sont du bruit (section~\ref{sec:k}) revient à parier sur du bruit ; d'où l'importance du choix de $K$.
+
+\paragraph{Pénalité sur le risque spécifique.} \exi{} \ret{E11} La formule ajoutait $0{,}5\ln\sum_i w_i^2\psi_i s_i^2$. Raison : sans elle ni plafond, l'égalisation des facteurs plaçait 94\,\% du capital sur dix titres, chaque facteur n'étant plus tenu que par cinq entreprises. C'est votre principe de \og double diversification \fg{}, entre facteurs et à l'intérieur de chacun. Mesures existantes (réseau d'attention, 500 titres, 2010--2026, après coûts) :
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+ & Titres effectifs & Dix plus grands & Volatilité spécifique & Sharpe \\ \midrule
+Sans plafond ni pénalité & 7 & 94\,\% & 4,7\,\% & 0,54 \\
+Plafond de 5\,\% (V0) & 22 & 50\,\% & 2,8\,\% & 0,78 \\
+Plafond et pénalité (existant) & 70 & 26\,\% & 1,5\,\% & 0,75 \\ \bottomrule\end{tabular}\end{center}
+V0 garde le plafond seul, plus simple, à Sharpe comparable. \textbf{Contrepartie : un portefeuille plus concentré}, ce qui s'oppose à votre principe de diversification à l'intérieur de chaque risque. \ouv{} O7.
+
+\paragraph{Pourquoi ne pas faire apprendre directement les poids au modèle ?} Cela a été testé : un réseau unique, apprenant carte et poids ensemble, donne un Sharpe de 0,74 contre 0,71 pour \og carte puis formule \fg{} (différence de $-0{,}06$ à $+0{,}12$, non significative), et perd davantage dans les baisses. Deux raisons de séparer dans V0 : l'historique offre environ 120 trimestres indépendants pour apprendre une politique d'allocation, contre 630\,000 rendements par fenêtre pour apprendre une carte ; et la séparation permet de savoir quelle pièce échoue. L'apprentissage \emph{end-to-end} est la piste E12.
+
+\paragraph{Résultat connu, à garder en tête.} À part de marché égale, demander plus d'entropie entre facteurs latents ne changeait rien de mesurable (Sharpe 0,76 dans les deux cas, réseau d'attention, 2010--2026). Le témoin $\alpha=0$ est donc obligatoire.
+
+%======================================================================
+\section{Simulation}\label{sec:simulation}
+Code : \file{src/risknet/backtest.py}, fonction \texttt{simulate}. Déroulement :
+\begin{enumerate}
+\item \textbf{Décision.} Les poids $w$ sont calculés avec les clôtures jusqu'au jour $k-1$ inclus.
+\item \textbf{Exécution} à la clôture du jour $k$, soit une séance plus tard. Personne ne peut calculer sur une clôture et négocier à cette même clôture. Un titre qui ne cote pas ce jour-là n'est pas acheté.
+\item \textbf{Détention.} Le premier rendement gagné est celui de $k+1$. Chaque jour, chaque position évolue avec le rendement de son titre ; les poids \emph{dérivent}, sans rééquilibrage quotidien.
+\item \textbf{Nouvelle décision.} \vz{} Toutes les 63 séances, en totalité : on ne négocie que l'écart entre les positions détenues et voulues. \exi{} Une moitié du capital toutes les 30 séances, chaque moitié étant tenue 60 séances, pour que le résultat ne dépende pas d'une date de départ chanceuse. V0 simplifie, et mesure cette chance en répétant la simulation avec trois dates de départ décalées de 21 séances.
+\item \textbf{Radiation.} Un titre qui cesse de coter est soldé à son dernier cours, en trésorerie jusqu'à la décision suivante. S'il était défaillant (cours inférieur à 5\,\$ et perte de plus de 50\,\% en six mois), on retranche 30\,\% (\emph{delisting return}, Shumway, 1997).
+\item \textbf{Trésorerie} : rémunérée au taux des bons du Trésor.
+\end{enumerate}
+
+\subsection{Coûts de transaction}
+Pour chaque titre, coût proportionnel au montant négocié (demi-\emph{bid-ask spread} et \emph{slippage}) :
+\begin{equation}
+c_i=\min\Big\{1{,}5\,\%,\;\max\Big[0{,}35\,\%\Big(\frac{V_i}{2\,\text{M\$}}\Big)^{-0{,}6},\;\frac{0{,}005\,\$}{P_i},\;0{,}02\,\%\Big]\Big\},
+\end{equation}
+où $V_i$ est le volume médian en dollars sur 63 jours et $P_i$ le cours affiché. Le deuxième terme est un demi-\emph{tick} : on ne peut pas payer moins d'un demi-cent par action.
+\begin{figure}[H]\centering\includegraphics[width=.8\textwidth]{costs.pdf}\caption{Coût d'un ordre. Pour l'univers V0, il vaut quelques points de base.}\end{figure}
+\textbf{Statut} : hypothèse d'ordre de grandeur, \textbf{non calibrée} sur des exécutions réelles ni sur une source citée. Les coefficients 0,35\,\% et $-0{,}6$ sont de moi. Non comptés : impact d'un ordre important, impôts, frais fixes de courtage. Contrôle obligatoire : coûts doublés.
+
+\subsection{Évaluation du portefeuille}
+\textbf{Comparaisons} : équipondération des 500 titres ; formule~\eqref{eq:pf} avec $\alpha=0$ ; formule~\eqref{eq:pf} sur la carte d'une PCA et d'une factor analysis ; S\&P 500 (ETF SPY).
+
+\begin{itemize}
+\item \textbf{Volatilité annualisée} : $\sqrt{252}$ fois l'écart-type des rendements quotidiens. Premier critère, car c'est ce qu'une carte de risque peut améliorer.
+\item \textbf{Maximum drawdown} : plus forte perte depuis un sommet, et perte dans chaque grande baisse (2008, 2020, 2022).
+\item \textbf{Ratio de Sharpe} : rendement moyen au-dessus des bons du Trésor, divisé par sa volatilité. Intervalle à 95\,\% par \emph{block bootstrap}. C'est l'objectif final, mais un mauvais arbitre : distinguer deux portefeuilles séparés de 0,1 demande plusieurs décennies.
+\item \textbf{Équilibre réalisé} : $\exp(-\sum_k q_k\ln q_k)$, nombre effectif de facteurs, à la construction puis sur les 63 séances suivantes. Il dit si l'équilibre voulu a été obtenu.
+\item \textbf{Régularité} : rendement moyen des trimestres où le S\&P 500 perd plus de 5\,\%, à volatilité égale. C'est la traduction de \og un résultat régulier quel que soit l'état du marché \fg{}.
+\item \textbf{Praticabilité} : nombre de titres, poids maximal, \emph{turnover}, coûts annuels.
+\end{itemize}
+
+%======================================================================
+\section{Architecture de repli : le réseau d'attention}\label{sec:attention}
+Section descriptive \exi{}. Rien de ce qui suit n'est dans V0. Code : \file{src/risknet/model.py}, \file{src/risknet/data.py}, \file{src/risknet/train.py}.
+
+\subsection{Architecture}
+\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{attention.pdf}\caption{Réseau existant, 22\,942 paramètres. $n$ : nombre de titres d'une date. Le même réseau sert à toutes les dates et à tout nombre de titres.}\label{fig:att}\end{figure}
+
+\begin{enumerate}
+\item \textbf{Embedding.} Chaque titre est un \emph{token}. Ses 22 descripteurs passent dans un MLP et deviennent un vecteur $h_i\in\R^{32}$. \og Un vecteur par action \fg{} ne veut pas dire que les titres sont lus séparément : tous les titres d'une date entrent \textbf{ensemble}, comme les mots d'une phrase. C'est le fonctionnement standard d'un transformer.
+\item \textbf{Attention.} Chaque titre calcule une moyenne pondérée des autres ; les poids viennent de la ressemblance des vecteurs $h$, à laquelle s'ajoute un biais appris, fonction des 20 liens passés de la paire $(i,j)$. L'attention est standard (Vaswani et al., 2017) ; le biais par paire l'est pour les transformers sur graphes (Graphormer, Ying et al., 2021). \og Qui écoute qui \fg{} désignait ces poids.
+\item \textbf{Lissage.} Quatre matrices d'attention $A_h$ transforment la corrélation résiduelle sur 5 ans, $K_{5ans}$, en $A_hK_{5ans}A_h'$. Intuition : la corrélation mesurée entre deux petites banques est bruitée ; la moyenne des corrélations entre banques semblables l'est moins. Cette étape est \textbf{notre construction}, pas un standard. Elle porte l'essentiel du gain : 74\,\% du poids final.
+\item \textbf{Mélange.} Combinaison convexe des 18 matrices calculées et des 4 lissées. Une combinaison convexe de matrices semi-définies positives reste une corrélation valide.
+\item \textbf{Couche latente.} Vecteurs propres du mélange $R$, dont seule la force est apprise.
+\item \textbf{Marché.} Rajouté à la fin par $\beta\beta'$, puisqu'il avait été retiré de l'entrée.
+\end{enumerate}
+
+\subsection{Pourquoi 64 directions, et en quoi est-ce une PCA ?}
+Une PCA calcule les vecteurs propres de la corrélation empirique $C_{emp}=V\Lambda V'$ et garde les $K$ premiers. Le réseau calcule les vecteurs propres d'une \emph{autre} matrice, la corrélation corrigée $R=V\Lambda V'$, garde les 64 premiers et remplace $\lambda_k$ par $g_\theta(\lambda_k)$, une petite fonction apprise. La seule différence est donc la matrice décomposée. \textbf{Les facteurs latents ne sont pas appris directement} parce que la perte ne porte que sur $C$ : aucun terme ne demande à une direction particulière d'avoir un sens. C'est un écart à la thèse initiale ; il motive le retour au VAE.
+
+La valeur 64 est de nous. Comparées à entraînement égal : 16 facteurs perdent beaucoup, 64 seuls un peu, 250 ou \og 64 plus le résidu \fg{} équivalent au réseau sans couche latente. Ce plafond n'est pas lié à l'entraînement ; on peut l'augmenter sans difficulté, sans gain mesuré.
+
+\subsection{Entrée 1 : les 18 matrices de corrélation}
+Toutes sont calculées, marché retiré, sur la fenêtre de 1\,260 séances. Leur nombre vient d'une énumération à la main, $3\times5+3$ ; \textbf{aucune ablation ne justifie chacune d'elles}.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{4.3cm}rYL{2.2cm}}
+\toprule
+Matrice & Nombre & Raison & Devenir \\ \midrule
+5 ans, complète & 3 & Peu bruitée, lente & Jour gardé dans le repli ; nuit et séance E1 \\
+5 ans, réduite aux 10 ou 30 premières composantes & 6 & Débruitage : les dernières composantes sont surtout du bruit & E13 \\
+1 an, complète et réduite à 10 & 6 & Liens récents ; réduite davantage car plus bruitée & E13 \\
+63 derniers jours & 1 & Liens très récents & E13 \\
+Avant-dernière année & 1 & Dire si un lien dure ou vient d'apparaître & E13 \\
+10\,\% de pires jours du marché & 1 & Les corrélations montent dans les baisses & E14 \\ \midrule
+Annexe : corrélation des $|r|$ résiduels & 1 & \og Agitation commune \fg{} & E14 \\
+Annexe : corrélation décalée d'un jour & 1 & Titre qui réagit avec retard à un autre & E13 \\
+\bottomrule
+\end{tabularx}
+\caption{Matrices d'entrée. Plusieurs horizons coexistaient parce qu'aucune fenêtre n'est la meilleure pour tous les liens ; le réseau devait apprendre leur dosage.}
+\end{table}
+\textbf{Corrélation et agitation commune.} La corrélation ordinaire porte sur $r$ : deux titres montent et baissent ensemble. La seconde porte sur $|r|$ : deux titres ont de grands mouvements \emph{les mêmes jours}, éventuellement en sens opposé, comme le gagnant et le perdant d'une même décision de justice. Leur corrélation peut être nulle, et leur risque pourtant lié. Le terme standard est \emph{volatility co-movement}.
+
+\subsection{Entrée 2 : les 22 descripteurs}\label{sec:descripteurs}
+\textbf{Pourquoi les avoir introduits ?} Pour que l'attention reconnaisse des titres semblables même lorsque leur corrélation est mal mesurée. Ce n'était pas l'idée de départ, vous avez raison : ce sont des \emph{features} écrites à la main, issues de la littérature sur les anomalies, ce qui introduit un a priori contraire au principe \og laisser les données révéler les risques \fg{}. Mis à une valeur neutre \emph{sans réentraînement}, ils font passer le réseau de 19,0 points d'avance sur le linéaire à 4,0 de retard (17 dates, 2018--2026, NLL $\times1\,000$). Le réseau actuel en dépend donc ; cela ne prouve pas qu'un réseau entraîné sans eux échouerait. \textbf{Tous sont retirés de V0} \ret{E15}.
+
+Chacun est converti en rang entre les titres de la date, de $-1$ à $1$. Rendements quotidiens bornés à $\pm60\,\%$.
+{\small
+\begin{longtable}{L{3.1cm}L{5.6cm}L{6.6cm}}
+\toprule Descripteur & Calcul & Raison, origine \\ \midrule\endhead
+Lien avec le marché & Corrélation avec le marché, 252 j & Bêta. \emph{Redondant} : le modèle devrait le trouver seul \\
+Lien les mauvais jours & Même somme, limitée aux jours où le marché baisse & \emph{Downside beta} : certains titres ne suivent le marché qu'à la baisse \\
+Réaction retardée & Corrélation du titre au jour $t$ avec le marché en $t-1$, 252 j & \emph{Price delay} (Hou et Moskowitz, 2005) : titres peu suivis \\ \midrule
+Variances & Moyenne de $r^2$ sur 5, 21, 63 et 252 j & Semaine, mois, trimestre, année \\
+Deux rapports & Variance 21 j / 252 j ; 252 j / 504 j & La volatilité monte-t-elle ou baisse-t-elle, à court et à long terme ? Deux, sans justification particulière ; déductibles des variances \\
+Part de la nuit & Variance de nuit / (nuit + séance), 63 j & Titres sensibles aux nouvelles hors séance ou étrangères \\
+Amplitude du jour & Variance estimée par high, low, open (Garman et Klass, 1980) / variance des clôtures, 63 j & Rapport, \emph{pour un même titre}, entre agitation pendant la séance et variation d'une clôture à l'autre \\ \midrule
+Rendement 12--1 & Cumul 252 j, sans les 21 derniers & \emph{Momentum} (Jegadeesh et Titman, 1993), d'où ces périodes \\
+Rendements 1 et 3 mois & Cumul 21 et 63 j & \emph{Short-term reversal}, tendance récente \\
+Rendement de l'année 2 & Cumul des séances $-504$ à $-252$ & \emph{Long-term reversal} \\
+Chute depuis le sommet & Cumul moins son maximum sur 252 j & Proche du \emph{52-week high} (George et Hwang, 2004) : titres en difficulté \\ \midrule
+Plus grand mouvement & $\max|r|$, 21 j & \emph{MAX} (Bali, Cakici et Whitelaw, 2011) \\
+Asymétrie & Skewness, 252 j & Harvey et Siddique (2000) \\
+Extrêmes & Moyenne de $|r|$ / écart-type, 252 j & Mesure inverse de la kurtosis \\
+Jours immobiles & Part de rendements nuls, 252 j & Illiquidité (\emph{zero-return days}) \\ \midrule
+Dollars échangés & Médiane 63 j & Substitut de la taille. \textbf{Contraire à la charte} \\
+Prix & Cours affiché la veille & Titres à bas prix, plus spéculatifs \\
+\bottomrule
+\end{longtable}}
+\textbf{Doublon avec les rendements ?} En partie. Les rendements standardisés décrivent chaque jour ; ces cumuls résument une tendance que la standardisation efface. Un modèle qui lit la série entière, comme V0, n'en a en principe pas besoin.
+
+\subsection{Tâche et fonction de perte}
+\textbf{Prévoir les corrélations plutôt que représenter la période : ce choix s'est écarté de la thèse initiale, et je ne l'ai pas signalé assez clairement.} Son origine : une carte ajustée sur une période décrit toujours cette période, bruit compris ; il fallait un juge extérieur, et les 63 jours suivants en sont un. J'ai alors fait du juge la cible d'entraînement. V0 sépare de nouveau les deux : on \emph{apprend} à représenter la période (ELBO), on \emph{juge} sur la suite (M1).
+
+Les deux sont liés mathématiquement. En intégrant $z_t$ dans le modèle~\eqref{eq:gen}, $x_t\sim\mathcal N(0,BB'+\Psi)$, dont la log-vraisemblance négative est exactement~\eqref{eq:nll} avec $C=BB'+\Psi$. Le réseau d'attention et le VAE linéaire partagent donc la même vraisemblance ; le premier l'applique aux jours futurs, le second aux jours de la fenêtre.
+
+\begin{itemize}
+\item \textbf{Pourquoi cette perte ?} C'est la vraisemblance gaussienne, standard pour estimer une covariance (modèles DCC, \emph{graphical lasso}). Elle a l'avantage de n'exiger aucune corrélation \og vraie \fg{}, qui n'est pas observable. Limite : les rendements ont des queues plus épaisses que la loi normale.
+\item \textbf{Est-ce la meilleure ?} Non démontré. Une version robuste, où chaque jour compte autant, n'a pas été confirmée. L'erreur quadratique sur les corrélations ne garantit pas une matrice cohérente.
+\item \textbf{Pourquoi pas la volatilité ?} Elle se prévoit bien, séparément, avec une moyenne pondérée des variances passées ; un réseau n'y ajoutait rien.
+\item \textbf{Pourquoi pas les rendements ?} La philosophie du projet l'exclut, et les essais menés à part n'ont pas couvert leurs frais.
+\item \textbf{Pourquoi pas les risques latents ?} Ils n'ont pas d'étiquette. On ne peut les apprendre qu'à travers ce qu'ils expliquent : c'est ce que fait la reconstruction d'un VAE.
+\end{itemize}
+
+\subsection{Entraînement}
+\begin{itemize}
+\item \textbf{\og Réglages \fg{}} désignait les hyperparamètres d'optimisation, non un ajustement (\emph{fine-tuning}) du modèle ou de la perte.
+\item \textbf{Départ depuis le modèle linéaire.} Le modèle linéaire est le même réseau sans attention : un simple dosage des 18 matrices, appris en 500 pas. Ses poids servent de point de départ, et l'attention commence avec un poids presque nul. C'est un \emph{warm start}, pratique connue, non obligatoire ; il garantit de partir d'une solution raisonnable et rend la comparaison avec le linéaire directe.
+\item \textbf{3\,000 pas, 8 dates $\times$ 384 titres.} Un pas est une mise à jour des poids ; un \emph{batch} contient 8 dates tirées au hasard, et 384 titres par date. 8 et 384 sont fixés par la mémoire disponible. 3\,000 a été choisi entre 1\,000 (moins bon) et 9\,000 (moins bon, surapprentissage). Chaque date est vue environ 23 fois.
+\item \textbf{AdamW, dropout 10\,\%, moyenne des poids.} Valeurs par défaut répandues, \textbf{jamais comparées à d'autres}. AdamW (Loshchilov et Hutter, 2019) est l'optimiseur usuel des transformers ; 10\,\% est la valeur de l'article de 2017 ; la moyenne mobile exponentielle des poids (0,998) stabilise la fin de l'entraînement.
+\item \textbf{1997--2017.} Le début est imposé : données depuis 1995 et 504 séances d'historique. La fin est un choix : garder 2018--2026 pour juger, en Amérique et en Chine, dont le fichier commence trop tard pour juger plus tôt.
+\item \textbf{Une entreprise sur cinq cachée.} Partage 80/20, usuel. Il vérifie que le réseau comprend des titres jamais vus et n'apprend pas des noms par cœur. V0 ne peut pas l'employer, puisque $B$ a une ligne par titre ; M2 en tient lieu.
+\item \textbf{1\,044 dates, environ 83 trimestres.} L'univers est renouvelé toutes les 5 séances : 21 ans donnent 1\,044 dates. Une date tous les jours n'ajouterait presque rien, car deux dates voisines ont presque la même fenêtre passée et des cibles de 63 jours qui se recouvrent. Le nombre de cibles \emph{sans recouvrement} est $1\,044\times5/63\approx83$. C'est l'ordre de grandeur de l'information réellement indépendante, et la vraie limite de tout modèle qui apprend à prévoir.
+\end{itemize}
+
+\subsection{Anciennes mesures d'évaluation}
+Le tableau que vous n'avez pas compris mélangeait quatre niveaux. \emph{Surprise} : la NLL~\eqref{eq:nll}. \emph{Généralité} : la même NLL calculée sur les entreprises cachées, puis sur la Chine. \emph{Risques revus} : on tire 60 directions de la carte, on coupe les titres en deux moitiés, et on compte les directions dont les deux moitiés donnent le même mouvement quotidien sur 126 jours futurs, au-delà du 99\textsuperscript{e} centile du hasard (53 pour le réseau, 43 pour la PCA) ; mesure abandonnée comme critère, car 60 est arbitraire et un petit risque y compte autant qu'un grand. \emph{Part expliquée} : c'est M2.
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Modèle & M1 : NLL $\times1\,000$ moins linéaire & M2, marché retiré & M2, secteurs et styles retirés \\ \midrule
+PCA & $+18{,}5$ & 20,9\,\% & 1,7\,\% \\
+Linéaire & 0 & 20,8\,\% & 1,2\,\% \\
+Attention, 1\,000 pas & $-10{,}5$ & 22,6\,\% & 2,4\,\% \\
+Attention, 3\,000 pas & $-16{,}9$ & 24,0\,\% & 3,3\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Résultats existants, à titre de repère. M1 : 500 titres, États-Unis, 2018--2021, modèles appris jusqu'en 2017. M2 : 1\,000 titres, 28 dates, 2010--2026, modèles appris jusqu'en 2009, 60 facteurs (30 pour la PCA, son meilleur nombre).}
+\end{table}
+
+\subsection{Version simplifiée, si le VAE est rejeté}\label{sec:simplifie}
+Une seule matrice d'entrée (corrélation sur 1\,260 séances, clôtures ajustées, marché non retiré) ; aucun descripteur ; un \emph{embedding} de chaque titre tiré de sa propre série de rendements ; un bloc d'attention ; pas de départ depuis le modèle linéaire ; même univers, mêmes mesures et mêmes concurrents que V0. Chaque élément retiré n'est réintroduit que s'il améliore M1 au seuil de la section~\ref{sec:decision}.
+
+%======================================================================
+\section{Pistes d'exploration}\label{sec:pistes}
+Tout ce qui sort de V0 est conservé ici et dans \file{docs/tests/choices.csv}, groupe \og Pipeline V0 \fg{}. Une seule piste est ouverte à la fois, après validation de V0.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{0.8cm}L{4.6cm}Y}
+\toprule
+ & Piste & Ce que l'on sait déjà \\ \midrule
+E1 & Open, high, low ; nuit et séance & Utilisé par le réseau d'attention ; apport propre non mesuré \\
+E2 & Chine, en test puis en entraînement & Le réseau d'attention se transfère en Chine \\
+E3 & Europe, Japon (source payante) & Aucune donnée \\
+E4 & 1\,000 ou 1\,500 titres & Plafond théorique plus élevé ; bruit accru \\
+E5 & Volatilité EWMA ; bornage ; vraisemblance de Student & Premier test à faire après V0 \\
+E6 & Fenêtre de 504 ou 2\,520 séances ; pondération décroissante & 1\,260 meilleure pour la PCA \\
+E7 & Retrait préalable du marché & Fait par le réseau d'attention \\
+E8 & Mémoire des risques dormants & Trois formes testées sans gain, mais jugées sur la moyenne des jours, qui pénalise un risque endormi. À juger dans les réveils \\
+E9 & Volatilité prévue dans $\Sigma$ & $-4\,\%$ de volatilité pour le portefeuille le moins risqué \\
+E10 & Dropout, weight decay, $\beta$-VAE & Coût KL déterminant dans les anciens VAE \\
+E11 & Pénalité sur le risque spécifique & 70 titres effectifs au lieu de 22, Sharpe comparable \\
+E12 & Poids appris \emph{end-to-end} & Pas de gain mesuré \\
+E13 & Matrices multi-horizons, débruitées, décalées & Jamais isolées \\
+E14 & Dépendance dans les baisses ; \emph{volatility co-movement} & Jamais isolée ; V0.c y répond en partie \\
+E15 & Descripteurs par titre & Nécessaires au réseau d'attention tel qu'entraîné \\
+E16 & Données horaires & Meilleure mesure des corrélations sur 120 titres, 2020--2026 ; pas d'historique avant 2017 \\
+E17 & Obligations, or, trésorerie & Étape ultérieure du projet, après la carte des actions \\
+\bottomrule
+\end{tabularx}
+\caption{Pistes sorties de V0.}
+\end{table}
+
+%======================================================================
+\section{Décisions attendues}\label{sec:ouvert}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{0.7cm}YL{5.6cm}}
+\toprule
+ & Question & Valeur provisoire, sans réponse de votre part \\ \midrule
+O1 & Clôture ajustée (\texttt{adjClose}) ou affichée ? & Ajustée ; la clôture affichée crée 7\,229 faux sauts \\
+O2 & Le volume est-il une entrée du modèle, ou seulement un outil de sélection et de coût ? & Sélection et coût \\
+O3 & Terminer le téléchargement de la Chine et abandonner l'OTC ? & Rien n'est relancé \\
+O4 & Fenêtre de 1\,260 séances ? & Oui \\
+O5 & Échelle V0.a, V0.b, V0.c, V1, avec la factor analysis pour concurrent décisif ? & Oui \\
+O6 & Règle de rejet du VAE (section~\ref{sec:decision}) ? & Telle qu'écrite \\
+O7 & Plafond de 5\,\% seul (22 titres effectifs), ou avec pénalité sur le risque spécifique (70) ? & Plafond seul \\
+O8 & \file{docs/DVT.md} contient des modifications faites le 27 décembre à 17\,h\,48, après mon dernier enregistrement, que je n'ai pas identifiées comme miennes. Elles rétablissent des formulations plus affirmatives. Sont-elles de vous ? & Laissées telles quelles, hors de git \\
+\bottomrule
+\end{tabularx}
+\caption{Points ouverts. Rien n'est codé ni entraîné tant que V0 n'est pas validée.}
+\end{table}
+
+\appendix
+%======================================================================
+\section{Registre des remarques}\label{sec:registre}
+\textbf{P} : précision, le texte était imprécis ou a été mal compris. \textbf{D} : demande appliquée. \textbf{C} : choix faible ou non justifié, reconnu. \textbf{X} : désaccord technique argumenté.
+{\small
+\begin{longtable}{L{0.7cm}L{6.2cm}L{0.8cm}L{7.0cm}}
+\toprule N\textsuperscript{o} & Remarque (résumée) & Type & Réponse \\ \midrule\endhead
+1 & Simplifier au maximum, repartir du plus standard & D & V0, tableau~\ref{tab:v0} ; le reste en section~\ref{sec:pistes} \\
+2 & 6\,581 actions : choisies ? toutes ? & P & Résultat de filtres, tableau~\ref{tab:entonnoir} \\
+3 & Nombre d'actions chinoises & P & 5\,264 existantes, 4\,466 téléchargées, 1\,387 dans le panel \\
+4 & Pourquoi pas d'autres marchés & P & Absents de Tiingo \\
+5 & État du téléchargement & P & Section~\ref{sec:donnees}.4 : États-Unis terminé \\
+6 & Fréquence des données & P & Quotidienne \\
+7 & Seulement clôture et volume & D & Appliqué ; open, high, low en E1 \\
+8 & Pas de dividendes ni de splits & D, X & Jamais des entrées ; mais clôture \emph{ajustée} nécessaire (O1) \\
+9 & Sens de division mal comptée, faute de frappe, base mensuelle & P & Section~\ref{sec:nettoyage} \\
+10 & Détail des 19\,116 modifications, et où elles sont stockées & C & Tableau par raison ; journal \file{data/fixes.csv} créé, car la raison n'était pas enregistrée \\
+11 & Détail des 176 titres exclus & P & Section~\ref{sec:nettoyage}, annexe~\ref{sec:exclus} \\
+12 & Coté 95\,\% du temps & D, P & 100\,\% exigé ; l'ancienne règle imposait déjà les 5 derniers jours \\
+13 & 1\,M\$ : arbitraire ou référence ? & C & Arbitraire ; remplacé par un rang \\
+14 & Titres immobiles : doublon du volume ? & X & Non : offres d'achat, 23 cas en 2026 ; l'autre filtre de calme est retiré \\
+15 & Graphique du nombre d'actions & D & Figure de la section~\ref{sec:univers} \\
+16 & Entreprises disparues par période, fiabilité & D & Section~\ref{sec:mortes} \\
+17 & Calcul du rendement & P & Section~\ref{sec:entree}.1 \\
+18 & Pourquoi la volatilité de la veille & P & C'est celle du jour, prévue la veille ; retirée de V0 (E5) \\
+19 & Pourquoi borner & D & Bornage retiré ; 0,31\,\% des valeurs, 9,5\,\% des carrés \\
+20 & Le modèle lit 5 ans & P & Fenêtre d'estimation, non période d'entraînement \\
+21 & Pourquoi jour, nuit, séance ; indiquer la période au modèle & P, D & C'était le cas ; retiré avec l'open (E1) \\
+22 & Pourquoi 18 corrélations & C & Énumération manuelle sans ablation ; retirées \\
+23 & Pourquoi retirer le marché & D & V0 ne le retire plus \\
+24 & Marché = moyenne ; autre calcul ? & P & Équipondéré faute de capitalisations ; corrélation 0,972 avec le standard ; série de K.~French pour juger \\
+25 & Pourquoi ces périodes et réductions & C & Section~\ref{sec:attention}.3 ; E13 \\
+26 & Agitation commune et corrélation & P & $|r|$ contre $r$ ; E14 \\
+27 & Pourquoi 22 descripteurs, contre l'idée de base & D & Remarque fondée ; tous retirés (E15) \\
+28 & Le modèle ne doit-il pas trouver le marché seul ? & D & Oui, c'est le cas dans V0 \\
+29 & Lien des mauvais jours, réaction retardée & P & Section~\ref{sec:descripteurs} \\
+30 & Fusionner volatilité et corrélation & D & C'est la covariance, équation~\eqref{eq:cov} \\
+31 & Rapports de variances, nuit, amplitude & P, C & Section~\ref{sec:descripteurs} ; les deux rapports n'ont pas de justification propre \\
+32 & Parcours : doublon ? périodes différentes ? sommet ? & P & Doublon partiel ; périodes issues de la littérature \\
+33 & Forme, taille : justification et calcul & P & Section~\ref{sec:descripteurs} \\
+34 & Graphique de l'architecture & D & Figures~\ref{fig:vae} et~\ref{fig:att} \\
+35 & Un vecteur par action, alors que le VAE lisait tout & P & Les titres sont lus ensemble ; c'est le VAE d'origine qui ne le faisait pas (section~\ref{sec:passe}) \\
+36 & Fonctionnement de l'attention, du lissage, du mélange & P & Section~\ref{sec:attention}.1 \\
+37 & Pourquoi 64 directions & C & Fixé par nous ; section~\ref{sec:k} \\
+38 & En quoi est-ce une PCA ; pourquoi pas d'apprentissage direct & P, C & Section~\ref{sec:attention}.2 \\
+39 & A-t-on abandonné la représentation en heatmap ? & C & De fait, oui, dans le réseau d'attention. V0 y revient \\
+40 & Pourquoi pas une métrique fusionnée, le rendement, les positions, les risques latents & P & Sections~\ref{sec:attention}.5 et~\ref{sec:portefeuille} \\
+41 & Pourquoi cette fonction d'erreur & P & Section~\ref{sec:attention}.5 ; V0 utilise l'ELBO \\
+42 & Réglages : que règle-t-on ? départ linéaire ? 3\,000 pas ? & P & Hyperparamètres ; section~\ref{sec:attention}.6 \\
+43 & AdamW, dropout, moyenne : choix ou défaut ? & C & Défauts jamais comparés \\
+44 & 1997--2017 ; une entreprise sur cinq & P & Section~\ref{sec:attention}.6 \\
+45 & 1\,044 dates, 84 trimestres & P & Pas de 5 séances ; cibles sans recouvrement (83) \\
+46 & Que fait-on apprendre au modèle ? & C & Attention : les corrélations futures. V0 : la représentation de la période \\
+47 & Pourquoi ne pas apprendre le portefeuille & P & Testé, sans gain ; E12 \\
+48 & 30 risques équilibrés sur 64 & C & Incohérence ; V0 prend tous les facteurs actifs \\
+49 & Pénalité du risque propre & P, D & Expliquée, puis retirée (E11) \\
+50 & Détail de la simulation, frais, durée de détention & P, C & Section~\ref{sec:simulation} ; coûts non calibrés \\
+51 & Évaluation incompréhensible & C & Réécrite : sections~\ref{sec:eval} et~\ref{sec:simulation}.2 \\
+52 & Repartir du VAE, attention en repli simplifié & D & Structure de tout le document \\
+53 & Réutiliser les leçons de l'attention & D & Durée d'entraînement limitée, graine fixe, jours cachés par blocs, concurrent linéaire exact \\
+\bottomrule
+\end{longtable}}
+
+\section{Titres exclus}\label{sec:exclus}
+176 symboles, source \file{data/not_companies.txt} (avec le nom de chacun). Nature établie par l'annuaire Nasdaq Trader pour les titres encore cotés ; pour les autres, par le symbole, la corrélation avec l'action mère et un cours proche de 25 ou 50\,\$.
+{\footnotesize
+\begin{longtable}{L{3.6cm}rL{10.4cm}}
+\toprule Nature & Nombre & Symboles \\ \midrule\endhead
+\input{exclusions.tex}
+\end{longtable}}
+
+\section{Références}
+\small Les références méthodologiques suivantes sont des classiques cités de mémoire ; elles n'ont pas été relues pour ce document.
+\begin{itemize}
+\item Bali, Cakici, Whitelaw (2011), \emph{Maxing out}, J.~Financial Economics.
+\item Chen, Zimmermann, \emph{Open Source Cross-Sectional Asset Pricing} ; \url{https://www.openassetpricing.com}.
+\item Fama, French (2008), \emph{Dissecting anomalies}, J.~Finance. Hou, Xue, Zhang (2020), \emph{Replicating anomalies}, Review of Financial Studies.
+\item Garman, Klass (1980), J.~Business. George, Hwang (2004), J.~Finance. Harvey, Siddique (2000), J.~Finance. Hou, Moskowitz (2005), Review of Financial Studies. Jegadeesh, Titman (1993), J.~Finance.
+\item J.P.~Morgan, Reuters (1996), \emph{RiskMetrics Technical Document}.
+\item Kingma, Welling (2014), \emph{Auto-Encoding Variational Bayes}. Lucas, Tucker, Grosse, Norouzi (2019), \emph{Don't Blame the ELBO!}.
+\item Loshchilov, Hutter (2019), \emph{Decoupled Weight Decay Regularization}. Vaswani et al. (2017), \emph{Attention Is All You Need}. Ying et al. (2021), \emph{Do Transformers Really Perform Bad for Graph Representation?}
+\item Shumway (1997), \emph{The delisting bias in CRSP data}, J.~Finance.
+\item Tipping, Bishop (1999), \emph{Probabilistic Principal Component Analysis}, J.~Royal Statistical Society B.
+\end{itemize}
+
+\section{Historique des versions}
+\begin{tabularx}{\textwidth}{lL{2.8cm}Y}
+\toprule Version & Date & Contenu \\ \midrule
+1 & 27 décembre 2026 & Création. V0 minimale fondée sur un VAE cross-sectionnel ; 53 remarques traitées ; correction de l'historique des VAE ; journal des modifications de données créé \\
+\bottomrule
+\end{tabularx}
+\end{document}

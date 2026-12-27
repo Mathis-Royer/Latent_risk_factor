@@ -1,0 +1,50 @@
+raw files 9831, left out 176, test symbols 45, shorter than 504 days 323, kept 9287
+raw daily rows since 1995 32637023, splits 7770, dividends 222661
+days when the return of the quoted close differs by more than 20 points from the adjusted one: 7229, in 3653 files
+returns 27277516, changed 19116 = 0.070 %, in 3115 stocks of 6581
+faute de frappe annulée le lendemain | 1082 | 5.7 % | 356 stocks | median change 56.54 points | beyond 50 points 722
+division ou distribution mal comptée | 79 | 0.4 % | 61 stocks | median change 90.86 points | beyond 50 points 71
+saut sans volume | 3671 | 19.2 % | 380 stocks | median change 99.75 points | beyond 50 points 3174
+réparé par la base mensuelle | 14271 | 74.7 % | 2874 stocks | median change 1.74 points | beyond 50 points 142
+règle automatique corrigée par la base mensuelle | 11 | 0.1 % | 11 stocks | median change 64.40 points | beyond 50 points 8
+à la main | 2 | 0.0 % | 2 stocks | median change 293.88 points | beyond 50 points 2
+unexplained 0
+changes of the automatic rules undone by the monthly file: 32
+stock-months: {'unknown': 1523626, 'agree': 983101, 'repaired': 14270, 'doubt': 6107}
+date | quoted | 95 % of 504 days | + last 5 days | + 1 M$ | of them too calm | pinned | kept | with one hole or more | at 0.1 M$ | 5 M$ | 10 M$
+1998-01-05 [1957, 1632, 1617, 785, 0, 0, 775, 2, 1249, 412, 288]
+2002-01-04 [2645, 2286, 2266, 1065, 1, 1, 1044, 6, 1538, 658, 494]
+2006-01-09 [3223, 2872, 2840, 1718, 0, 1, 1672, 27, 2252, 1162, 872]
+2010-01-06 [4039, 3792, 3699, 2133, 0, 20, 2050, 63, 2863, 1415, 1115]
+2014-01-03 [4744, 4207, 4115, 2537, 2, 1, 2459, 8, 3315, 1811, 1391]
+2018-01-08 [5242, 4671, 4498, 2832, 3, 4, 2777, 14, 3694, 2054, 1665]
+2022-01-04 [6190, 4672, 4586, 3155, 5, 16, 3107, 34, 4081, 2343, 1924]
+2026-01-07 [5490, 5186, 5046, 3317, 6, 23, 3271, 23, 4306, 2596, 2213]
+eligible, first list of each year: {1997: 593, 1998: 768, 1999: 794, 2000: 882, 2001: 922, 2002: 1044, 2003: 1114, 2004: 1418, 2005: 1550, 2006: 1672, 2007: 1871, 2008: 2052, 2009: 1956, 2010: 2047, 2011: 2137, 2012: 2172, 2013: 2161, 2014: 2458, 2015: 2544, 2016: 2530, 2017: 2667, 2018: 2777, 2019: 2750, 2020: 2718, 2021: 2948, 2022: 3107, 2023: 2929, 2024: 3017, 2025: 3170, 2026: 3271}
+year | dollars a day of the 500th stock, M$ | of the 500: full history over 504, over 1260 days | at least 99 % of 1260 days
+2000 5.1 496 429 430
+2002 9.4 499 452 453
+2004 14.6 493 440 442
+2006 23.7 498 458 468
+2008 50.4 483 455 468
+2010 47.0 497 459 468
+2012 55.6 499 477 479
+2014 59.3 500 473 473
+2016 71.2 500 472 472
+2018 79.7 498 469 471
+2020 79.4 499 466 469
+2022 112.9 500 452 452
+2024 116.2 499 465 466
+2026 190.9 499 468 470
+1996-2007: gone 2811, here 33; failed 428, here 4
+2008-2013: gone 745, here 160; failed 115, here 16
+2014-2024: gone 1602, here 1119; failed 234, here 138
+coverage 1996 3901 23 233 2 27 0; 1997 3606 27 332 1 33 0; 1998 3980 28 382 0 74 0; 1999 3102 33 350 0 41 0; 2000 2789 36 295 1 86 0; 2001 2515 44 176 2 56 0; 2002 2863 47 124 4 36 3; 2003 2666 50 125 0 10 0; 2004 3178 50 159 1 18 0; 2005 2975 54 191 2 15 0; 2006 3149 58 212 1 11 0; 2007 3016 63 232 2 21 14; 2008 2689 70 136 11 41 17; 2009 2364 76 85 19 10 10; 2010 2618 75 151 17 21 10; 2011 2602 79 147 18 23 9; 2012 2448 83 110 31 11 18; 2013 2490 85 116 36 9 22; 2014 2612 88 110 73 14 50; 2015 2670 88 152 61 30 43; 2016 2560 90 148 45 9 78; 2017 2648 93 137 75 5 80; 2018 2673 94 138 85 11 82; 2019 2672 94 139 74 24 62; 2020 2768 94 123 77 22 73; 2021 3211 93 147 77 11 55; 2022 3182 94 192 58 33 58; 2023 2951 95 159 69 40 68; 2024 2986 97 157 81 35 43;
+beyond 5 after scaling: 0.308 % of the values, 9.5 % of the sum of squares; raw moves beyond 60 %: 0.0081 %
+daily correlation with the market weighted by value (K. French), 1998-01-02 to 2026-10-30: equal weights, all 0.935, 500 most traded 0.972
+date | stocks | eigenvalues beyond the Marchenko-Pastur edge, 504 days, 1260 days | variance held by 1, 10, 30, 64 components (1260 days)
+2005 500 11 17 22 39 49 60
+2010 500 8 12 42 57 65 73
+2015 500 11 13 40 52 60 69
+2020 500 11 16 28 46 56 66
+2026 500 13 18 28 49 59 68
