@@ -1,0 +1,41 @@
+
+ten years after, 48 starts 1968-2015 | mean, market = 1 | median | beat the market | worse than bills | lose 80 % | multiply by ten | share of the final money in the best 2 % | mean without this best 2 %
+smallest fifth | 1.14 | 0.80 | 29 % | 43 % | 12 % | 6 % | 18 % | 0.95
+second | 1.16 | 0.94 | 34 % | 37 % | 11 % | 6 % | 13 % | 1.03
+third | 1.15 | 0.99 | 36 % | 33 % | 10 % | 5 % | 12 % | 1.03
+fourth | 1.14 | 1.00 | 39 % | 28 % | 7 % | 4 % | 11 % | 1.04
+largest fifth | 1.08 | 0.95 | 41 % | 27 % | 4 % | 3 % | 9 % | 1.00
+
+the 20 largest companies, where they were before | not yet listed | median rank then, in hundredths (100 = largest) | in the smallest half | already in the first tenth
+10 years earlier, 10 dates | 7 % | 100 | 0 % | 92 %
+20 years earlier, 8 dates | 24 % | 99 | 0 % | 74 %
+
+baskets by months, after 1 % per trade (0.1 % for the largest) | return | volatility | Sharpe | largest fall | points a year above the market at equal volatility (t) | link with the market
+1978-2025
+  market | 12.3 | 15.6 | 0.56 | 50 | -0.0 (-0.7) | 1.00
+  largest tenth, never sold | 12.7 | 15.4 | 0.59 | 51 | +0.5 (+1.6) | 0.99
+  small, renewed each year | 9.5 | 19.1 | 0.36 | 58 | -3.9 (-3.0) | 0.89
+  small, never sold ten years | 12.4 | 17.3 | 0.53 | 53 | -0.5 (-0.8) | 0.96
+  small that rise, renewed each year | 9.8 | 21.4 | 0.35 | 56 | -4.4 (-2.5) | 0.84
+  small that rise, never sold ten years | 11.8 | 17.9 | 0.49 | 54 | -1.3 (-1.6) | 0.95
+1978-1999
+  market | 17.2 | 15.4 | 0.67 | 30 | -0.0 (-0.6) | 1.00
+  largest tenth, never sold | 17.1 | 15.0 | 0.68 | 29 | +0.1 (+0.2) | 0.99
+  small, renewed each year | 12.3 | 18.8 | 0.35 | 40 | -6.0 (-3.1) | 0.88
+  small, never sold ten years | 17.2 | 17.3 | 0.62 | 32 | -1.0 (-0.9) | 0.96
+  small that rise, renewed each year | 14.4 | 21.9 | 0.42 | 36 | -5.5 (-2.1) | 0.85
+  small that rise, never sold ten years | 16.3 | 17.9 | 0.56 | 32 | -2.0 (-1.7) | 0.95
+2000-2013
+  market | 4.2 | 16.2 | 0.22 | 50 | -0.0 (-1.3) | 1.00
+  largest tenth, never sold | 6.3 | 16.1 | 0.34 | 51 | +2.0 (+2.7) | 0.98
+  small, renewed each year | 6.6 | 21.0 | 0.32 | 58 | +2.1 (+0.8) | 0.88
+  small, never sold ten years | 6.3 | 18.3 | 0.32 | 53 | +1.9 (+1.4) | 0.96
+  small that rise, renewed each year | 6.6 | 23.2 | 0.31 | 56 | +2.1 (+0.5) | 0.81
+  small that rise, never sold ten years | 6.3 | 19.1 | 0.31 | 54 | +1.8 (+1.1) | 0.95
+2014-2025
+  market | 13.2 | 15.0 | 0.79 | 25 | +0.0 (+1.8) | 1.00
+  largest tenth, never sold | 12.8 | 15.0 | 0.77 | 23 | -0.4 (-0.7) | 0.99
+  small, renewed each year | 7.9 | 17.1 | 0.43 | 27 | -6.2 (-3.3) | 0.93
+  small, never sold ten years | 11.3 | 15.9 | 0.65 | 25 | -2.3 (-2.4) | 0.98
+  small that rise, renewed each year | 5.4 | 18.1 | 0.29 | 32 | -9.1 (-3.5) | 0.87
+  small that rise, never sold ten years | 10.5 | 16.5 | 0.59 | 25 | -3.3 (-2.8) | 0.97

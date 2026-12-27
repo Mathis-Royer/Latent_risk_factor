@@ -1,0 +1,38 @@
+
+1986-07-01 to 2026-10-30 | return | volatility | Sharpe | largest fall | points a year above stocks and bills at the same volatility (t) | 1987 | 2000-02 | 2007-09 | 2020 | 2022
+stocks | 11.0 | 18.1 | 0.50 | 55 | -0.0 (-2.7) | -33 | -49 | -55 | -34 | -25
+less stocks when risk is high | 9.4 | 11.8 | 0.56 | 32 | +0.7 (+1.4) | -19 | -32 | -29 | -19 | -18
+trend of 200 days (forbidden by the charter) | 8.6 | 11.7 | 0.50 | 30 | +0.0 (+0.0) | -14 | -26 | -13 | -19 | -13
+put bought (PPUT) | 7.9 | 13.5 | 0.41 | 42 | -1.2 (-1.4) | -20 | -37 | -42 | -12 | -22
+fixed: 65 % stocks, 35 % bills | 8.7 | 11.8 | 0.51 | 38 | +0.1 (+1.7) | -22 | -32 | -38 | -23 | -17
+
+2002-03-25 to 2026-10-30 | return | volatility | Sharpe | largest fall | points a year above stocks and bills at the same volatility (t) | 1987 | 2000-02 | 2007-09 | 2020 | 2022
+stocks | 10.3 | 19.2 | 0.52 | 55 | +0.0 (+0.2) |  |  | -55 | -34 | -25
+less stocks when risk is high | 8.6 | 12.3 | 0.59 | 29 | +0.9 (+1.3) |  |  | -29 | -19 | -18
+trend of 200 days (forbidden by the charter) | 6.9 | 11.7 | 0.48 | 23 | -0.5 (-0.2) |  |  | -13 | -19 | -13
+put bought (PPUT) | 7.3 | 13.6 | 0.46 | 42 | -0.8 (-0.6) |  |  | -42 | -12 | -22
+call sold (BXM) | 6.2 | 13.7 | 0.38 | 40 | -1.9 (-1.8) |  |  | -39 | -30 | -17
+put sold (PUT) | 7.0 | 14.0 | 0.43 | 37 | -1.3 (-0.7) |  |  | -35 | -29 | -14
+fixed: 65 % stocks, 35 % bills | 7.8 | 12.5 | 0.53 | 38 | +0.1 (+1.6) |  |  | -38 | -23 | -17
+
+2008-09-02 to 2026-10-30 | return | volatility | Sharpe | largest fall | points a year above stocks and bills at the same volatility (t) | 1987 | 2000-02 | 2007-09 | 2020 | 2022
+stocks | 12.4 | 20.0 | 0.61 | 46 | -0.0 (-0.6) |  |  |  | -34 | -25
+less stocks when risk is high | 10.0 | 12.5 | 0.71 | 19 | +1.2 (+1.1) |  |  |  | -19 | -18
+trend of 200 days (forbidden by the charter) | 9.1 | 12.3 | 0.66 | 23 | +0.5 (+0.2) |  |  |  | -19 | -13
+put bought (PPUT) | 9.8 | 13.7 | 0.65 | 26 | +0.5 (+0.4) |  |  |  | -12 | -22
+put paid by a call (CLL) | 6.8 | 12.8 | 0.47 | 25 | -1.9 (-1.3) |  |  |  | -15 | -17
+call sold (BXM) | 6.5 | 14.4 | 0.41 | 37 | -2.9 (-2.1) |  |  |  | -30 | -17
+put sold (PUT) | 7.5 | 13.9 | 0.49 | 36 | -1.7 (-1.3) |  |  |  | -29 | -14
+calls on fear (VXTH) | 11.3 | 16.6 | 0.65 | 31 | +0.5 (+0.2) |  |  |  | 28 | -29
+fixed: 65 % stocks, 35 % bills | 9.1 | 13.1 | 0.62 | 32 | +0.1 (+1.3) |  |  |  | -23 | -17
+
+2014-01-02 to 2026-10-30 | return | volatility | Sharpe | largest fall | points a year above stocks and bills at the same volatility (t) | 1987 | 2000-02 | 2007-09 | 2020 | 2022
+stocks | 13.3 | 17.7 | 0.69 | 34 | -0.0 (-0.4) |  |  |  | -34 | -25
+less stocks when risk is high | 10.2 | 12.7 | 0.67 | 19 | -0.1 (-0.1) |  |  |  | -19 | -18
+trend of 200 days (forbidden by the charter) | 9.0 | 12.0 | 0.61 | 21 | -0.9 (-0.4) |  |  |  | -19 | -13
+put bought (PPUT) | 10.3 | 12.5 | 0.69 | 22 | +0.1 (+0.1) |  |  |  | -12 | -22
+put paid by a call (CLL) | 9.5 | 11.7 | 0.67 | 17 | -0.2 (-0.1) |  |  |  | -15 | -17
+call sold (BXM) | 7.4 | 12.5 | 0.48 | 30 | -2.6 (-1.8) |  |  |  | -30 | -17
+put sold (PUT) | 8.0 | 12.1 | 0.54 | 29 | -1.8 (-1.4) |  |  |  | -29 | -14
+calls on fear (VXTH) | 11.2 | 14.4 | 0.67 | 30 | -0.2 (-0.0) |  |  |  | 28 | -29
+fixed: 65 % stocks, 35 % bills | 9.7 | 11.6 | 0.69 | 23 | +0.0 (+0.5) |  |  |  | -23 | -17

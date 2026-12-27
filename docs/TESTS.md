@@ -22,6 +22,7 @@ Written by `scripts/run_tests.py`: do not edit. Older answers are kept in `docs/
 | Are there common risks beyond industries, even fine ones? | Once market, sector, fine industry and styles are removed, 26 of 60 risks are still seen again (control 0; 37 before removal; 34 for the map of attentionlong_mean) and hold 8.6 % of what is left (luck 2.6 %); 2010-2026 | Once market, sector, fine industry and styles are removed, 26 of 60 risks are still seen again (control 0; 37 before removal; 29 for the map of the network) and hold 8.6 % of what is left (luck 2.6 %); 2010-2026 | up to date | [beyond.py](latent/beyond.py) |
 | Does a network that learned on America only find real risks in China? | In China, never seen by the networks (2012-2026, half years), risks seen again among 60: pca 21, pca scaled 21, linear 20, attention 24, attentionlong 29, attentionlong_s1 27, attentionlong_s2 28, risks250long 28, risks64linkslong 28, widelong 28 | In China, never seen by the networks (2012-2026, half years), risks seen again among 60: pca 21, linear 20, attention 24, attentionlong 29, attentionlong_s1 27, attentionlong_s2 28 | up to date | [abroad.py](latent/abroad.py) |
 | Does a register of old risks see something that the map of the day misses, above all in falls? | Added to a map of 60 risks, 20 risks of an old register hold 2.20 % of the movements of the next 63 days (2.18 % in falls), 20 more risks of the past two years 2.31 % (2.26 %), 20 of the past 63 days 2.21 % (2.05 %), luck 2.00 % |  | up to date | [register.py](latent/register.py) |
+| Does a memory tied to what stocks look like, not to their names, add to the map of the day? | Ten directions added to a map of 60 risks, share of the next 63 days (in falls): next 10 movements of two years 1.19 % (1.17 %), by description, recent two years 1.49 % (1.56 %), by description, everything since 1997 1.48 % (1.55 %), by description, falls 1.48 % (1.54 %), by description, days like today 1.48 % (1.54 %), control: falls, descriptions exchanged 0.75 % (0.71 %) |  | up to date | [resemblance.py](latent/resemblance.py) |
 | Can the map be read in the model itself, rather than drawn from its links? | Real risks of 60, map read in the layer of the model or drawn from its links (2010-2026): risks64linkslong, layer 54; risks64linkslong, links 52; risks250long, layer 54; risks250long, links 53 |  | up to date | [layer.py](latent/layer.py) |
 | Is the map unique: two draws of the network, and a year later? | Of 60 risks, 48 are the same in two draws of the long network, 33 in it and in PCA; the same a year later: pca 39, linear 29, attention 32, attentionlong 42, attentionlong_s1 41, attentionlong_s2 40, attentionlong_mean 42, risks250long 40, risks64linkslong 39 |  | up to date | [same.py](latent/same.py) |
 | Did the map drawn before a great fall tell which stocks would fall together? | In eight falls (2000-2025) stocks lost 27 % on average; the map of the eve held 25 % of their differences beyond market link and volatility (luck 6 %, ordinary days 24 %); the calmest fifth still lost 13 % |  | up to date | [falls.py](latent/falls.py) |
@@ -39,9 +40,12 @@ Run only with the agreement of the owner. A question is never closed by a quick 
 | Balanced stocks over 1973-2025 against the index? | 10.3 % a year, volatility 12.5 %, Sharpe 0.51, largest fall 39 %; index 10.7, 15.5, 0.46, 51 | up to date (monthly file unchanged) | [balance](balance/INDEX.md) |
 | Can returns be forecast? | Not from prices alone after costs; accounts add 1.4 % a year, probability 52 % once trials are counted | closed | [signal](signal/INDEX.md) |
 | Does learning first on invented markets help? | Lower loss, but these models also learned for longer | **to run again** with equal lengths | archive tag |
-| How often should a model be trained again? | Quick test only: rules learned before 2010 lose little (transfer.py) | **never run** | DVT section 10 |
+| How often should a model be trained again? | Quick test only: rules learned before 2010 lose little (transfer.py) | **running** (G17) | [gap](gap/INDEX.md) |
 | Which form of network (first trainings)? | 3,000 steps count more than any architecture; 64 or 250 risks give the map without loss; VAE last; mean of three draws best | up to date | [pilot](pilot/INDEX.md) |
 | Where does the gap with the S&P 500 come from and can it be closed? | From the size of companies. A network starting from the index: 13.7 %, volatility 14.6 %, Sharpe 0.85, against 14.2, 17.1, 0.78 (2010-2026); not proven | up to date | [gap](gap/INDEX.md) |
+| Do options or trend protect better than holding fewer stocks? | No, 1986-2026: put bought -1.2 points a year at equal volatility, call sold -2 to -3 | up to date | [gap](gap/INDEX.md) |
+| Can tomorrow's giants be held while small? | 92 % of the 20 largest were in the largest tenth ten years before; never selling is what pays | up to date (monthly file unchanged) | [gap](gap/INDEX.md) |
+| Does a map lower the risk left once the market is out? | By 5 % with 30 stocks, 4 % with 100, 1 % with 300; the same weight for each risk raises it by 19 % | up to date | [gap](gap/INDEX.md) |
 
 ## Every choice of method that may change the final model
 
@@ -51,13 +55,13 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| markets learned | America; America + China; + certificates; China alone | America | paid | stocks per step, size of the network | section 10, choice A | Rules learned in America keep three quarters of their lead in China |
+| markets learned | America; America + China; + certificates; China alone | America | paid | stocks per step, size of the network | section 10, choice A | Running: campaign |
 | other assets | none; bonds, raw materials, currencies as extra columns | none | paid | markets learned | later | Too few to form groups; carry rates and oil |
 | first year | 1997; 2004; 2010 | 1997 | paid | past given to the model | measured once | 2004-2009 alone did as well as 1997-2009 on 2010-2013 |
 | companies in the file | dead ones kept; survivors only | dead kept where they exist | rule |  | rule | Charter. Holes before 2014 |
 | volume needed to be held | 0.5; 1; 5 M$ a day | 1 M$ | free | stocks to choose from, costs | to do |  |
 | cleaning | strict; light; none | strict | paid | loss | later | Measures how much the results owe to our corrections |
-| time step | day; night and day; half day; hour | night and day | paid | past given to the model | section 10, choice E | The hour is better since 2020, history too short |
+| time step | day; night and day; half day; hour | night and day | paid | past given to the model | set aside | The hour is better since 2020, history too short; night and day already read apart |
 | other inputs | prices only; + volumes; + accounts | prices only | rule |  | rule | Charter |
 
 ### 2. What the model receives and aims at
@@ -69,14 +73,14 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | what is guessed in training | hidden days of the same period; next 63; next 126 days | next 63 days | paid | loss, memory of old risks | measured | Hidden days or next days: no difference that counts (2010-2026, one draw) |
 | market | kept; removed; its own column | kept | paid | loss | to do | 97 % of the risk of a spread portfolio |
 | descriptions of stocks | 22 ranks; none | 22 ranks | paid | markets learned | measured in part | In invented markets, removing them leaves as many false links |
-| loss | ordinary; each day counts the same; fat tails; falls count more | ordinary | paid | what is guessed in training | section 10, choice C | Decides between weak lasting risks and strong rare ones |
+| loss | ordinary; each day counts the same; fat tails; falls count more | ordinary | paid | what is guessed in training | section 10, choice C | Running: campaign. Decides between weak lasting risks and strong rare ones |
 
 ### 3. Learning before learning
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | section 10, choice D | 3 % lower loss once, but it had learned longer |
-| invented markets | neat blocks; overlapping risks, awake and asleep; drawn from real residues | neat blocks | paid | first lessons | to write first | Neat blocks favour PCA |
+| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | section 10, choice D | Running: campaign |
+| invented markets | neat blocks; overlapping risks, awake and asleep; drawn from real residues | overlapping, nested, asleep and awake | paid | first lessons | written | Same profile of links as America before 2018 (src/risknet/invented.py) |
 | what is kept of the first lessons | all free; first layers frozen; slower rate | all free | paid | first lessons | after first lessons |  |
 
 ### 4. Model

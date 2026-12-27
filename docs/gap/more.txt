@@ -1,0 +1,86 @@
+
+2005-2026, after costs
+                                      portfolio  return   vol  Sharpe  less index, low  high  fall  distance  stocks  costs
+                                        S&P 500   10.86 18.88    0.55             0.00  0.00 55.20      0.00    0.00   0.00
+                 500 largest by value, no limit   10.87 19.09    0.54            -0.03  0.02 55.05      2.37  514.25   0.01
+                      500 largest by value, 5 %   10.87 19.05    0.54            -0.03  0.03 55.05      2.39  514.29   0.01
+      computed, at least 0 % of its weight, 5 %    9.62 14.57    0.58            -0.06  0.14 44.12      5.75  211.55   0.11
+     computed, at least 25 % of its weight, 5 %    9.60 14.65    0.58            -0.07  0.14 44.12      5.72  503.98   0.10
+     computed, at least 50 % of its weight, 5 %    9.63 15.04    0.57            -0.06  0.12 46.32      5.33  522.65   0.08
+     computed, at least 75 % of its weight, 5 %   10.06 16.54    0.55            -0.05  0.07 50.42      3.76  524.56   0.05
+ computed, at least 0 % of its weight, no limit    9.60 14.55    0.58            -0.06  0.14 44.12      5.76  211.98   0.11
+computed, at least 25 % of its weight, no limit    9.55 14.61    0.58            -0.07  0.14 44.07      5.75  502.01   0.10
+computed, at least 50 % of its weight, no limit    9.43 14.95    0.56            -0.08  0.11 45.75      5.42  521.34   0.08
+computed, at least 75 % of its weight, no limit    9.78 16.32    0.54            -0.06  0.06 49.52      4.00  520.19   0.05
+                             network, 0 % index   10.50 14.59    0.64             0.01  0.18 44.64      5.70  358.03   0.09
+                            network, 25 % index   10.61 15.62    0.61             0.01  0.13 47.21      4.45  507.12   0.07
+                            network, 50 % index   10.72 16.71    0.59            -0.00  0.09 49.91      3.33  537.12   0.05
+                            network, 75 % index   10.80 17.86    0.56            -0.01  0.05 52.52      2.52  539.15   0.03
+
+2005-2013, after costs
+                                      portfolio  return   vol  Sharpe  less index, low  high  fall  distance  stocks  costs
+                                        S&P 500    6.98 21.12    0.35             0.00  0.00 55.20      0.00    0.00   0.00
+                 500 largest by value, no limit    7.15 21.29    0.36            -0.04  0.05 55.05      3.30  516.04   0.01
+                      500 largest by value, 5 %    7.16 21.29    0.36            -0.04  0.05 55.05      3.30  516.04   0.01
+      computed, at least 0 % of its weight, 5 %    7.98 15.75    0.47            -0.00  0.26 44.12      6.62  235.83   0.13
+     computed, at least 25 % of its weight, 5 %    7.98 15.84    0.46            -0.01  0.26 44.12      6.58  495.53   0.12
+     computed, at least 50 % of its weight, 5 %    7.65 16.39    0.44            -0.02  0.22 46.32      6.05  518.05   0.09
+     computed, at least 75 % of its weight, 5 %    7.42 18.47    0.39            -0.03  0.12 50.42      4.16  524.28   0.06
+ computed, at least 0 % of its weight, no limit    8.00 15.75    0.47            -0.00  0.26 44.12      6.62  235.90   0.13
+computed, at least 25 % of its weight, no limit    8.03 15.84    0.47            -0.00  0.26 44.07      6.58  495.58   0.12
+computed, at least 50 % of its weight, no limit    7.71 16.34    0.44            -0.02  0.22 45.75      6.11  517.74   0.10
+computed, at least 75 % of its weight, no limit    7.48 18.24    0.40            -0.03  0.14 49.52      4.53  520.80   0.07
+                             network, 0 % index    8.39 16.01    0.48             0.01  0.28 44.64      6.77  344.78   0.09
+                            network, 25 % index    8.11 17.22    0.45             0.00  0.20 47.21      5.38  499.28   0.07
+                            network, 50 % index    7.82 18.51    0.41            -0.00  0.14 49.91      4.17  536.48   0.05
+                            network, 75 % index    7.50 19.87    0.38            -0.02  0.09 52.52      3.36  540.74   0.03
+
+2014-2026, after costs
+                                      portfolio  return   vol  Sharpe  less index, low  high  fall  distance  stocks  costs
+                                        S&P 500   13.69 17.12    0.72             0.00  0.00 33.70      0.00    0.00   0.00
+                 500 largest by value, no limit   13.57 17.37    0.71            -0.05  0.02 33.85      1.39  513.00   0.01
+                      500 largest by value, 5 %   13.58 17.30    0.71            -0.05  0.02 33.85      1.43  513.06   0.01
+      computed, at least 0 % of its weight, 5 %   10.80 13.68    0.68            -0.17  0.12 33.19      5.04  194.38   0.10
+     computed, at least 25 % of its weight, 5 %   10.75 13.74    0.67            -0.18  0.11 33.43      5.03  509.95   0.09
+     computed, at least 50 % of its weight, 5 %   11.04 14.01    0.68            -0.16  0.11 33.53      4.75  525.89   0.07
+     computed, at least 75 % of its weight, 5 %   11.96 15.03    0.70            -0.11  0.08 33.35      3.45  524.76   0.04
+ computed, at least 0 % of its weight, no limit   10.74 13.65    0.68            -0.17  0.12 32.89      5.06  195.07   0.10
+computed, at least 25 % of its weight, no limit   10.64 13.68    0.67            -0.19  0.11 32.91      5.08  506.57   0.09
+computed, at least 50 % of its weight, no limit   10.65 13.88    0.66            -0.19  0.09 32.96      4.88  523.88   0.07
+computed, at least 75 % of its weight, no limit   11.43 14.81    0.68            -0.14  0.05 32.03      3.58  519.76   0.05
+                             network, 0 % index   12.01 13.50    0.77            -0.07  0.17 27.23      4.80  367.40   0.09
+                            network, 25 % index   12.42 14.38    0.75            -0.05  0.12 28.92      3.65  512.66   0.07
+                            network, 50 % index   12.82 15.31    0.74            -0.04  0.08 30.59      2.57  537.57   0.05
+                            network, 75 % index   13.20 16.29    0.73            -0.04  0.04 32.23      1.68  538.03   0.03
+
+2005-2014: the 20 companies that brought most to the index: AAPL, XOM, GOOGL, CVX, IBM, MSFT, AMZN, ORCL, MO, JNJ, WFC, KO, T, PFE, MRK, JPM, PG, GILD, SLB, MCD
+  mean weight in them, 500 largest by value, no limit: 25.0 %
+  mean weight in them, 500 largest by value, 5 %: 25.0 %
+  mean weight in them, computed, at least 0 % of its weight, 5 %: 18.7 %
+  mean weight in them, computed, at least 25 % of its weight, 5 %: 17.8 %
+  mean weight in them, computed, at least 50 % of its weight, 5 %: 17.7 %
+  mean weight in them, computed, at least 75 % of its weight, 5 %: 20.5 %
+  mean weight in them, computed, at least 0 % of its weight, no limit: 18.6 %
+  mean weight in them, computed, at least 25 % of its weight, no limit: 17.8 %
+  mean weight in them, computed, at least 50 % of its weight, no limit: 18.0 %
+  mean weight in them, computed, at least 75 % of its weight, no limit: 20.7 %
+  mean weight in them, network, 0 % index: 25.9 %
+  mean weight in them, network, 25 % index: 25.7 %
+  mean weight in them, network, 50 % index: 25.4 %
+  mean weight in them, network, 75 % index: 25.2 %
+
+2014-2026: the 20 companies that brought most to the index: AAPL, NVDA, MSFT, AMZN, META, GOOGL, AVGO, JPM, LLY, WMT, V, MU, MA, JNJ, AMD, HD, UNH, INTC, TSLA, ORCL
+  mean weight in them, 500 largest by value, no limit: 28.9 %
+  mean weight in them, 500 largest by value, 5 %: 27.9 %
+  mean weight in them, computed, at least 0 % of its weight, 5 %: 16.7 %
+  mean weight in them, computed, at least 25 % of its weight, 5 %: 16.0 %
+  mean weight in them, computed, at least 50 % of its weight, 5 %: 17.5 %
+  mean weight in them, computed, at least 75 % of its weight, 5 %: 21.9 %
+  mean weight in them, computed, at least 0 % of its weight, no limit: 16.8 %
+  mean weight in them, computed, at least 25 % of its weight, no limit: 16.2 %
+  mean weight in them, computed, at least 50 % of its weight, no limit: 17.8 %
+  mean weight in them, computed, at least 75 % of its weight, no limit: 22.8 %
+  mean weight in them, network, 0 % index: 23.1 %
+  mean weight in them, network, 25 % index: 24.3 %
+  mean weight in them, network, 50 % index: 25.5 %
+  mean weight in them, network, 75 % index: 26.7 %

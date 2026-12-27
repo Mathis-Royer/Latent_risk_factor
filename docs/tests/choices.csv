@@ -1,20 +1,20 @@
 group,choice,values,today,cost,with,state,known,measured_with
-1. Learning data,markets learned,America; America + China; + certificates; China alone,America,paid,stocks per step;size of the network,"section 10, choice A",Rules learned in America keep three quarters of their lead in China,
+1. Learning data,markets learned,America; America + China; + certificates; China alone,America,paid,stocks per step;size of the network,"section 10, choice A",Running: campaign,
 1. Learning data,other assets,"none; bonds, raw materials, currencies as extra columns",none,paid,markets learned,later,Too few to form groups; carry rates and oil,
 1. Learning data,first year,1997; 2004; 2010,1997,paid,past given to the model,measured once,2004-2009 alone did as well as 1997-2009 on 2010-2013,past given to the model=5 years
 1. Learning data,companies in the file,dead ones kept; survivors only,dead kept where they exist,rule,,rule,Charter. Holes before 2014,
 1. Learning data,volume needed to be held,0.5; 1; 5 M$ a day,1 M$,free,stocks to choose from;costs,to do,,
 1. Learning data,cleaning,strict; light; none,strict,paid,loss,later,Measures how much the results owe to our corrections,
-1. Learning data,time step,day; night and day; half day; hour,night and day,paid,past given to the model,"section 10, choice E","The hour is better since 2020, history too short",
+1. Learning data,time step,day; night and day; half day; hour,night and day,paid,past given to the model,set aside,"The hour is better since 2020, history too short; night and day already read apart",
 1. Learning data,other inputs,prices only; + volumes; + accounts,prices only,rule,,rule,Charter,
 2. What the model receives and aims at,past given to the model,1; 2; 5 years; fading,5 years,paid,time step,measured in part,"For links measured directly, fading over a year is best",time step=night and day
 2. What the model receives and aims at,memory of old risks,none; links of the whole past; library of past episodes,none,paid,latent layer;past given to the model,measured,"A register of old risks adds no more than recent ones, falls included; a library read by the network gets under 1 % of the weight",latent layer=none; past given to the model=5 years
 2. What the model receives and aims at,what is guessed in training,hidden days of the same period; next 63; next 126 days,next 63 days,paid,loss;memory of old risks,measured,"Hidden days or next days: no difference that counts (2010-2026, one draw)",loss=ordinary; memory of old risks=none
 2. What the model receives and aims at,market,kept; removed; its own column,kept,paid,loss,to do,97 % of the risk of a spread portfolio,
 2. What the model receives and aims at,descriptions of stocks,22 ranks; none,22 ranks,paid,markets learned,measured in part,"In invented markets, removing them leaves as many false links",markets learned=America
-2. What the model receives and aims at,loss,ordinary; each day counts the same; fat tails; falls count more,ordinary,paid,what is guessed in training,"section 10, choice C",Decides between weak lasting risks and strong rare ones,
-3. Learning before learning,first lessons,"none; invented markets; known groups; both, mixed or one after the other",none,paid,steps of training;latent layer,"section 10, choice D","3 % lower loss once, but it had learned longer",
-3. Learning before learning,invented markets,"neat blocks; overlapping risks, awake and asleep; drawn from real residues",neat blocks,paid,first lessons,to write first,Neat blocks favour PCA,
+2. What the model receives and aims at,loss,ordinary; each day counts the same; fat tails; falls count more,ordinary,paid,what is guessed in training,"section 10, choice C",Running: campaign. Decides between weak lasting risks and strong rare ones,
+3. Learning before learning,first lessons,"none; invented markets; known groups; both, mixed or one after the other",none,paid,steps of training;latent layer,"section 10, choice D",Running: campaign,
+3. Learning before learning,invented markets,"neat blocks; overlapping risks, awake and asleep; drawn from real residues","overlapping, nested, asleep and awake",paid,first lessons,written,Same profile of links as America before 2018 (src/risknet/invented.py),
 3. Learning before learning,what is kept of the first lessons,all free; first layers frozen; slower rate,all free,paid,first lessons,after first lessons,,
 4. Model,family,PCA well sized; shrinkage; DCC + shrinkage; linear; linear autoencoder; attention; VAE; student VAE,attention,paid,stocks per step;loss,measured,"First trainings: attention first, linear second, textbook VAE last; a cheaper VAE beats the linear model, never the plain layer",stocks per step=384; loss=ordinary
 4. Model,latent layer,none; 64; 64 and the weak links they leave; 250 risks,64 and the weak links they leave,paid,memory of old risks;first lessons,measured,"At 3,000 steps, 64 with the weak links or 250 equal no layer. 16 lose much, 64 alone a little",memory of old risks=none; first lessons=none

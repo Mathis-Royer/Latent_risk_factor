@@ -30,3 +30,9 @@ Every 63 days, 500 stocks, the same for all, surprise of the next 63 days ([judg
   worse by as much. Otherwise the reference stays: the simplest wins ties.
 - *What would be too weak to see*: with the spread met in the first trainings (0.002), an effect under 0.0045, about half of what attention itself brings.
 - 2018-2026 was looked at in earlier studies, by other models: not blind.
+
+# Memory in the weights
+
+Written on 27 December 2026, before the runs ([memory.py](memory.py)). A register of old risks (by name) and a memory tied to resemblance ([resemblance.py](../latent/resemblance.py)) add nothing to what the present tells. A third form exists without having been
+built: what a network learned in a crisis stays in its weights. Two trainings on America before 2010, one without the dates of the crisis of 2007-2009, one without as many calm dates, against the three draws that saw everything.
+Expected: without the crisis, the network loses more in the falls of 2011 to 2025 than outside them, and more than the network deprived of calm years. If not, a network needs no crisis to handle one, and the question of memory is closed for links.

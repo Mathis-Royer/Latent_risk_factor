@@ -1,0 +1,11 @@
+data 3331af script 99e65e seconds 5
+95 dates, 2003-01-02 to 2026-07-20; 20 touch a fall. Share of the movements of the next 63 days, %; t: against the same descriptions read in the past two years
+directions added | all dates | t | falls | t
+map of the day, 60 | 29.25 | +40.2 | 33.84 | +24.0
+next 10 movements of two years | 1.19 | -11.9 | 1.17 | -5.3
+by description, recent two years | 1.49 | +0.0 | 1.56 | +0.0
+by description, everything since 1997 | 1.48 | -2.0 | 1.55 | -0.8
+by description, falls | 1.48 | -3.0 | 1.54 | -1.5
+by description, days like today | 1.48 | -3.0 | 1.54 | -1.4
+control: falls, descriptions exchanged | 0.75 | -29.4 | 0.71 | -12.8
+KEY Ten directions added to a map of 60 risks, share of the next 63 days (in falls): next 10 movements of two years 1.19 % (1.17 %), by description, recent two years 1.49 % (1.56 %), by description, everything since 1997 1.48 % (1.55 %), by description, falls 1.48 % (1.54 %), by description, days like today 1.48 % (1.54 %), control: falls, descriptions exchanged 0.75 % (0.71 %)

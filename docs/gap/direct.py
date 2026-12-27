@@ -4,6 +4,7 @@ of the index.
     python docs/gap/direct.py                 # results/gap/direct_<aim>_s<draw>/<row>.npy
     python docs/gap/direct.py walk            # as if lived: learned again before 2014, 2018, 2022, then put end to end
     python docs/gap/direct.py second          # index only: learned before 2005 (three draws); other pulls; longer
+    python docs/gap/direct.py often           # G17: the network of 2005 goes on learning, once a year to once a month
 
 volatility: least volatility of the next 63 days, as in the pilot (draw 0 is that of the pilot, with its
 companies). index: variance + 2 x variance of the distance to the index, starting from it: what tilt.py computes
@@ -40,6 +41,57 @@ def worth(world: World, k: int, s: np.ndarray) -> np.ndarray:
     """Weights of the index; a company of unknown value counts as one of the smallest."""
     w = world.worth(k, s)
     return np.maximum(w, np.quantile(w[w > 0], 0.02))
+
+
+def aim_index(market: Market, world: World, model: Direct, grid: np.ndarray, rng: np.random.Generator,
+              pull: float) -> torch.Tensor:
+    """Error of one step: variance + pull x variance of the distance to the index, over the next 63 days."""
+    dates = rng.choice(grid, DATES, False)
+    ok = [np.flatnonzero(~market.witness[market.members(g)[:TOP]]) for g in dates]
+    who = [rng.choice(x, min(STOCKS, *map(len, ok)), False) for x in ok]
+    i = np.take_along_axis(market.universe[dates], np.stack(who), 1)
+    vol, ahead = money(market, torch.tensor(market.reb[dates], device=DEVICE), torch.tensor(i, device=DEVICE))
+    index = np.stack([worth(world, int(market.reb[g]), c) for g, c in zip(dates, i)])
+    index = torch.tensor(index / index.sum(1, keepdims=True), dtype=torch.float32, device=DEVICE)
+    mine = (ahead * model(market.batch(dates, who), vol, base=index.log())[:, None]).sum(2)
+    return 0.5 * (mine.var(1) + pull * (mine - (ahead * index[:, None]).sum(2)).var(1)).log().mean()
+
+
+def often(market: Market, world: World) -> None:
+    """Same number of steps a year (156) whatever the rhythm: only the freshness of what is learned changes."""
+    rows = world.rows("2004-06-01")
+    for months in (12, 6, 3, 1):
+        for seed in range(3):
+            name = f"{LINKS}/direct_often{months}_s{seed}"
+            if os.path.exists(f"{name}/{rows[-1]}.npy"):
+                continue
+            os.makedirs(name, exist_ok=True)
+            torch.manual_seed(seed)
+            rng, model, t = np.random.default_rng(seed), Direct().to(DEVICE), time.time()
+            model.load_state_dict(torch.load(f"{LINKS}/direct_index2005_s{seed}.pt", map_location=DEVICE,
+                                             weights_only=True))
+            opt, last = torch.optim.AdamW(model.parameters(), 3e-4, weight_decay=1e-3), np.datetime64("2005-01")
+            for k in rows:
+                while last + months <= world.dates[k].astype("datetime64[M]"):
+                    last = last + months
+                    grid = market.grid("1997-01-01", f"{last}-01")
+                    model.train()
+                    for _ in range(13 * months):
+                        loss = aim_index(market, world, model, grid, rng, 2)
+                        opt.zero_grad()
+                        loss.backward()
+                        nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                        opt.step()
+                model.eval()
+                g, s = int(np.searchsorted(market.reb, k)), world.stocks(k)
+                with torch.no_grad():
+                    vol, _ = money(market, torch.tensor([k], device=DEVICE), torch.tensor(s[None], device=DEVICE))
+                    base = torch.tensor(worth(world, k, s), dtype=torch.float32, device=DEVICE).log()[None]
+                    w = model(market.batch(np.array([g]), [np.arange(len(s))]), vol, base=base)
+                w = w[0].cpu().numpy().astype(np.float64)
+                w[w < 5e-4] = 0
+                np.save(f"{name}/{k}.npy", w / w.sum())
+            print(os.path.basename(name), f"{(time.time() - t) / 60:.1f} min", flush=True)
 
 
 def train(market: Market, world: World, job: tuple, path: str) -> None:
@@ -81,6 +133,9 @@ def train(market: Market, world: World, job: tuple, path: str) -> None:
 def main() -> None:
     """Train what is missing, then write the weights at each date of decision."""
     market, world = Market("data/panels/market.npz", DEVICE), World()
+    if sys.argv[-1] == "often":
+        with torch.enable_grad():
+            return often(market, world)
     jobs = {"second": SECOND, "walk": WALK}.get(sys.argv[-1], FIRST)
     for job in jobs:
         name, aim, before = f"direct_{job[0]}", job[1], job[3]

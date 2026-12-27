@@ -4,6 +4,9 @@ Does its better forecast make a better balanced portfolio?,"No: largest fall 25 
 Balanced stocks over 1973-2025 against the index?,"10.3 % a year, volatility 12.5 %, Sharpe 0.51, largest fall 39 %; index 10.7, 15.5, 0.46, 51",up to date (monthly file unchanged),[balance](balance/INDEX.md)
 Can returns be forecast?,"Not from prices alone after costs; accounts add 1.4 % a year, probability 52 % once trials are counted",closed,[signal](signal/INDEX.md)
 Does learning first on invented markets help?,"Lower loss, but these models also learned for longer",**to run again** with equal lengths,archive tag
-How often should a model be trained again?,Quick test only: rules learned before 2010 lose little (transfer.py),**never run**,DVT section 10
+How often should a model be trained again?,Quick test only: rules learned before 2010 lose little (transfer.py),**running** (G17),[gap](gap/INDEX.md)
 Which form of network (first trainings)?,"3,000 steps count more than any architecture; 64 or 250 risks give the map without loss; VAE last; mean of three draws best",up to date,[pilot](pilot/INDEX.md)
 Where does the gap with the S&P 500 come from and can it be closed?,"From the size of companies. A network starting from the index: 13.7 %, volatility 14.6 %, Sharpe 0.85, against 14.2, 17.1, 0.78 (2010-2026); not proven",up to date,[gap](gap/INDEX.md)
+Do options or trend protect better than holding fewer stocks?,"No, 1986-2026: put bought -1.2 points a year at equal volatility, call sold -2 to -3",up to date,[gap](gap/INDEX.md)
+Can tomorrow's giants be held while small?,"92 % of the 20 largest were in the largest tenth ten years before; never selling is what pays",up to date (monthly file unchanged),[gap](gap/INDEX.md)
+Does a map lower the risk left once the market is out?,"By 5 % with 30 stocks, 4 % with 100, 1 % with 300; the same weight for each risk raises it by 19 %",up to date,[gap](gap/INDEX.md)

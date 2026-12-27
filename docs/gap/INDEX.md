@@ -1,6 +1,6 @@
 # The gap with the S&P 500: results
 
-Night of 26 to 27 December 2026. Questions and rules were written before each run: [protocol.md](protocol.md). Unless stated otherwise: the 1,000 most traded American stocks, buying only, 5 % at most per stock, two halves
+26 and 27 December 2026. Questions and rules were written before each run: [protocol.md](protocol.md). Unless stated otherwise: the 1,000 most traded American stocks, buying only, 5 % at most per stock, two halves
 renewed every 60 days, costs and failures counted. "Fall" is the largest one. Intervals are at 95 %. **2014-2026 had been looked at many times: it describes, it proves nothing.**
 
 ## In short
@@ -9,6 +9,8 @@ renewed every 60 days, costs and failures counted. "Fall" is the largest one. In
    it was made before 2014: since then, 0.71 to 0.77 against 0.72. **Learned again every four or five years, they do better than frozen**: 10.5 % a year for 14.6 % of volatility and a fall of 45 % in 2005-2026, against 10.9, 18.9 and 55 % for the index. *It is no merit of the map*: these networks read prices and have none.
 3. **Bonds and gold cut the falls by a third to a half. They do not raise the Sharpe ratio over 1954-2025**: 0.54 against 0.52. The better figures since 2006 owe much to falling rates, then to gold.
 4. **Links help to hold the index with few stocks**, by little once in an account: with some 62 stocks, 2.2 to 2.3 % of distance a year, against 2.5 % with 54 stocks chosen by sectors. PCA is enough for that.
+5. **Neither puts, nor calls sold, nor a trend rule beat simply holding fewer stocks** (1986-2026, real prices of options).
+6. **Giving the same weight to every latent risk raises the risk outside the market by a sixth.** Lowering their sum does help, by 5 % with 30 stocks, 1 % with 300.
 
 ## G1. Where the gap came from (2014-2026)
 | Weights | Return | Volatility | Sharpe |
@@ -129,8 +131,74 @@ Map of 60 risks from the network with 64 risks and weak links, 2010-2026 ([xray.
 - **The effect is old and known**: over 63 years the calm stocks gave the return of the market with a fifth less volatility. It fails when rates rise (1963-1981: 0.13 against 0.16). It gives the network a reason other than luck, and makes it less original.
 - The expectation written before (same Sharpe ratio, larger distance) holds on paper: 6.2 % of distance a year against 4.7 % for the network. [calm.txt](calm.txt), [whole_2006.txt](whole_2006.txt)
 
+## G12. Protections against the market
+Real indices of the Cboe, dividends included, 1986-2026; "gap": points a year above stocks and Treasury bills held in fixed shares at the same volatility.
+| | Return | Volatility | Sharpe | Largest fall | Gap (t) | 2007-09 | 2020 | 2022 |
+|---|---|---|---|---|---|---|---|---|
+| *1986-2026*: American stocks | 11.0 % | 18.1 % | 0.50 | 55 % | | -55 % | -34 % | -25 % |
+| 65 % stocks, 35 % bills | 8.7 % | 11.8 % | 0.51 | 38 % | +0.1 | -38 % | -23 % | -17 % |
+| Put bought each month, 5 % under the price | 7.9 % | 13.5 % | 0.41 | 42 % | -1.2 (-1.4) | -42 % | -12 % | -22 % |
+| Fewer stocks when measured risk is high | 9.4 % | 11.8 % | 0.56 | 32 % | +0.7 (+1.4) | -29 % | -19 % | -18 % |
+| Trend of 200 days (forbidden by the charter) | 8.6 % | 11.7 % | 0.50 | 30 % | 0.0 | -13 % | -19 % | -13 % |
+| *Since September 2008*: American stocks | 12.4 % | 20.0 % | 0.61 | 46 % | | | -34 % | -25 % |
+| Put paid by a call sold | 6.8 % | 12.8 % | 0.47 | 25 % | -1.9 (-1.3) | | -15 % | -17 % |
+| Call sold each month | 6.5 % | 14.4 % | 0.41 | 37 % | -2.9 (-2.1) | | -30 % | -17 % |
+
+- **No usual protection beats holding fewer stocks, with t above 2, as expected.** A bought put works in a crash of a few weeks (2020) and hardly in a fall of a year (2022, 2007-2009): it is bought again each month at a lower price.
+- Selling options is the worst: it gives away the rises and keeps the falls. The best line, fewer stocks when measured risk is high, is not proven either. Refusing the trend rule costs nothing visible over 40 years.
+- *Limits*: one maturity and one distance for the puts; no tax; the indices pay no cost of trading. [shield.txt](shield.txt)
+
+## G13. Several classes of assets: does a model keep them even?
+- **The rule 3 to 1** (stocks, long government bonds, gold, 2006-2026): stocks 56 % on average, 44 to 65 % nine days in ten; bonds 18 to 35 %, gold 10 to 28 %. It follows agitation (link of the share of stocks with their volatility: -0.80), never an opinion.
+- **Networks that learn the shares** lurch from 0 to 100 % of stocks: none in 2004-2007, 99 % in 2009. They were taught on one or two crises and believe in them. Another reason to keep a rule.
+- **The network of stage 1 reading 400 stocks and 12 to 61 funds** (2008-2026, it never saw a bond). Asked for the least movement, it puts 68 % in bonds, 20 % in currencies, 8 % in stocks: nothing asks it for return, so it hides in what does not move. Asked for the most even mix
+  of *risk*, it is steady: stocks 41 to 60 % of the risk, bonds 20 %, gold and raw materials 20 %, currencies 12 %. One real shift: **the share of risk given to bonds went from 23 to 28 % in 2008-2013 to 6 to 12 % since 2023**, once bonds had stopped offsetting stocks (2022); the slide had begun before. It read that in prices alone.
+- *Limit*: the number of funds of each class weighs on these shares; 5 % at most in each asset. [classes_shares.txt](classes_shares.txt), [classes_map.txt](classes_map.txt)
+
+## G14. Holding tomorrow's giants while they are small
+All American shares that can be bought, dead ones included, 48 starts from 1968 to 2015, ten years after:
+| | Mean, market = 1 | Median | Beat the market | Worse than bills | Lose 80 % | Multiply by ten |
+|---|---|---|---|---|---|---|
+| Smallest fifth | 1.14 | 0.80 | 29 % | 43 % | 12 % | 6 % |
+| Middle fifth | 1.15 | 0.99 | 36 % | 33 % | 10 % | 5 % |
+| Largest fifth | 1.08 | 0.95 | 41 % | 27 % | 4 % | 3 % |
+
+- **Giants are not born from the smallest.** Of the 20 largest companies, 92 % were already in the largest tenth ten years before, 74 % twenty years before, 7 % and 24 % were not listed, none was in the smallest half.
+- **What pays is never selling, not betting on size.** Small companies renewed each year: 9.5 % a year in 1978-2025 after 1 % per trade; the same never sold for ten years: 12.4 %; largest tenth never sold: 12.7 %; market: 12.3 %. Small ones that rise do no better (9.8 and 11.8 %).
+- For the smallest fifth, the best 2 % make 18 % of the final money; without them the mean falls from 1.14 to 0.95. Such a bet needs hundreds of lines, which is what an index does. *Limit*: costs of small companies are a guess. [small.txt](small.txt)
+
+## G15. More of the index, and the limit of 5 %
+| 2014-2026, after costs | Return | Volatility | Sharpe | Fall | Distance | Stocks |
+|---|---|---|---|---|---|---|
+| S&P 500 | 13.7 % | 17.1 % | 0.72 | 34 % | | |
+| Network as if lived | 12.0 % | 13.5 % | 0.77 | 27 % | 4.8 % | 367 |
+| A quarter of index beside it | 12.4 % | 14.4 % | 0.75 | 29 % | 3.7 % | 513 |
+| Half | 12.8 % | 15.3 % | 0.74 | 31 % | 2.6 % | 538 |
+| Three quarters | 13.2 % | 16.3 % | 0.73 | 32 % | 1.7 % | 538 |
+
+- **It is a dial, not a gain**: more stocks and a return nearer to the index, for the volatility of the index. The middle never beats both ends, in either half of 2005-2026.
+- *Future winners are not lost*: the network held 26 % in the 20 companies that brought most to the index in 2005-2013 (index 25 %), 23 % in those of 2014-2026 (index 29 %). The computed portfolio held 19 and 17 %.
+- **The limit of 5 % changes nothing** in the computed portfolios (Sharpe ratio within 0.02). Not tested inside the network, which was taught with it. [more.txt](more.txt)
+
+## G16. Once the market is taken out
+Lists of stocks drawn at random among the 500 most traded, 2010-2026, 35 dates, eight lists; volatility of what is left without the market, against the same risk in each stock:
+| Weights | 30 stocks | 100 | 300 |
+|---|---|---|---|
+| Least risk outside the market: PCA | -3.4 % | -1.5 % | -0.3 % |
+| Linear model | **-5.3 %** | -3.5 % | -0.8 % |
+| 64 risks and weak links | **-5.1 %** | **-3.6 %** | -1.2 % |
+| Names of the stocks exchanged | +4.5 % | +3.2 % | +0.9 % |
+| Same weight for each of 30 risks: 64 risks and weak links | | **+19 %** | |
+
+- **The map is useful outside the market, but little, and less and less as stocks are added** (we expected a quarter). Many stocks held evenly have nearly no latent risk without any map.
+- **Giving every risk the same weight increases the risk outside the market by a sixth**: to make a small risk weigh as much as a large one, one must bet on it (140 stocks that count instead of 449 out of 500). The aim should be the least latent risk, not the most even one.
+- The best network does no better than the linear model here. A first version of this test was void (see the script). [outside.txt](outside.txt)
+
+## G17, G18. Running, and memory by resemblance
+G17 (learning again every year, half year, quarter, month) waits for the graphics chip. G18: [resemblance.py](../latent/resemblance.py), reported in the [DVT](../DVT.md), section 2.
+
 ## Limits
 - Company values are missing for 8 to 21 % of the stocks at the dates sampled: they get no weight wherever stocks are weighted by value.
-- Some 170 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Some 210 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.
