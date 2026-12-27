@@ -58,8 +58,9 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
   Sharpe ratio is not proven better. Bonds and gold cut falls by a third to a half, no better Sharpe ratio over 1954-2025.
 - **Earlier studies**: `docs/risknet/INDEX.md`, `docs/balance/INDEX.md` (1973-2025), `docs/signal/INDEX.md` (closed: returns cannot be forecast from prices after costs).
 - **2014-2026 has been looked at many times**: it describes, it proves nothing.
-- **Next**: section 9 (questions) of the DVT; the use of the map in the portfolio; two more draws on the memory of a crisis.
+- **Next**: question 1 of the DVT, section 9: limits on the latent risks of the network that starts from the index; one map for all classes of assets.
 - **One network for risks and weights** (G27): no better than the map followed by a formula. Learning again more often than every four years: nothing (G17).
-- **Campaign** (`docs/campaign/INDEX.md`): seven changes of training or form (China added, equal days, invented or narrow market first, strong awakenings, 768 stocks, a transformer that reads time), none confirmed. The recipe stays; the average of several draws is the steadiest gain.
+- **Campaign** (`docs/campaign/INDEX.md`): seven changes of training or form (China added, equal days, invented or narrow market first, strong awakenings, 768 stocks, a transformer that reads time), none confirmed. The recipe stays. **One single network** (draw 0, 3,000 steps), never an average, by decision of the owner; 9,000 steps are worse, teaching by others no better.
+- **What limits the portfolio** (G28-G32): the volatility of each stock (weighted past, no network) more than the links; at an equal share of the market, more evenness between latent risks changes nothing measurable; bonds and gold lower that share more cheaply than the balanced formula, since 2014 only.
 
 Detailed history: [history/](history/README.md).

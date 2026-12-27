@@ -13,7 +13,8 @@ Usage (from the project root; data once, under a new name so that nothing is ove
     modal volume get --force fvae campaign/studies/ results/risknet/modal/
 
 A job is kind:form:stocks:draw. Kinds: time (60 steps, prints the pace), exam (invented markets, 1,500 steps), real
-(America until the end of 2017, 3,000 steps). A job stops at its time limit whatever happens: at most 1.1 dollars.
+(America until the end of 2017, 3,000 steps), short (the same, 1,000 steps), longer (9,000).
+A job stops at its time limit whatever happens: at most 1.1 dollars.
 """
 
 import modal
@@ -45,7 +46,7 @@ def work(job: str) -> str:
     from src.risknet.data import Market
     from src.risknet.invented import invent
     from src.risknet.model import Config
-    from src.risknet.train import Lesson, Recipe, fit
+    from src.risknet.train import Lesson, Recipe, fit, load
     kind, form, stocks, seed = job.split(":")
     if kind == "campaign":  # the same script as on the laptop, its files in the volume
         begin, here = time.time(), f"{REMOTE}/results/risknet/campaign"
@@ -74,11 +75,17 @@ def work(job: str) -> str:
     else:
         places = [Market("/vol/campaign/market.npz", "cuda")]
         dates = [places[0].grid("1997-01-01", "2018-01-01")]
-    steps = {"time": 60, "exam": 1500, "real": 3000}[kind]
+    steps = {"time": 60, "exam": 1500, "real": 3000, "short": 1000, "longer": 9000}[kind]
+    recipe = Recipe(steps=steps, dates=16 if form == "wide16" else 8, stocks=int(stocks),
+                    ahead=126 if form == "ahead126" else 63)
+    if form == "ahead126":  # nothing of 2018 in the target
+        dates = [places[0].grid("1997-01-01", "2018-01-01", horizon=126)]
+    count = {"short": 4, "real": 3}.get(kind, 0) if form == "taught" else 0
+    teachers = [load(f"/vol/campaign/out/ref_s{s}/model.pt", "cuda") for s in range(count)] or None
     lessons = [Lesson(steps, [(m, d, 1 / len(places)) for m, d in zip(places, dates)])]
     ready = time.time()
-    fit(places[0], cfg, dates[0], Recipe(steps=steps, dates=8, stocks=int(stocks)), int(seed), start,
-        "/tmp/time" if kind == "time" else out, lessons=lessons)
+    fit(places[0], cfg, dates[0], recipe, int(seed), start,
+        "/tmp/time" if kind == "time" else out, lessons=lessons, teachers=teachers)
     volume.commit()
     return (f"{job}: data {ready - begin:.0f} s, {steps} steps in {(time.time() - ready) / 60:.1f} min, "
             f"memory {torch.cuda.max_memory_allocated() / 2 ** 30:.1f} GB")

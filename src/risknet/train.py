@@ -10,8 +10,9 @@ from typing import Any
 import numpy as np
 import torch
 
-from src.risknet.data import Market
-from src.risknet.model import Cleaner, Config, RiskNet, build, fixed_kernels, gaussian_loss, student_bound
+from src.risknet.data import HORIZON, Batch, Market
+from src.risknet.model import (Cleaner, Config, RiskNet, build, fixed_kernels, gaussian_loss, linalg_device,
+                               student_bound)
 
 Model = RiskNet | Cleaner
 
@@ -29,6 +30,7 @@ class Recipe:
     top: int = 0  # learn from the most traded stocks only; 0 = all
     after: int = 0  # 0: learn from the days that follow; else from hidden days, this many days being seen after them
     few: int = 1  # learn from one company in `few`
+    ahead: int = HORIZON  # days of the target; the grid must end that long before the years judged
     even: bool = False  # every day of the target counts the same, however agitated
 
 
@@ -43,7 +45,7 @@ class Lesson:
 
 def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int, start: dict[str, Any] | None = None,
         folder: str | None = None, watch: np.ndarray | None = None,
-        lessons: list[Lesson] | None = None) -> Model:
+        lessons: list[Lesson] | None = None, teachers: list[Model] | None = None) -> Model:
     """
     Train one model.
 
@@ -58,6 +60,8 @@ def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int
         companies on the learning dates
     :param lessons (list[Lesson] | None): First lessons, in order; what is left of the steps goes to the last one. The
         length and the learning rate stay those of the recipe. None = `market` and `grid` from end to end
+
+    :param teachers (list[Model] | None): Networks whose mean table of links makes half of the loss
 
     :return model (Model): Averaged weights, evaluation mode
     """
@@ -89,10 +93,14 @@ def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int
         for group, rate in zip(opt.param_groups, (recipe.rate_heads, recipe.rate_body)):
             group["lr"] = rate * min(1, i / 100) * 0.5 * (1 + math.cos(math.pi * i / recipe.steps))
         model.train()
+        place.ahead = recipe.ahead
         b = place.draw(dates, recipe.dates, recipe.stocks, rng, now.top, recipe.after, recipe.few)
+        place.ahead = HORIZON
         out = model(b, sample=True)
         error = gaussian_loss(out.C, b.y).mean()
         loss = gaussian_loss(out.C, b.y, even=True).mean() if recipe.even else error
+        if teachers:
+            loss = (loss + gaussian_loss(out.C, _lesson(teachers, b)).mean()) / 2
         if cfg.sample:
             loss = loss + cfg.kl_weight * out.kl.sum(1).mean() / (b.y.shape[1] * b.y.shape[2])
         if cfg.student:
@@ -115,6 +123,15 @@ def fit(market: Market, cfg: Config, grid: np.ndarray, recipe: Recipe, seed: int
         torch.save({"model": mean.state_dict(), "cfg": asdict(cfg), "recipe": asdict(recipe), "seed": seed},
                    os.path.join(folder, "model.pt"))
     return mean
+
+
+@torch.no_grad()
+def _lesson(teachers: list[Model], b: Batch) -> torch.Tensor:
+    """Made-up returns, as many days as stocks, whose correlations are exactly the mean of those of the teachers."""
+    seen = fixed_kernels(b, teachers[0].cfg.scales)
+    C = torch.stack([t(b, seen=seen).C for t in teachers]).mean(0)
+    low = torch.linalg.cholesky(C.to(linalg_device(C)).double()).float().to(C.device)
+    return low.transpose(1, 2) * C.shape[1] ** 0.5
 
 
 def load(path: str, device: str = "cpu") -> Model:

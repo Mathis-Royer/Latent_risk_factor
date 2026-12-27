@@ -29,12 +29,12 @@ reveal, then build a portfolio whose own map is even.** We do not forecast which
 | | Hypothesis | What would refute it | State |
 |---|---|---|---|
 | H1 | The map is real: the risks drawn at a date exist on days, and among companies, that did not serve to draw it | No better than a map drawn from shuffled returns | **Shown** (section 2): 53 of 60 risks for the best network, 34 once industries are removed; shuffled: 0 |
-| H2 | A deep model draws a better map than the best simple method | Difference of error not below zero, or lost in the other market | **Shown for the map**: 53 real risks against 43, three draws, 28 dates of 28; for links as well, China included. Rivals still to be strengthened |
+| H2 | A deep model draws a better map than the best simple method | Difference of error not below zero, or lost in the other market | **Shown for the map**, by a count (53 real risks against 43) and by a fairer measure (24.0 % of the moves of other companies told, against 20.9 %), 28 dates of 28; for links as well, China included. **Not shown for the portfolio**: with the links of the linear model its volatility is the same |
 | H3 | A model can keep the memory of risks asleep, and it helps when they wake | No gain in the falls that follow | **Refuted in the form tried**: a register of risks two to ten years old adds no more than a few more risks of the present, falls included |
-| H4 | An even map means smaller losses, at equal volatility | No better than equal weights, or than a map whose axes are drawn at random | **Not shown, with any of our models**: the market is 97 % of the risk. **Reopened**: these tests left the market apart and forgot the second half of the aim, a small total risk. With both, the result depends less on the state of the market, mostly thanks to the small total risk; what balance adds is small and not proven (2010-2026). Section 4 |
+| H4 | An even map means smaller losses, at equal volatility | No better than equal weights, or than a map whose axes are drawn at random | **Not shown, with any of our models**: the market is 97 % of the risk. **Reopened**: these tests left the market apart and forgot the second half of the aim, a small total risk. With both, the result depends less on the state of the market. At an equal share of the market, asking for more evenness between latent risks changes nothing measurable (2005-2026, 2010-2026). Section 4 |
 | H5 | Moving between stocks, bonds and cash limits the great falls | No better than a fixed mix of the same average shares | Falls cut by a third to a half, **but no better Sharpe ratio over 1954-2025**; better than a fixed mix in 1996-2026, not over 1954-2025: section 5 |
 
-H4 is the heart of the project. Evenness *between latent risks only* fails, for a reason now measured: **latent risks are real, but small beside the market**. Evenness *with the market among the risks* is the lead to follow. So the question has become: *what is a true map good for?* To say what one holds, to follow the index with fewer stocks, and to lower the risk outside the market of a short list (5 % with 30 stocks, 1 % with 300). What brought us nearer to the S&P 500 is
+H4 is the heart of the project. Evenness *between latent risks only* fails, for a reason now measured: **latent risks are real, but small beside the market**. What works is a *budget of market*: a balance between the market and all the rest; spreading that rest more evenly among latent risks adds nothing that we can measure. So the question has become: *what is a true map good for?* To say what one holds, to follow the index with fewer stocks, and to lower the risk outside the market of a short list (5 % with 30 stocks, 1 % with 300). What brought us nearer to the S&P 500 is
 a network that starts from its weights and has no map (section 4). The project thus has two results that do not yet meet.
 
 ## 2. Definitions, and what is known of them
@@ -51,6 +51,8 @@ the company, which holding many stocks dilutes.
 - **Link**: correlation of the daily returns of two stocks. 1: always together; 0: unrelated. Map and strengths give all the links; the
   opposite is not true, since **the axes can be turned without changing any link**. Two maps can thus describe the same market. A
   fixed rule chooses the axes: each risk touches as few stocks as possible (varimax).
+- **Volatility**: usual size of the moves of one stock. **A link does not contain it, on purpose**: two calm stocks and two agitated ones can have the same link of 0.5. The risk of holding both needs the two: *link x volatility of the one x volatility of the other* (their covariance). The network forecasts the links;
+  the volatilities are forecast apart, by a weighted sum of past variances, and joined in the portfolio (section 4).
 - **Latent risk**: everything the model finds is latent; names come afterwards.
 
 **Are the risks real, and are they more than industries?** [identity.py](latent/identity.py), [beyond.py](latent/beyond.py): 28 dates from 2010 to 2026, 1,000 most traded American stocks. A map of 60 risks is drawn, then the companies are cut
@@ -74,7 +76,19 @@ in two at random. A risk is *seen again* if the two halves, each alone, tell the
   real estate); the home (tools, paint, pools, builders); speculative technology (quantum computers, air taxis, artificial intelligence); China; bitcoin miners.
 - *Limits*: most of the 60 have a name that a reader finds at once; "unknown" means absent from 49 industries and the usual styles, not mysterious. Industries are those of today. In the third column the networks have read all the
   stocks before the cut, which favours them; the first is fair to all.
-- *Axes*: turned so that each risk touches few stocks (varimax), they are found again more often than in the order of PCA (25 against 16).
+- *Axes*: turned so that each risk touches few stocks (varimax), risks drawn twice, on two halves apart, agree more often than in the order of PCA (25 against 16). This concerns the third column only.
+
+**Is this count the right judge? Not alone.** Five objections: 60 is our choice; a tiny risk counts as much as a large one; two risks nearly alike count twice; a risk asleep during the 126 days is refused by construction; the axes can be turned without changing any link, so that "a risk" is partly a convention.
+[share.py](latent/share.py) asks a question free of the first two and of the last: *read the risks on half of the companies, over the next 126 days: which share of the moves of the other half do they tell?* Same dates and stocks, market removed:
+| Map | Share told | Once industries and styles are removed as well |
+|---|---|---|
+| PCA at its best (30 risks) | 20.9 % | 1.7 % |
+| Linear model (30 risks) | 21.8 % | 2.0 % |
+| Attention, 1,000 steps (60 risks, mean of three draws) | 22.6 % | 2.4 % |
+| **Attention, 3,000 steps** (60 risks, mean of three draws) | **24.0 %** | **3.3 %** |
+| Names of the stocks exchanged | 0 % | 0 % |
+
+**The network stays first, on 28 dates of 28, but the lead is smaller than the count suggests**: 3 points more than PCA, not "a quarter more". With 15 risks all maps are within 1.6 points: the lead comes from weak risks. Beyond industries the network tells twice as much as PCA, of a small thing. *Limits*: the best number of risks is read on the dates judged, for every map; the size of each map is fitted on days that PCA has already used, which may cost it a little. *Still open*: neither measure sees risks asleep.
 
 **Three kinds of risks found.** Asking every risk to exist in the following months would throw away 2008. Dropping every check would keep every accident.
 | Kind | Condition |
@@ -208,6 +222,9 @@ three years (link of 0.4), and new groups of six months are missed by all.
 
 **Freshness.** Links three months old lose 5 % of their value, a year old 14 % (500 stocks, 2005-2026): they are measured again each month.
 
+**Volatility of each stock.** Forecast apart, by a weighted sum of its past variances, from the last days to the last years. It matters more than the links, 1.5 to 2 times: known perfectly it would lower the volatility of the portfolio by 20 %, perfect links by 10 % (70 dates, 2010-2026, 500 stocks; the two ceilings are not strictly comparable). The weighted
+sum already lowers it by 4 % against the past year, more than the step from the linear model to the network, and a network does no better ([G28, G29](gap/INDEX.md)).
+
 **What is learned, in order.** (a) *First lessons, optional, tested on equal terms*: invented markets where we know the answer, known groups, or both. Not tried yet at equal length: factor D of section 10. (b) *Real stocks without any label.* (c) *Check on known groups*, as combinations.
 
 **Portfolio.** With *x* the weights, each multiplied by the volatility of its stock, the weight of risk *k* is `(B'x)(k)² · s(k)`; the market is shown beside them. **Saved at each training and
@@ -260,7 +277,17 @@ spreads what is left, the second keeps it small. *Latent* means every common ris
 | Small total risk only, with bonds and gold | +0.4 | +2.9 | +1.4 |
 | **Balanced, with bonds and gold** | **+1.4** | **+2.6** | **+1.7** |
 
-Worst year -3 % (index -18 %), return 11.0 % for 12.7 % of volatility (14.2 and 17.1 %), Sharpe ratio 0.77 against 0.78. **Two thirds of the calm come from the small total risk; balance adds the rest, since 2014 only** (nothing in 2005-2013, with the links of the linear model). The map counts, at the edge of proof: given the latent risks of other stocks, the same rule loses 0.18 of Sharpe ratio (95 %: -0.02 to +0.34). *Not explained*: least movement falls by 58 % in 2008 in the first test above (random lists, no costs) and by 35 % here (500 most traded), so that the two tests cannot be compared.
+Worst year -3 % (index -18 %), return 11.0 % for 12.7 % of volatility (14.2 and 17.1 %), Sharpe ratio 0.77 against 0.78. **With this first rule two thirds of the calm come from the small total risk; balance adds the rest, since 2014 only** (nothing in 2005-2013, with the links of the linear model). Given the latent risks of other stocks, the same rule loses 0.18 of Sharpe ratio (95 %: -0.02 to +0.34), but it also trades twice as much: this does not isolate the map. *Not explained*: least movement falls by 58 % in 2008 in the first test above (random lists, no costs) and by 35 % here (500 most traded), so that the two tests cannot be compared.
+
+**Where does the calm come from? Mostly from the share of the market.** ([G30](gap/INDEX.md), same accounts, new volatility.) The formula is compared with a rule that does not ask for evenness and only brings the share of the market to the same level:
+| | Sharpe, 2005-2026 (linear links) | 13 quarters of loss | Sharpe, 2010-2026 (network) | 6 quarters of loss | Market among the risks |
+|---|---|---|---|---|---|
+| Formula | 0.56 | -3.4 | 0.76 | -3.5 | 74 %, 64 % |
+| **Evenness not asked, same share of the market** | 0.54 | -3.5 | 0.76 | -3.1 | 75 %, 64 % |
+| Neither | 0.56 | -4.6 | 0.72 | -6.0 | 93 %, 90 % |
+
+The two first lines cannot be told apart. *This does not refute the aim*: a budget of market is a balance, between the market and the rest. It says that pushing the evenness of the rest further is neutral. *Limit*: once the share of the market is fixed, the rest is already fairly even by itself (3.6 risks count, 4.1 when asked, 1.7 with neither): the test cannot credit the one without the other. The gain in falls is recent: nearly nothing in 2005-2013 (-4.2 to -3.9), large since 2014. The balance built lasts: 64 % of market when built, 56 % three months later (network); 74 and 60 % (linear).
+*Consequence*: the market is best balanced by assets that do not follow it, not by odd stocks (section 5).
 
 **How many stocks, and which weights?** ([G23, G24](gap/INDEX.md), same accounts.) Latent risks are of very different width: 9 companies that count in the narrowest fifth, 91 in the broadest, and narrow ones last as well. Balance alone would hold each risk through five companies, with 94 % of the money in ten stocks (Sharpe ratio 0.54). A flat limit repairs this but takes the place
 of the model: at 2 % per stock, 94 % of the money sits at the limit. **Kept: a price on the risk of the companies themselves**, least *log variance - entropy of the shares + 0.5 x log(sum of the squared own risks)*, under the limit of 5 % of the charter. Each stock has its own weight; 136 are held, 70 count, the ten largest make 26 %, each risk is held through 47 companies, and the
@@ -290,7 +317,7 @@ instead ([gap study](gap/INDEX.md)), a network reads prices and the weights of t
 | *S&P 500, 2014-2026* | 13.7 % | 17.1 % | 0.72 | 34 % |
 | **As if lived, 2014-2026** | **12.0 %** | **13.5 %** | **0.77** | **27 %** |
 
-The volatility is lower in every period and every draw; the gain of Sharpe ratio is not proven: the interval of the account as if lived, +0.01 to +0.18, does not survive some 170 settings tried. Learning again every four or five years helps in the three draws. The second use of links: some 62 stocks follow the index at 2.2 to 2.3 % a year, against 2.5 % for 54 chosen by sectors; there, PCA is
+The volatility is lower in every period and every draw; the gain of Sharpe ratio is not proven: the interval of the account as if lived, +0.01 to +0.18, does not survive the number of settings tried (some 310). Learning again every four or five years helps in the three draws. The second use of links: some 62 stocks follow the index at 2.2 to 2.3 % a year, against 2.5 % for 54 chosen by sectors; there, PCA is
 as good as a network. This network lowers its share of the market, and carries more latent risk than the index, not less. Since 2014 it leaves 1.7 points of return a year to the index.
 
 ## 5. Stage 2: stocks, government bonds, gold
@@ -313,6 +340,8 @@ as good as a network. This network lowers its share of the market, and carries m
 | American stocks, 1954-2025 | 11.4 % | 15.1 % | 0.52 | 50 % |
 | The same with bonds, and gold from 1975, 3 to 1 | 8.4 % | 8.0 % | 0.54 | 27 % |
 
+- **Which stocks go with them?** ([G31](gap/INDEX.md)) At 2 parts of stocks to 1 and 1, 2006-2026, Sharpe ratio: S&P 500 0.86, balanced formula 0.79, **network that starts from the index 0.95** (2010-2026: 0.96, 0.88, 1.04). For an equal loss in falls the index with more bonds and gold beats the balanced formula: they remove the market more cheaply than a choice of stocks. This holds since 2014; before, the formula was ahead (1.01 against 0.88 in 2006-2013).
+  *One exception, 2022*, when bonds fell with stocks: the mixes made of the index lost 16 to 17 %, those of the formula 2 to 9 %. That year stands alone: in the 11 other quarters since 1968 when stocks lost 5 % and bonds fell too, calm stocks gave nothing beyond their smaller link with the market (-0.2 point, [G32](gap/INDEX.md)).
 - **What holds over 72 years is the size of the falls, not the Sharpe ratio.** When rates rose (1954-1981) the mix did worse than stocks: 0.25 against 0.41. The good years since 2006 come from falling rates, then from gold.
 - Following risk day by day beats fixed shares of the same average in 1996-2026 (0.66 against 0.58), not over 1954-2025; a small network does no more than a rule: with 16 great falls in a century there is little to learn. **We keep a rule, not a network.**
 - **Usual protections do no better than fewer stocks** ([G12](gap/INDEX.md), real prices of options, 1986-2026): a put bought each month loses 1.2 points a year against stocks and bills at the same volatility, a call sold 2 to 3 points; a trend rule, which the charter forbids, gains nothing. The market pays because it cannot be
@@ -501,12 +530,12 @@ From the most general to the most particular.
 
 | | Question | What we know | Next | Cost |
 |---|---|---|---|---|
-| 1 | **Does balance with the market among the risks hold?** | Loses 5 points less than the index in falls (2010-2026, equal volatility), two thirds of it by the small total risk. Against the same rule with the latent risks of other stocks: +0.18 of Sharpe ratio (-0.02 to +0.34) | Three draws of the network; learned as if lived since 2005; the network that starts from the index taught this aim, so that the two halves of the project meet at last | Nights |
+| 1 | **What is the map for, once the market is balanced by other assets?** | The calm comes mostly from the share of the market; more evenness between latent risks changes nothing measurable (G30). Bonds and gold lower that share more cheaply (G31); calm stocks are no shelter of their own when bonds fail (G32) | Two uses left: limits on the latent risks of the network that starts from the index, whose share grew to 8 to 11 % of the variance since 2024; one map for all classes of assets, so that a risk shared by stocks, bonds and gold (interest rates) is counted once | Free, then cents |
 | 1a | **What is a steady result, in figures?** | The charter asks for it, but section 8 decides on volatility, falls and the Sharpe ratio: no measure of steadiness was fixed before the tests | Proposed: loss in the quarters when stocks lose 5 %, at equal volatility, and variance shared with the index; the Sharpe ratio must not be lower than that of the same mix made of the index by more than a margin set by the owner | Decision |
 | 1b | **Is the network that starts from the index better than buying calm stocks?** | On paper, no: the calmest fifth has the same Sharpe ratio (0.78 against 0.77, 2005-2026), and the return of the market with a fifth less volatility since 1963. In the same account after costs, yes: 0.65 against 0.56, not proven ([G11](gap/INDEX.md)) | Find what makes the gap (neither the limit nor the costs: the speed of renewal, or the stocks chosen from); the real funds of calm stocks (USMV, SPLV), after costs | Free |
 | 1c | One model for risks and weights? | **No gain** (G27, three draws, 2010-2026): Sharpe ratio 0.74 against 0.71 for map then formula (-0.06 to +0.12), more lost in falls (-4.4 against -3.1). Its better links come only from 1,000 more steps on the 500 stocks held: a control without any portfolio does as well (138 against 137) | The two pieces stay. The map is to be taught again on the stocks to be held | - |
 | 2 | **Which shares for stage 2?** | Falls cut by a third to a half, Sharpe ratio unchanged over 72 years; bonds fail when rates rise; options and trend do no better than fewer stocks | A choice of the owner, not a measurement: how much fall is acceptable? A second and a third market in place of part of the bonds | Free |
-| 3 | **How far can the network go?** | A quarter more real risks than PCA in America, a third in China. Seven changes of training or form tried on 27 December, none confirmed ([campaign](campaign/INDEX.md)): small changes of recipe do not pay | Average of several draws, the steadiest gain so far (-18.9 against -16.9 in America); no other variant before the use of the map is settled | Cents |
+| 3 | **How far can the network go?** | A quarter more real risks than PCA in America, a third in China. Seven changes of training or form tried on 27 December, none confirmed ([campaign](campaign/INDEX.md)): small changes of recipe do not pay | Closed until the use of the map is settled: longer training learns by heart, one network taught by others does no better, and the average of several is not wanted and hardly useful | - |
 | 3b | A transformer that also reads time? | The network kept is already a small transformer *between stocks*. A variant that reads twenty quarters of each stock **failed its exam** on invented markets: -0.06 when sleeping groups wake, where remembering them is worth 3.5 to whoever knows the true groups ([campaign](campaign/INDEX.md)) | Closed for this design. A larger one is not tried: 117 separate quarters | - |
 | 4 | **Memory of rare and strong risks** | For links, a register by name, a library, a memory by resemblance add nothing to the present. For the *size of the worst loss*, past episodes replayed on the portfolio add a little to its volatility, but neither long memory nor strong episodes are shown to be the reason ([G21](gap/INDEX.md)) | Strong awakenings taught in half of the steps: perhaps better in the fall of 2020, not in 2022, worse overall ([campaign](campaign/INDEX.md)): dropped. Left: a ceiling on the loss in each replayed episode | Night |
 | 4b | **Hold more of the index? Tomorrow's giants?** | More of the index is a dial, not a gain. 92 % of the 20 giants were in the largest tenth ten years before; small companies renewed each year lose 3 points a year to small companies never sold ([G14, G15](gap/INDEX.md)) | Selling less: a network taught to keep what it holds | Night |
@@ -550,11 +579,11 @@ case that only buys (America only, with few of the companies that died).
 | **Attention, 3,000 steps, three draws** | **-11 to -15** | **-15 to -17** | **-8 to -12** | **52 to 53** | **27 to 29** |
 | 64 risks and weak links, 3,000 steps | -13 | -16 | -12 | 52 | 28 |
 
-1. **Attention first, then length of training**: attention brings 8 to 11, three times more steps 5 more, no other variant anything sure. Longer than 3,000 steps is not tested. A network three times wider is not better.
+1. **Attention first, then length of training**: attention brings 8 to 11, three times more steps 5 more, no other variant anything sure. **Longer is worse**: 9,000 steps lose 3.4 (luck allows 1.95), most of all, relative to the lead, on companies never met ([campaign](campaign/INDEX.md)). A network three times wider is not better.
 2. **The map comes out of the model.** 64 risks with the weak links kept beside them, or 250 risks, are as good as a network without any layer of risks. Read in the layer itself, the map holds 54 real risks of 60, against 52 when it is drawn from the links of the same model ([layer.py](latent/layer.py)). *What this layer is*: the main directions of links that the network has first corrected, each with a learned strength; a PCA on better links, not another kind of risk. *Kept as the model of stage 1*: 64 risks and weak links.
 3. **The VAE is dropped.** The charge on information is what kills its risks; the lower the charge, the closer it comes to the plain layer, which it was never shown to beat (1,000 steps only).
 4. **Dropped as well, being no better than plain attention**: library of the past, hidden days. 16 risks are too few, for a map as for the forecast.
-5. **The average of three networks** beats the average draw on 2010-2013 (-14.8 against -13.0) and each of them on 2014-2026 (-19 against -15 to -17).
+5. **The average of three networks** beats the average draw on 2010-2013 (-14.8 against -13.0) and each of them on 2014-2026 (-19 against -15 to -17). **It is not kept: the final model is one network.** The average only removes errors of training that differ from one draw to the next, and in use it adds almost nothing (24.2 % of moves told, against 24.0 %). Teaching one network with the average of others, more dates at each step, a longer target: none does better than plain training.
 6. **The map does not hang on luck**: two draws share 48 risks of 60. 40 to 42 are found again in the map drawn 240 days later, 39 for PCA, 29 for the linear model ([same.py](latent/same.py)).
 
 **What the campaign answered** ([results](campaign/INDEX.md), 27 December): networks learned until 2017, since the file holds no Chinese stock before 2009; decided on 2018-2021 in America and China, 500 stocks, against four draws of the reference.
@@ -568,7 +597,7 @@ case that only buys (America only, with few of the companies that died).
 | | Strong awakenings taught in half of the steps | Perhaps better in the fall of 2020, worse overall |
 | | 768 stocks at each step | Nothing in America, unstable in China |
 
-**The reference stays.** Its recipe is no longer the place to look for gains; the average of several draws is (-18.9 against -16.9 in America).
+**The reference stays.** Its recipe is no longer the place to look for gains. **The model of stage 1 is one network, 3,000 steps, draw 0**, a number fixed in advance; other draws measure luck and are not used.
 
 **How.** The same data, dates and stocks for all. Four choices in eight runs give each main effect free of any pair [8], four draws of the reference give the noise. That noise was too small: other recipes are less steady than the reference, and one failed run made two false or doubtful adoptions. A choice adopted this way is now always checked with three draws of its own.
 No genetic search: with some 117 separate quarters of history it would mostly find luck [7].
@@ -596,20 +625,20 @@ real orders. Interactive Brokers fits best for several markets.
 | Industry risks stable above 0.90, styles with half-lives of 25 months | **No source found** | Measured: the first five risks keep 79 % of their size after a year, the next five 57 % |
 | Prices to discover, accounts to interpret | **Kept** | Section 3 |
 | The VAE finds the number of risks by itself, about 80 | **Refuted** | The textbook VAE keeps 2 risks of 64 and comes last. With a charge on information 200 times lower it beats the linear model, never the same network without that charge |
-| Same contribution from each risk, so large bets on weak risks | **Possible, benefit not shown** | Buying only, one can be even on 30 risks. Useless when the market is left apart; with the market among the risks and a small total, steadier than the index, balance itself adding little: section 4 |
+| Same contribution from each risk, so large bets on weak risks | **Possible, benefit not shown** | Buying only, one can be even on 30 risks. Useless when the market is left apart; with the market among the risks and a small total, steadier than the index, mostly thanks to the smaller share of the market: section 4 |
 | Diversify between risks, and between stocks in each risk | **Kept** | |
 | Model of risk and opinion on returns kept apart | **Kept** | |
 | Complexity must earn its place | **Kept** | Charter, rule 7 |
 
 ## 12. What may be wrong, and references
 **Threats to what is written here**
-- *Same years seen many times*: about 845 trials are registered, most on 2003-2026.
+- *Same years seen many times*: about 883 trials are registered, most on 2003-2026.
 - *Missing companies*: nearly none of those that died before 2008, 59 % of the failures since 2014. Falls are underestimated.
 - *Short lists look safer than they are*: with few stocks, a failure weighs more, and these failures are the ones missing.
 - *Few crises*: seven falls since 2008. No statement on rare risks can be statistically strong; invented markets help to reject a model, not to prove one.
 - *Invented markets* are ours: neat blocks, one market, known tails.
 - *The market removed* is the mean of the stocks: whatever moves all of them is called market, perhaps wrongly.
-- *One judge*: the agent writes the code, the tests and this text. Six other agents reviewed it, the last two on 27 December 2026, and found about forty faults, corrected here or listed in section 9.
+- *One judge*: the agent writes the code, the tests and this text. Seven other agents reviewed it, the last on 27 December 2026, and found about fifty faults, corrected here or listed in section 9.
 
 **References** (read in full or in the relevant part, unless marked *a*: abstract only)
 1. Fortin, Gagliardini, Scaillet, [number of common factors in short windows](https://arxiv.org/abs/2210.16042).

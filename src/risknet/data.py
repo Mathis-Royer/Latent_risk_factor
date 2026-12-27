@@ -49,6 +49,7 @@ class Market:
             self.ret, night = z["ret"], z["night"]
             self.price, self.dollars, self.span = z["price"], z["dollars"], z["span"]
         self.device, self.T = device, len(self.dates)
+        self.ahead = HORIZON  # days of the target; training may ask for more (see Recipe.ahead)
         # A fixed scramble of the company number: the same companies are held out in every run.
         self.witness = (self.permno * 2654435761 % 2 ** 32 % held_out == 0) if held_out else self.permno < 0
         self.last = self.T - 1 - np.isfinite(self.ret[::-1]).argmax(0)
@@ -187,7 +188,7 @@ class Market:
         i = torch.tensor(np.take_along_axis(self.universe[grid], np.stack(stocks), 1), device=self.device)
         shift = HORIZON + after if after else 0
         rows = ks[:, None] + shift + torch.arange(LONG, device=self.device)
-        ahead = (ks[:, None] + LONG + torch.arange(HORIZON, device=self.device)).clamp(max=len(self.r) - 1)
+        ahead = (ks[:, None] + LONG + torch.arange(self.ahead, device=self.device)).clamp(max=len(self.r) - 1)
         y = self.r[ahead[:, :, None], i[:, None]]
         y = (y / (y.pow(2).sum(1, keepdim=True) / (y != 0).sum(1, keepdim=True).clamp(min=21)).sqrt()
              .clamp(min=1e-4)).clamp(-5, 5)

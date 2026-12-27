@@ -1,0 +1,33 @@
+data 3331af script 9ae80d seconds 100
+28 dates, 2010-01-21 to 2026-02-27; share told of the next 126 days of other companies, %
+map | market removed, risks: 15, 30, 60, 120, 240 | industries and styles removed as well: 15, 30, 60, 120, 240 | lists of 30 stocks, rank link
+pca | 19.1 20.9 20.3 16.2 4.9 | 1.2 1.7 1.2 -1.6 -9.5 | 0.279
+pca fading | 19.5 20.3 19.1 14.1 -2.2 | 1.3 1.2 -0.1 -5.0 -20.8 | 0.278
+pca two years | 18.8 19.5 18.0 12.1 -7.5 | 1.1 0.9 -0.9 -6.9 -27.0 | 0.262
+linear | 20.1 21.8 20.8 16.0 0.6 | 1.4 2.0 1.2 -2.6 -13.5 | 0.295
+attention | 20.1 22.2 22.6 18.7 5.7 | 1.4 2.2 2.4 -0.3 -8.3 | 0.325
+attention_s1 | 19.9 21.9 22.0 17.8 4.7 | 1.4 2.1 2.1 -0.8 -8.6 | 0.278
+attention_s2 | 20.3 22.6 23.1 19.4 7.0 | 1.4 2.4 2.7 0.4 -6.8 | 0.267
+risks250 | 20.4 22.5 22.5 17.5 8.0 | 1.5 2.3 2.1 -0.8 -4.9 | 0.281
+attentionlong | 19.4 22.5 24.0 21.8 14.8 | 1.2 2.3 3.3 3.1 0.9 | 0.297
+attentionlong_s1 | 19.5 22.6 23.9 21.3 15.0 | 1.1 2.2 3.2 2.7 0.7 | 0.307
+attentionlong_s2 | 19.9 22.8 24.1 21.6 14.6 | 1.3 2.4 3.4 3.0 0.8 | 0.319
+attentionlong_mean | 19.9 22.9 24.2 21.8 14.9 | 1.2 2.3 3.4 3.0 0.9 | 0.317
+risks250long | 19.9 22.8 24.0 20.7 14.0 | 1.3 2.4 3.2 2.0 -0.3 | 0.284
+risks64linkslong | 19.8 22.7 23.8 20.7 14.2 | 1.3 2.4 3.2 2.3 0.0 | 0.253
+widelong | 19.7 22.6 23.7 21.6 14.7 | 1.3 2.3 3.2 3.0 0.9 | 0.284
+names exchanged | 0.0 0.0 0.0 0.0 0.0 | -0.0 0.0 0.0 -0.0 0.0 | 0.001
+less the best rival, itself at its best size: pca with 30, pca with 30
+linear | 30 risks: +0.9 (t +11.0, better on 28 of 28) | 30 risks: +0.3 (t +7.3, better on 26 of 28)
+attention | 60 risks: +1.6 (t +13.3, better on 28 of 28) | 60 risks: +0.7 (t +6.6, better on 25 of 28)
+attention_s1 | 60 risks: +1.1 (t +8.0, better on 28 of 28) | 30 risks: +0.4 (t +8.5, better on 27 of 28)
+attention_s2 | 60 risks: +2.2 (t +16.9, better on 28 of 28) | 60 risks: +1.0 (t +9.5, better on 28 of 28)
+risks250 | 30 risks: +1.6 (t +22.8, better on 28 of 28) | 30 risks: +0.6 (t +14.1, better on 28 of 28)
+attentionlong | 60 risks: +3.0 (t +24.8, better on 28 of 28) | 60 risks: +1.6 (t +16.4, better on 28 of 28)
+attentionlong_s1 | 60 risks: +3.0 (t +22.0, better on 28 of 28) | 60 risks: +1.5 (t +15.4, better on 28 of 28)
+attentionlong_s2 | 60 risks: +3.2 (t +24.6, better on 28 of 28) | 60 risks: +1.7 (t +16.4, better on 28 of 28)
+attentionlong_mean | 60 risks: +3.3 (t +25.3, better on 28 of 28) | 60 risks: +1.7 (t +15.9, better on 28 of 28)
+risks250long | 60 risks: +3.0 (t +24.2, better on 28 of 28) | 60 risks: +1.5 (t +13.3, better on 28 of 28)
+risks64linkslong | 60 risks: +2.9 (t +25.7, better on 28 of 28) | 60 risks: +1.5 (t +15.5, better on 28 of 28)
+widelong | 60 risks: +2.8 (t +29.7, better on 28 of 28) | 60 risks: +1.5 (t +18.5, better on 28 of 28)
+KEY Share told of the next 126 days of companies not used to read the risks, market removed, then industries and styles removed as well (2010-2026, 1,000 stocks): pca 30 risks 20.9 and 1.7 %; linear 60 risks 20.8 and 1.2 %; attention 60 risks 22.6 and 2.4 %; attentionlong 60 risks 24.0 and 3.3 %; names exchanged 60 risks 0.0 and 0.0 %

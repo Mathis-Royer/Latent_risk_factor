@@ -78,3 +78,11 @@ date,study,question,trials,years looked at,where
 2026-12-27,campaign,"768 stocks at each step, three draws, on Modal",3,1997-2026,docs/campaign/protocol.md
 2026-12-27,campaign,"check of the choices adopted: China added alone (three draws), and with equal days (three new draws), on Modal",6,1997-2026,docs/campaign/protocol.md
 2026-12-27,gap,"single network: control with links only, 1,000 more steps on the 500 most traded stocks, three draws",3,1997-2026,docs/gap/protocol.md
+2026-12-27,gap,"what limits the portfolio: links or volatility of each stock; nine pairs, two rules (describes, no choice)",9,2010-2026,docs/gap/room.py
+2026-12-27,gap,"forecast of the volatility of each stock: five ways, the network in three draws",7,1998-2026,docs/gap/protocol.md
+2026-12-27,gap,"evenness against a budget of market: four rules, two sets of links",8,2005-2026,docs/gap/protocol.md
+2026-12-27,gap,"three ways to hold stocks with bonds and gold, four shares of risk",12,2006-2026,docs/gap/protocol.md
+2026-12-27,campaign,"one model as good as an average: taught by four networks, 16 dates a step, target of 126 days, short trainings, three draws each and the reference",12,1997-2026,docs/campaign/protocol.md
+2026-12-27,campaign,"one longer training (9,000 steps) instead of an average, three draws",3,1997-2026,docs/campaign/protocol.md
+2026-12-27,campaign,"one network taught by three, 3,000 steps, three draws",3,1997-2026,docs/campaign/protocol.md
+2026-12-27,gap,"calm and least moving stocks when bonds fall with stocks",2,1963-2026,docs/gap/protocol.md

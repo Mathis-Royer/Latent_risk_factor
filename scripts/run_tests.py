@@ -39,6 +39,7 @@ QUICK = {
     "budgets": "Should every risk weigh the same, or should its weight depend on its impact?",
     "combinations": "Does a crossing of known groups carry a movement of its own?",
     "identity": "Do the risks found on one half of the companies exist in the other half, on later days?",
+    "share": "How much of what other companies will do does each map tell, risks weighed by size?",
     "beyond": "Are there common risks beyond industries, even fine ones?",
     "abroad": "Does a network that learned on America only find real risks in China?",
     "register": "Does a register of old risks see something that the map of the day misses, above all in falls?",

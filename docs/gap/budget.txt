@@ -1,0 +1,42 @@
+
+linear, 2005-2026 | return | volatility | Sharpe | less the formula, 95 % | fall | 13 quarters of loss, at 10 % of volatility | gains | between | variance shared with the index | stocks held | that count | traded a year | market among the risks when built | after | risks that count when built | after
+S&P 500 | 10.9 | 18.9 | 0.55 | -0.30 +0.30 | 55 | -5.3 | +4.4 | +0.6 | 100 %
+formula, volatility of the past year | 8.4 | 13.4 | 0.54 | -0.05 +0.02 | 37 | -3.2 | +3.0 | +1.2 | 57 % | 114 | 54 | 1.7 | 74 % | 60 % | 2.8 | 4.0
+formula, new volatility | 8.6 | 13.1 | 0.56 | +0.00 +0.00 | 38 | -3.4 | +3.1 | +1.3 | 57 % | 120 | 55 | 2.2 | 74 % | 60 % | 2.8 | 3.9
+no evenness, new volatility | 9.2 | 14.5 | 0.56 | -0.16 +0.17 | 43 | -4.6 | +3.9 | +1.0 | 83 % | 339 | 158 | 1.9 | 93 % | 86 % | 1.5 | 2.0
+no evenness, budget of market, new volatility | 8.5 | 13.5 | 0.54 | -0.07 +0.02 | 39 | -3.5 | +3.1 | +1.3 | 59 % | 172 | 64 | 2.0 | 75 % | 62 % | 2.4 | 3.2
+
+linear, 2005-2013 | return | volatility | Sharpe | less the formula, 95 % | fall | 8 quarters of loss, at 10 % of volatility | gains | between | variance shared with the index | stocks held | that count | traded a year | market among the risks when built | after | risks that count when built | after
+S&P 500 | 7.0 | 21.1 | 0.35 | -0.57 +0.20 | 55 | -4.7 | +4.1 | +0.5 | 100 %
+formula, volatility of the past year | 8.4 | 13.2 | 0.56 | -0.03 +0.05 | 37 | -3.6 | +4.0 | +1.5 | 75 % | 91 | 54 | 1.6 | 74 % | 60 % | 2.8 | 4.0
+formula, new volatility | 8.2 | 13.2 | 0.54 | +0.00 +0.00 | 38 | -3.9 | +3.9 | +1.5 | 76 % | 99 | 55 | 2.0 | 74 % | 60 % | 2.8 | 3.9
+no evenness, new volatility | 8.6 | 15.4 | 0.51 | -0.23 +0.22 | 43 | -4.2 | +4.1 | +1.3 | 91 % | 284 | 158 | 1.9 | 93 % | 86 % | 1.5 | 2.0
+no evenness, budget of market, new volatility | 8.0 | 13.6 | 0.52 | -0.10 +0.04 | 39 | -3.9 | +3.8 | +1.5 | 78 % | 127 | 64 | 2.1 | 75 % | 62 % | 2.4 | 3.2
+
+linear, 2014-2026 | return | volatility | Sharpe | less the formula, 95 % | fall | 5 quarters of loss, at 10 % of volatility | gains | between | variance shared with the index | stocks held | that count | traded a year | market among the risks when built | after | risks that count when built | after
+S&P 500 | 13.7 | 17.1 | 0.72 | -0.26 +0.61 | 34 | -5.8 | +4.8 | +0.7 | 100 %
+formula, volatility of the past year | 8.4 | 13.6 | 0.52 | -0.09 +0.00 | 33 | -2.6 | +2.5 | +1.1 | 44 % | 130 | 54 | 1.8 | 74 % | 60 % | 2.8 | 4.0
+formula, new volatility | 8.8 | 13.1 | 0.56 | +0.00 +0.00 | 31 | -2.6 | +2.6 | +1.2 | 44 % | 135 | 55 | 2.2 | 74 % | 60 % | 2.8 | 3.9
+no evenness, new volatility | 9.7 | 13.8 | 0.60 | -0.18 +0.30 | 34 | -4.9 | +3.7 | +0.8 | 77 % | 377 | 158 | 1.9 | 93 % | 86 % | 1.5 | 2.0
+no evenness, budget of market, new volatility | 8.7 | 13.5 | 0.55 | -0.08 +0.05 | 32 | -2.8 | +2.6 | +1.1 | 46 % | 204 | 64 | 2.0 | 75 % | 62 % | 2.4 | 3.2
+
+one_links_s0, 2010-2026 | return | volatility | Sharpe | less the formula, 95 % | fall | 6 quarters of loss, at 10 % of volatility | gains | between | variance shared with the index | stocks held | that count | traded a year | market among the risks when built | after | risks that count when built | after
+S&P 500 | 14.2 | 17.1 | 0.78 | -0.38 +0.37 | 34 | -7.5 | +4.9 | +0.6 | 100 %
+formula, volatility of the past year | 10.9 | 13.2 | 0.74 | -0.06 +0.02 | 35 | -3.4 | +3.0 | +1.6 | 53 % | 134 | 68 | 1.9 | 63 % | 56 % | 4.1 | 5.0
+formula, new volatility | 10.9 | 12.9 | 0.76 | +0.00 +0.00 | 34 | -3.5 | +3.1 | +1.7 | 54 % | 140 | 69 | 2.2 | 64 % | 56 % | 4.1 | 4.9
+no evenness, new volatility | 11.0 | 13.8 | 0.72 | -0.22 +0.15 | 37 | -6.0 | +3.9 | +1.1 | 81 % | 379 | 174 | 1.9 | 90 % | 86 % | 1.7 | 2.1
+no evenness, budget of market, new volatility | 11.3 | 13.3 | 0.76 | -0.07 +0.09 | 34 | -3.1 | +3.1 | +1.6 | 55 % | 210 | 74 | 2.3 | 64 % | 57 % | 3.6 | 4.2
+
+one_links_s0, 2010-2013 | return | volatility | Sharpe | less the formula, 95 % | fall | 2 quarters of loss, at 10 % of volatility | gains | between | variance shared with the index | stocks held | that count | traded a year | market among the risks when built | after | risks that count when built | after
+S&P 500 | 15.8 | 16.8 | 0.96 | -0.90 +0.39 | 19 | -8.5 | +5.2 | +0.5 | 100 %
+formula, volatility of the past year | 13.6 | 11.1 | 1.20 | -0.11 +0.04 | 11 | -4.2 | +4.2 | +2.8 | 77 % | 98 | 68 | 1.5 | 63 % | 56 % | 4.1 | 5.0
+formula, new volatility | 14.0 | 11.2 | 1.23 | +0.00 +0.00 | 11 | -4.6 | +4.3 | +3.1 | 78 % | 106 | 69 | 1.8 | 64 % | 56 % | 4.1 | 4.9
+no evenness, new volatility | 14.9 | 12.3 | 1.18 | -0.33 +0.28 | 13 | -6.0 | +4.7 | +2.3 | 92 % | 305 | 174 | 1.8 | 90 % | 86 % | 1.7 | 2.1
+no evenness, budget of market, new volatility | 13.7 | 11.1 | 1.21 | -0.17 +0.12 | 11 | -3.9 | +4.2 | +3.0 | 77 % | 147 | 74 | 1.7 | 64 % | 57 % | 3.6 | 4.2
+
+one_links_s0, 2014-2026 | return | volatility | Sharpe | less the formula, 95 % | fall | 4 quarters of loss, at 10 % of volatility | gains | between | variance shared with the index | stocks held | that count | traded a year | market among the risks when built | after | risks that count when built | after
+S&P 500 | 13.7 | 17.1 | 0.72 | -0.36 +0.50 | 34 | -7.0 | +4.8 | +0.6 | 100 %
+formula, volatility of the past year | 10.0 | 13.8 | 0.62 | -0.05 +0.03 | 35 | -3.2 | +2.6 | +1.4 | 49 % | 145 | 68 | 2.0 | 63 % | 56 % | 4.1 | 5.0
+formula, new volatility | 10.0 | 13.4 | 0.64 | +0.00 +0.00 | 34 | -3.1 | +2.6 | +1.4 | 49 % | 150 | 69 | 2.4 | 64 % | 56 % | 4.1 | 4.9
+no evenness, new volatility | 9.8 | 14.2 | 0.59 | -0.25 +0.20 | 37 | -6.1 | +3.6 | +0.9 | 78 % | 402 | 174 | 1.9 | 90 % | 86 % | 1.7 | 2.1
+no evenness, budget of market, new volatility | 10.5 | 13.9 | 0.65 | -0.08 +0.12 | 34 | -2.8 | +2.7 | +1.4 | 50 % | 230 | 74 | 2.5 | 64 % | 57 % | 3.6 | 4.2

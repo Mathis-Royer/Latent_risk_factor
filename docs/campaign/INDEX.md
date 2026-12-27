@@ -40,6 +40,25 @@ Effects of the four choices, four runs less four ([result.txt](result.txt)); luc
 On an invented market never seen ([quarters.txt](quarters.txt)), against the reference: -0.17 on all dates, -0.06 when sleeping groups wake (at least -1 was asked). **Could it be passed?** The information exists ([ceiling.txt](ceiling.txt)): for whoever knows the true groups, remembering those of the last five years as well as those of the last quarter brings the surprise from 178.6 to 175.1 on these dates, a gain of 3.5. The network took none of it: 188.9 with and without reading. Whether a network, which must guess the groups, could learn it is not shown.
 Its four heads give weight to 6 or 7 quarters of 20, hardly different from a plain average, and for the mean link of a group a plain average of five years is already right (0.233 between stocks of a sleeping group, against 0.238 once awake; 36 groups). *What the exam does not say*: 1,500 steps only, one design; a larger one, or a longer training, was not tried.
 
+## One model instead of an average
+The owner wants one model. Four ways to put the gain of the average inside a single network; surprise less that of the linear model, x 1,000, 63 days ahead, 500 stocks, three draws each, learned on America until 2017 ([single.txt](single.txt)):
+| | America, 2018-2021 | China, 2018-2021 | America, companies never met, 2018-2026 | China, the same companies, 2018-2026 | Score against its reference | What luck allows |
+|---|---|---|---|---|---|---|
+| PCA | +18.5 | +29.6 | +16.6 | +18.6 | | |
+| *1,000 steps* (reference) | -10.5 | -7.8 | -6.3 | -3.7 | | |
+| Taught by four networks | -11.7 | -8.6 | -6.9 | -4.2 | -1.03 | 5.99 |
+| 16 dates a step instead of 8 | -10.8 | -7.8 | -6.4 | -3.8 | -0.12 | 6.43 |
+| Target of 126 days instead of 63 | -10.2 | -6.7 | -5.3 | -3.1 | +0.69 | 5.44 |
+| ***3,000 steps*, four draws (kept)** | **-16.9** | **-12.1** | **-9.0** | **-5.2** | | |
+| Taught by three networks | -16.9 | -10.6 | -9.2 | -5.0 | +0.73 | 3.28 |
+| 9,000 steps | -14.1 | -8.1 | -6.7 | -1.7 | **+3.42** | 1.95 |
+| *Average of the four at 3,000 steps* | -18.9 | -14.0 | -10.6 | -6.8 | | |
+
+- **None is kept. The single model is the reference: 3,000 steps, one network.** To avoid choosing the luckiest, it is draw 0, fixed by its number; the other draws only measure luck.
+- **Longer is worse, beyond luck.** Relative to its lead, the loss is largest on companies never met (a quarter in America, two thirds in China). The likely cause is learning by heart: the average of three such networks wins most of it back, so that what each has learned wrongly differs. The best length lies somewhere between 1,000 and 9,000; 3,000 was not tuned.
+- **Why does an average help, and does it matter?** Each network is right on the same links and wrong on others; averaging removes part of the second. It gains 2 in this measure, but hardly anything in use: 24.2 % of the moves of other companies told, against 24.0 % for one network ([share.py](../latent/share.py)). Giving it up costs almost nothing.
+- *Limits*: short trainings are noisy (their draws differ by 3.6 in America), so that a gain below 5 cannot be seen there: "not kept" does not mean "useless". `taught` at 3,000 steps departed from the rule of its short form; one of its draws failed in China (-8.2).
+
 ## Does a network remember a crisis?
 Learned on 1997-2009, one draw each, judged on 2010-2026, 121 dates of which 22 in six falls ([memory.txt](memory.txt)):
 | | In falls | Outside falls | Difference |

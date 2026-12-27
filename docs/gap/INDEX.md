@@ -1,6 +1,6 @@
 # The gap with the S&P 500: results
 
-26 and 27 December 2026. Questions and rules were written before each run: [protocol.md](protocol.md). Unless stated otherwise: the 1,000 most traded American stocks, buying only, 5 % at most per stock, two halves
+26 and 27 December 2026. Questions and rules were written before each run, except for G28, which describes: [protocol.md](protocol.md). Unless stated otherwise: the 1,000 most traded American stocks, buying only, 5 % at most per stock, two halves
 renewed every 60 days, costs and failures counted. "Fall" is the largest one. Intervals are at 95 %. **2014-2026 had been looked at many times: it describes, it proves nothing.**
 
 ## In short
@@ -11,6 +11,9 @@ renewed every 60 days, costs and failures counted. "Fall" is the largest one. In
 4. **Links help to hold the index with few stocks**, by little once in an account: with some 62 stocks, 2.2 to 2.3 % of distance a year, against 2.5 % with 54 stocks chosen by sectors. PCA is enough for that.
 5. **Neither puts, nor calls sold, nor a trend rule beat simply holding fewer stocks** (1986-2026, real prices of options).
 6. **The complete aim (small total risk, equal shares, market counted) gives a steadier result than the index**: at equal volatility, 5 points less lost in quarters when stocks fall (2010-2026), for 3 points of return a year less. Two thirds come from the small total risk; the share due to balance itself appears since 2014 only and is not proven.
+7. **The volatility of each stock limits a portfolio more than the links**, 1.5 to 2 times (G28; the two ceilings are not strictly comparable), and a simple weighted sum of past variances forecasts it as well as a network (G29).
+8. **At an equal share of the market, asking for more evenness between latent risks changes nothing measurable** (G30). Lowering the share of the market made falls smaller since 2014, hardly in 2005-2013.
+9. **With bonds and gold beside, stocks chosen by the balanced formula do no better than the index** over 2006-2026 and 2010-2026 (G31): better before 2014, worse since, except in 2022, a year that stands alone since 1968 (G32). The network that starts from the index is the best holding of stocks in every mix, not proven since 2010.
 
 ## G1. Where the gap came from (2014-2026)
 | Weights | Return | Volatility | Sharpe |
@@ -352,8 +355,89 @@ American stocks and Treasury bills, daily, 1937-2026, 16 falls beyond 20 %.
 - **Better links, same portfolio, once more**: an error lower by a tenth moves the Sharpe ratio by 0.01.
 - *Limits*: draw 0 of the map was trained on the laptop, the others on Modal; six quarters of loss; years already seen many times.
 
+## G28. What limits the portfolio: links or volatilities?
+70 dates, January 2010 to July 2026, 500 most traded American stocks, 63 days ahead, no costs. The risk of two stocks held together is *correlation x volatility of one x volatility of the other*: the network forecasts the first factor, and the past year stood for the two others. Each is replaced in turn, all else equal ([room.txt](room.txt)):
+| Links | Volatility of each stock | Least moving portfolio, against today's choice | Formula of G24, against the same |
+|---|---|---|---|
+| Network | Past year (*today*) | 10.4 % a year | 11.4 % a year |
+| PCA | Past year | +2.3 % (t = 2.9) | -0.7 % |
+| Linear model | Past year | +0.3 % | -0.9 % |
+| Network | **Fitted on past variances** | **-4.3 %** (t = -6.5) | -1.4 % (t = -3.3) |
+| Linear model | Fitted on past variances | -4.1 % | -2.9 % |
+| Read in the future | Past year | -10.4 % | -9.4 % |
+| Network | **Read in the future** | **-19.8 %** | **-13.8 %** |
+| Read in the future | Read in the future | -24.4 % | -24.3 % |
+
+- **Correlation alone is not enough, and volatility is where there is most to gain**: known perfectly, it would be worth 1.5 times (formula) to twice (least moving) perfect links. A better volatility, which needs no training, brings more than the whole step from the linear model to the network.
+- **For the volatility of a portfolio, the links of the network are worth those of the linear model** (0.3 % apart, or the other way round with the formula). Its lead on the map does not reach the portfolio.
+- *Limits*: a ceiling is not a forecast. The perfect volatility is that of the 63 days judged, the perfect links those of 252 days: the two ceilings are not strictly comparable, and both hold luck. The literature agrees on the direction: volatilities bring 65 to 78 % of the gain of a covariance forecast ([Capera Romero, Opschoor, 2024](https://papers.tinbergen.nl/24059.pdf)).
+
+## G29. Who forecasts the volatility of a stock best?
+Learned before 2010, judged on the same 70 dates; volatility of the least moving portfolio, same links ([volatility.txt](volatility.txt)):
+| | Portfolio | Against the weighted past |
+|---|---|---|
+| Past year (used until now) | 10.42 % | +4.4 % (t = 6.5) |
+| **Weighted sum of past variances, from days to years** | **9.97 %** | - |
+| + 22 descriptions of each stock | | -0.6 % (t = -1.7) |
+| + the twenty nearest stocks | | +1.0 % |
+| + both | | +0.3 % |
+| Small network on all of it, three draws | | +0.5 to +1.0 % |
+
+**Kept: the weighted sum.** *Against it*: its level is less exact than that of the past year (surprise of 0.340 against 0.320); it ranks the stocks better (error of 0.236 against 0.255), and only ranks and gaps between stocks change the weights. A network forecasts each stock hardly better (error of 0.229 against 0.236) and the portfolio no better. No deep learning is needed here.
+
+## G30. Evenness, or simply less market?
+Same accounts as G24, after costs. The last rule does not ask for evenness: it only brings the share of the market to that of the formula ([budget.txt](budget.txt)).
+| | Sharpe, 2005-2026, linear links | 13 quarters of loss | Sharpe, 2010-2026, network links | 6 quarters of loss | Market among the risks | Stocks that count |
+|---|---|---|---|---|---|---|
+| S&P 500 | 0.55 | -5.3 | 0.78 | -7.5 | | |
+| Formula, volatility of the past year | 0.54 | -3.2 | 0.74 | -3.4 | 74 %, 63 % | 54, 68 |
+| **Formula, new volatility** | 0.56 | -3.4 | 0.76 | -3.5 | 74 %, 64 % | 55, 69 |
+| Neither evenness nor budget | 0.56 | -4.6 | 0.72 | -6.0 | 93 %, 90 % | 158, 174 |
+| **Evenness not asked, budget of market** | 0.54 | -3.5 | 0.76 | -3.1 | 75 %, 64 % | 64, 74 |
+
+- **At an equal share of the market, more evenness changes nothing measurable.** The two rules cannot be told apart (difference of Sharpe ratio: -0.07 to +0.02, then -0.07 to +0.09), in any part of the period.
+- *What this does not say*: that evenness is useless. Once its share of market is fixed, a portfolio of small risk is already fairly even: 3.6 risks count without asking, 4.1 when asked (2.4 and 2.8 with linear links), against 1.7 and 1.5 with neither. The two come together, and this test cannot credit one alone.
+- **The gain in falls is recent**: with neither, -4.2 against -3.9 in the eight quarters of loss of 2005-2013, but -4.9 against -2.6 in the five of 2014-2026. No interval: too few quarters.
+- *A budget of market is still a balance*: that between the market and all the rest. What adds nothing measurable is to push further the spread of that rest among thirty latent risks.
+- **The balance built is still there three months later**: market 64 % of the shares when built, 56 % after, 4.1 risks count, then 4.9 (network); 74 % then 60 %, 2.8 then 3.9 (linear).
+- *G19 to be read with care*: its control, the same rule with the latent risks of other stocks, trades 6.6 to 6.8 times a year against 3.4; part of its loss is costs, not a false map.
+- *Limits*: the budget is taken from the formula at each date, so it is not a rule that stands alone; one draw of the network; 13 and 6 quarters of loss; the weights of the new volatility were learned on 1998-2009, so that 2005-2009 is not judged on the future (same in G31).
+- *The new volatility in the account*: 0.02 more Sharpe ratio, not proven, volatility lower by 2 %, trades up from 1.7 to 2.2 times a year.
+
+## G31. Which stocks go with bonds and gold?
+Long government bonds (VUSTX) and gold (GLD), each asset in inverse proportion to its volatility, stocks counting 1 to 6 parts, after costs, losses at 10 % of volatility ([sleeves.txt](sleeves.txt)):
+| | Return | Volatility | Sharpe | Largest fall | 2022 | Quarters of loss | Less the S&P 500 in the same mix, 95 % |
+|---|---|---|---|---|---|---|---|
+| **2006-2026**, S&P 500 alone | 11.2 % | 19.2 % | 0.56 | 55 % | -18 % | -5.2 | |
+| S&P 500, 2 to 1 | 9.6 % | 9.1 % | 0.86 | 22 % | -16 % | -1.8 | |
+| Formula, linear links, alone | 8.7 % | 13.3 % | 0.56 | 38 % | +1 % | -3.3 | |
+| Formula, 2 to 1 | 8.2 % | 8.2 % | 0.79 | 16 % | -7 % | +0.1 | -0.34 to +0.20 |
+| Formula, 6 to 1 | 8.8 % | 10.0 % | 0.72 | 24 % | -3 % | -2.0 | -0.33 to +0.29 |
+| **Network from the index, 2 to 1** | 9.5 % | 8.1 % | **0.95** | 19 % | -14 % | -1.4 | +0.01 to +0.16 |
+| **2010-2026**, S&P 500, 2 to 1 | 10.1 % | 8.9 % | 0.96 | 22 % | -16 % | -1.7 | |
+| Formula, network links, 6 to 1 | 10.1 % | 9.8 % | 0.88 | 21 % | -2 % | -1.2 | -0.41 to +0.34 |
+| **Network from the index, 2 to 1** | 9.9 % | 8.0 % | **1.04** | 19 % | -14 % | -1.0 | -0.01 to +0.17 |
+
+- **By the rule written before, the map does not earn its place in the mix**: for a loss in falls of about 2, the S&P 500 with more bonds and gold has 0.86 against 0.72 for the formula (0.96 against 0.88 with the network). Bonds and gold remove the market more cheaply than a choice of stocks does. No interval was computed at equal loss.
+- **This verdict comes from the years since 2014.** Before, the formula was ahead: 1.01 against 0.88 at 2 to 1 in 2006-2013 (loss of +0.3 against -0.4). Since: 0.67 against 0.84. Over ten or twenty years luck can do this in either direction.
+- **Except when bonds fall with stocks.** In 2022 the mixes made of the index lost 16 to 17 %, those of the formula 2 to 9 %. It is the one case where the map protects and bonds do not: one year, so a lead, not a proof: G32 follows it, and it does not hold.
+- **The network that starts from the index is the best holding of stocks in every mix**, by 0.04 to 0.10 of Sharpe ratio. The interval hardly clears zero over 2006-2026 and holds zero since 2010 and since 2014.
+- *Limits*: 2006-2026 favoured gold and, until 2020, bonds; one market; four shares of risk tried and shown.
+
+## G32. A shelter when bonds fail? 2022 was a year of its own
+By quarters, American market, no costs, companies that died included; quarters when the market lost more than 5 %. "Beyond the link": what is left once the link with the market of the past 60 months is taken off ([shelter.txt](shelter.txt)).
+| | Quarters | Market | Bonds | Held | Beyond the link |
+|---|---|---|---|---|---|
+| Calmest fifth, 1968-2026, bonds fall too | 13 | -13.8 % | -3.4 % | -10.0 % | +0.8 (t = 0.9) |
+| The same without 2022 | 11 | -14.2 % | -2.9 % | -11.2 % | **-0.2** (t = -0.3) |
+| Calmest fifth, bonds rise | 21 | -13.5 % | +5.2 % | -7.9 % | +1.1 (t = 1.3) |
+| Least moving portfolio, 1978-2025, bonds fall too | 7 | -11.9 % | -4.9 % | -6.9 % | +1.3 (t = 1.0) |
+| The same without 2022 | 5 | -12.0 % | -4.2 % | -8.0 % | +0.3 (t = 0.2) |
+
+**As expected, no shelter beyond the smaller link with the market.** 2022 gave +4 and +9 to calm stocks, more than any other of these quarters. The balanced formula itself was not tested over this past: these two portfolios are its relatives. *Limits*: 13 and 7 quarters; a real but small effect could hide there.
+
 ## Limits
 - Company values are missing for 8 to 21 % of the stocks at the dates sampled: they get no weight wherever stocks are weighted by value.
-- Some 270 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Some 310 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.

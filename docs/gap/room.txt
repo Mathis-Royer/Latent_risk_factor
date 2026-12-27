@@ -1,0 +1,11 @@
+70 dates, 2010-01-21 to 2026-07-09; error of the volatility of a stock against the others (spread of the log): past year 0.239, fading 0.237, fitted 0.220
+links | volatility | least movement: volatility a year | against today's choice (t) | stocks that count | formula kept: volatility | against (t) | stocks that count
+PCA | past year | 10.6 % | +2.3 % (+2.9) | 27 | 11.2 % | -0.7 % (-1.0) | 57
+linear | past year | 10.4 % | +0.3 % (+0.5) | 24 | 11.2 % | -0.9 % (-1.5) | 57
+network | past year | 10.4 % | +0.0 % (+0.0) | 25 | 11.4 % | +0.0 % (+0.0) | 68
+network | fading | 10.2 % | -2.0 % (-2.6) | 25 | 11.2 % | -1.6 % (-3.2) | 65
+network | fitted | 10.0 % | -4.3 % (-6.5) | 25 | 11.2 % | -1.4 % (-3.3) | 70
+network | future | 8.2 % | -19.8 % (-15.1) | 24 | 9.7 % | -13.8 % (-14.7) | 54
+future | past year | 9.2 % | -10.4 % (-5.9) | 28 | 10.3 % | -9.4 % (-6.4) | 43
+future | future | 7.7 % | -24.4 % (-15.0) | 27 | 8.4 % | -24.3 % (-16.8) | 38
+linear | fitted | 9.9 % | -4.1 % (-4.7) | 24 | 10.9 % | -2.9 % (-4.4) | 58
