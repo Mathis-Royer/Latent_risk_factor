@@ -51,3 +51,4 @@ date,study,question,trials,years looked at,where
 2026-12-27,pilot,"768 stocks at each step in place of 384, 3,000 steps, one draw",1,1997-2026,docs/pilot/protocol.md
 2026-12-27,latent,"map read in the layer of two long networks against drawn from their links (nothing trained)",2,2010-2026,docs/latent/layer.py
 2026-12-27,gap,"X-ray of the index and of the network: shares of each latent risk",2,2010-2026,docs/gap/xray.py
+2026-12-27,latent,"PCA on returns divided by their expected volatility, America and China; draws 1 and 2 of the short network",6,2010-2026,docs/latent/identity.py

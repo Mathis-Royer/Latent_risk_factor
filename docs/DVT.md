@@ -29,7 +29,7 @@ reveal, then build a portfolio whose own map is even.** We do not forecast which
 | | Hypothesis | What would refute it | State |
 |---|---|---|---|
 | H1 | The map is real: the risks drawn at a date exist on days, and among companies, that did not serve to draw it | No better than a map drawn from shuffled returns | **Shown** (section 2): 53 of 60 risks for the best network, 34 once industries are removed; shuffled: 0 |
-| H2 | A deep model draws a better map than the best simple method | Difference of error not below zero, or lost in the other market | **Shown for the map**: 53 real risks against 40, three draws, 28 dates of 28; for links as well, China included. Rivals still to be strengthened |
+| H2 | A deep model draws a better map than the best simple method | Difference of error not below zero, or lost in the other market | **Shown for the map**: 53 real risks against 43, three draws, 28 dates of 28; for links as well, China included. Rivals still to be strengthened |
 | H3 | A model can keep the memory of risks asleep, and it helps when they wake | No gain in the falls that follow | **Refuted in the form tried**: a register of risks two to ten years old adds no more than a few more risks of the present, falls included |
 | H4 | An even map means smaller losses, at equal volatility | No better than equal weights, or than a map whose axes are drawn at random | **Not shown, with any of our models**: the market is 97 % of the risk. And latent risks are 4 % of the variance of the index: there is little to protect from. Section 4 |
 | H5 | Moving between stocks, bonds and cash limits the great falls | No better than a fixed mix of the same average shares | Falls cut by a third to a half, **but no better Sharpe ratio over 1954-2025**; better than a fixed mix in 1996-2026, not over 1954-2025: section 5 |
@@ -59,13 +59,14 @@ in two at random. A risk is *seen again* if the two halves, each alone, tell the
 | Map of 60 risks | Seen again | Of 120 | Drawn twice, on two halves apart | Seen again once market, sector, fine industry and styles are removed |
 |---|---|---|---|---|
 | PCA | 40 | 53 | 23 | 21 |
+| PCA on returns divided by their expected volatility, as the networks read them | 43 | - | 25 | - |
 | Linear model | 40 | 47 | 25 | 23 |
 | Attention, 1,000 steps | 46 | 57 | 30 | 29 |
 | **Attention, 3,000 steps** (three draws) | **53, 53, 53** | 67 to 73 | 36 to 37 | **34** |
 | 64 risks and weak links, 3,000 steps, map read in the model | 54 | | | |
 | Returns shuffled in time | | | | 0 |
 
-- **The network finds a third more real risks than PCA**, on 28 dates out of 28 (t = 17 to 19 against the linear model). It is the clearest result of the project so far.
+- **The network finds a quarter more real risks than PCA given the same returns** (53 against 43), and more than the linear model on 28 dates out of 28 (t = 17 to 19; the past years read overlap, so that t is flattering). It is the clearest result of the project so far.
 - **It holds in China, whose prices the networks never saw** ([abroad.py](latent/abroad.py), 28 dates, 2012-2025, 383 to 1,000 stocks): 27 to 29 risks of 60 for the three long networks, 24 for the short one, 21 for PCA, 20 for the
   linear model (t = 7 to 10 against PCA).
 - **Common risks exist beyond industries.** A map drawn by PCA on what is left after removing about 140 fine industries still has 26 real risks of 60; they hold 8.6 % of the movements left (luck: 2.6 %).
@@ -463,7 +464,7 @@ From the most general to the most particular.
 |---|---|---|---|---|
 | 1 | **What is a true map good for?** | Evenness does not protect, whatever the model. It names the risks held, and helps a little to follow the index with few stocks, where PCA is enough. Beside the market, latent risks are small | The links of the long networks change nothing in these two uses. Left to try: the least exposure to the risks *seen again* only; the map given to the network that starts from the index | Free |
 | 2 | **Which shares for stage 2?** | Falls cut by a third to a half, Sharpe ratio unchanged over 72 years; bonds fail when rates rise | A choice of the owner, not a measurement: how much fall is acceptable? A second and a third market in place of part of the bonds | Free |
-| 3 | **How far can the network go?** | A third more real risks than PCA; three times more steps counted more than any idea of architecture | America and China together; regression with shrinkage as a stronger rival (section 10) | Nights |
+| 3 | **How far can the network go?** | A quarter more real risks than PCA in America, a third in China; three times more steps counted more than any variant of attention | America and China together; regression with shrinkage as a stronger rival (section 10) | Nights |
 | 4 | **Memory of rare and strong risks** | A register of old risks and a library read by a network both bring nothing | Set aside, unless hidden groups in invented markets become an aim of their own | - |
 | 5 | Was 2008 a sleeping risk? | **No**: the whole market fell, the calmest fifth lost 48 % | Closed | - |
 | 6 | Is the map unique? | **Mostly.** Two draws of the network share 48 risks of 60; two halves of the companies 37 (PCA: 23) | Closed, unless the use of the map asks for more | - |
@@ -496,20 +497,20 @@ case that only buys (America only, with few of the companies that died).
 **What is settled** ([first trainings](pilot/INDEX.md): 25 models, learned on America before 2010, decided on 2010-2013, checked on 2014-2026 and on China). Surprise of the next 63 days less that of the linear model, x 1,000:
 | Model | 2010-2013 | 2014-2026 | China | Real risks of 60 | In China |
 |---|---|---|---|---|---|
-| PCA | +24 | +21 | +22 | 40 | 21 |
+| PCA | +24 | +21 | +22 | 40 (43 on scaled returns) | 21 (21) |
 | Linear | 0 | 0 | 0 | 40 | 20 |
 | Textbook VAE | +35 | +74 | +39 | - | - |
 | VAE, information 200 times cheaper | -6 | -4 | -3 | - | - |
 | 64 risks, 1,000 steps | -8 | -7 | -6 | - | - |
-| Attention, 1,000 steps, three draws | -7 to -10 | -8 to -13 | -2 to -8 | 46 | 24 |
+| Attention, 1,000 steps, three draws | -7 to -10 | -8 to -13 | -2 to -8 | 46 to 47 | 24 (one draw) |
 | **Attention, 3,000 steps, three draws** | **-11 to -15** | **-15 to -17** | **-8 to -12** | **52 to 53** | **27 to 29** |
 | 64 risks and weak links, 3,000 steps | -13 | -16 | -12 | 52 | 28 |
 
-1. **Length of training counts more than architecture**, up to about 2,000 steps; then the error on hidden companies is flat. A network three times wider is no better.
-2. **The map comes out of the model.** 64 risks with the weak links kept beside them, or 250 risks, are as good as a network without any layer of risks. Read in the layer itself, the map holds 54 real risks of 60, the best of all, against 52 to 53 when it is drawn from the links ([layer.py](latent/layer.py)). *What this layer is*: the main directions of links that the network has first corrected, each with a learned strength; a PCA on better links, not another kind of risk. *Kept as the model of stage 1*: 64 risks and weak links.
-3. **The VAE is dropped.** The charge on information is what kills its risks; the lower the charge, the closer it comes to the plain layer, which it never beats.
+1. **Attention first, then length of training**: attention brings 8 to 11, three times more steps 5 more, no other variant anything sure. Longer than 3,000 steps is not tested. A network three times wider is not better.
+2. **The map comes out of the model.** 64 risks with the weak links kept beside them, or 250 risks, are as good as a network without any layer of risks. Read in the layer itself, the map holds 54 real risks of 60, against 52 when it is drawn from the links of the same model ([layer.py](latent/layer.py)). *What this layer is*: the main directions of links that the network has first corrected, each with a learned strength; a PCA on better links, not another kind of risk. *Kept as the model of stage 1*: 64 risks and weak links.
+3. **The VAE is dropped.** The charge on information is what kills its risks; the lower the charge, the closer it comes to the plain layer, which it was never shown to beat (1,000 steps only).
 4. **Dropped as well, being no better than plain attention**: library of the past, hidden days. 16 risks are too few, for a map as for the forecast.
-5. **The average of three networks beats each of them** (-15 and -19): the only free gain left.
+5. **The average of three networks** beats the average draw on 2010-2013 (-14.8 against -13.0) and each of them on 2014-2026 (-19 against -15 to -17).
 6. **The map does not hang on luck**: two draws share 48 risks of 60. 40 to 42 are found again in the map drawn 240 days later, 39 for PCA, 29 for the linear model ([same.py](latent/same.py)).
 
 **What remains, in order.**
@@ -560,7 +561,7 @@ real orders. Interactive Brokers fits best for several markets.
 - *Few crises*: seven falls since 2008. No statement on rare risks can be statistically strong; invented markets help to reject a model, not to prove one.
 - *Invented markets* are ours: neat blocks, one market, known tails.
 - *The market removed* is the mean of the stocks: whatever moves all of them is called market, perhaps wrongly.
-- *One judge*: the agent writes the code, the tests and this text. Four other agents reviewed it once and found about twenty faults, corrected here or listed in section 9.
+- *One judge*: the agent writes the code, the tests and this text. Six other agents reviewed it, the last two on 27 December 2026, and found about forty faults, corrected here or listed in section 9.
 
 **References** (read in full or in the relevant part, unless marked *a*: abstract only)
 1. Fortin, Gagliardini, Scaillet, [number of common factors in short windows](https://arxiv.org/abs/2210.16042).

@@ -18,7 +18,7 @@ for name in ("OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS"
     os.environ.setdefault(name, "2")
 
 from docs.latent.common import Stocks, without_market  # noqa: E402
-from docs.latent.identity import beyond_luck, corr, exposures  # noqa: E402
+from docs.latent.identity import beyond_luck, corr, exposures, scaled  # noqa: E402
 
 FILE, KEPT, PAST, NEXT, RISKS = "data/panels/china.npz", "results/gap/china", 504, 126, 60
 MODELS = [m for m in ("linear", "attention", "attentionlong", "attentionlong_s1", "attentionlong_s2",
@@ -55,8 +55,9 @@ def one(k: int) -> dict[str, int]:
     raw = m.window(max(0, k - 1260), k + NEXT, s)
     z, cut = without_market(raw[-PAST - NEXT:], PAST), g.permutation(len(s))
     out["stocks"] = len(s)
-    for name in ["pca", *MODELS]:
-        C = (np.corrcoef(raw[:-NEXT].T + 1e-6 * g.normal(size=raw[:-NEXT].T.shape)) if name == "pca" else
+    for name in ["pca", "pca scaled", *MODELS]:
+        past = scaled(raw[:-NEXT]) if name == "pca scaled" else raw[:-NEXT]
+        C = (np.corrcoef(past.T + 1e-6 * g.normal(size=past.T.shape)) if name.startswith("pca") else
              np.load(f"{KEPT}/{name}/{k}.npy").astype(np.float64))
         b = exposures(C, RISKS, True)
         a, c = (z[:, h] @ np.linalg.solve(b[h].T @ b[h] + 0.05 * (b ** 2).sum() / RISKS / 2 * np.eye(RISKS), b[h].T).T
@@ -72,11 +73,11 @@ def main() -> None:
         found = list(pool.map(one, rows))
     print(f"China, {len(rows)} dates, {m.dates[rows[0]]} to {m.dates[rows[-1]]}, "
           f"{found[0]['stocks']} to {found[-1]['stocks']} stocks")
-    print("model | risks seen again among 60 | less PCA (t) | less linear (t)")
-    v = {n: np.array([f[n] for f in found], float) for n in ["pca", *MODELS]}
+    print("model | risks seen again among 60 | less PCA scaled (t) | less linear (t)")
+    v = {n: np.array([f[n] for f in found], float) for n in ["pca", "pca scaled", *MODELS]}
     for n, x in v.items():
         cells = []
-        for other in ("pca", "linear"):
+        for other in ("pca scaled", "linear"):
             d = x - v[other]
             cells.append("" if n == other else f"{d.mean():+.1f} ({d.mean() / d.std(ddof=1) * len(d) ** 0.5:+.1f})")
         print(f"{n} | {x.mean():.1f} | " + " | ".join(cells))

@@ -1,0 +1,14 @@
+data 3331af script a75020 seconds 22
+China, 28 dates, 2012-01-09 to 2025-12-15, 383 to 1000 stocks
+model | risks seen again among 60 | less PCA scaled (t) | less linear (t)
+pca | 21.0 | -0.1 (-0.2) | +1.4 (+2.2)
+pca scaled | 21.1 |  | +1.5 (+2.2)
+linear | 19.5 | -1.5 (-2.2) | 
+attention | 23.8 | +2.7 (+4.3) | +4.2 (+5.8)
+attentionlong | 28.8 | +7.7 (+9.6) | +9.2 (+12.0)
+attentionlong_s1 | 27.3 | +6.2 (+7.1) | +7.8 (+8.1)
+attentionlong_s2 | 28.4 | +7.3 (+9.3) | +8.8 (+10.5)
+risks250long | 28.1 | +7.0 (+7.8) | +8.6 (+9.3)
+risks64linkslong | 27.9 | +6.8 (+8.5) | +8.4 (+9.3)
+widelong | 28.0 | +6.9 (+8.8) | +8.5 (+10.0)
+KEY In China, never seen by the networks (2012-2026, half years), risks seen again among 60: pca 21, pca scaled 21, linear 20, attention 24, attentionlong 29, attentionlong_s1 27, attentionlong_s2 28, risks250long 28, risks64linkslong 28, widelong 28

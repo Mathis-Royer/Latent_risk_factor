@@ -13,7 +13,8 @@ mostly unknown if at least half of the common movement is of this kind.
 
 "Two maps" is the severe question: would other companies have shown the same risk? But the networks read all the
 stocks before the cut, PCA only its half. "One map" is fair to all: a single map of all the stocks, whose risks are
-then followed through each half apart, nothing being paired.
+then followed through each half apart, nothing being paired. "PCA scaled" reads returns divided by their expected
+volatility, as the networks do: the fair rival.
 """
 
 import os
@@ -30,8 +31,9 @@ from docs.gap.common import LINKS  # noqa: E402
 from docs.latent.common import Stocks, baskets, turn, without_market  # noqa: E402
 
 PAST, NEXT, SIZES = 504, 126, (15, 30, 60, 120)
-MODELS = [m for m in ("linear", "attention", "risks250", "attentionlong", "attentionlong_s1", "attentionlong_s2",
-                      "attentionlong_mean", "risks250long", "risks64linkslong", "widelong", "attentioncrowd")
+MODELS = [m for m in ("linear", "attention", "attention_s1", "attention_s2", "risks250", "attentionlong",
+                      "attentionlong_s1", "attentionlong_s2", "attentionlong_mean", "risks250long", "risks64linkslong",
+                      "widelong", "attentioncrowd")
           if os.path.exists(f"{LINKS}/{m}")]
 
 
@@ -42,6 +44,15 @@ def exposures(C: np.ndarray, n: int, turned: bool) -> np.ndarray:
     size, axes = np.linalg.eigh((C - np.outer(beta, beta)) / np.outer(s, s))
     b = axes[:, -n:] * size[-n:].clip(1e-3) ** 0.5
     return b @ turn(b, 40) if turned else b
+
+
+def scaled(r: np.ndarray, half: int = 21) -> np.ndarray:
+    """Returns divided by the volatility expected the day before (fading, half after 21 days), as the networks read."""
+    keep, seen, out = 0.5 ** (1 / half), (r[:63] ** 2).mean(0), np.empty_like(r)
+    for t, x in enumerate(r):
+        out[t] = x / (seen ** 0.5 + 1e-3)
+        seen = keep * seen + (1 - keep) * x ** 2
+    return out.clip(-5, 5)
 
 
 def corr(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -78,9 +89,10 @@ def one(k: int) -> list[tuple]:
              -np.arange(len(s))]
     styles = [clean[:, v >= np.quantile(v, 0.8)].mean(1) - clean[:, v <= np.quantile(v, 0.2)].mean(1) for v in ranks]
     known = np.column_stack([np.nan_to_num(group[at]), clean.mean(1), *styles])  # 59 columns
-    for name in ["pca", *MODELS]:
-        if name == "pca":
-            C = np.corrcoef(raw[:1260].T + 1e-6 * g.normal(size=(len(s), 1260)))
+    for name in ["pca", "pca scaled", *MODELS]:
+        if name.startswith("pca"):
+            past = scaled(raw[:1260]) if "scaled" in name else raw[:1260]
+            C = np.corrcoef(past.T + 1e-6 * g.normal(size=(len(s), 1260)))
         else:
             C = np.load(f"{LINKS}/{name}/{k}.npy").astype(np.float64)
         for n in SIZES:
@@ -126,13 +138,13 @@ def main() -> None:
         print(f"{q[0]} | {q[1]} | {q[2]} | {v[0]:.1f} | {v[3]:.1f} | {v[1]:.1f} | {v[2]:.1f} | "
               f"{v[4]:.2f} | {v[5]:.2f}")
     lead = "; ".join(f"{m} {table[m, 60, 'two maps, axes turned'][3]:.0f} and {table[m, 60, 'one map'][3]:.0f}, "
-                     f"{table[m, 60, 'one map'][1]:.0f} beyond known groups" for m in ["pca", *MODELS])
+                     f"{table[m, 60, 'one map'][1]:.0f} beyond known groups" for m in ["pca", "pca scaled", *MODELS])
     print(f"KEY Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the "
           f"two halves of one map of 1,000 (2010-2026): {lead}")
     # Date by date against the linear model.
     for kind in ("two maps, axes turned", "one map"):
         base = np.array([x[6] for x in found if x[:3] == ("linear", 60, kind)], float)
-        for m in ["pca", *MODELS[1:]]:
+        for m in ["pca", "pca scaled", *MODELS[1:]]:
             d = np.array([x[6] for x in found if x[:3] == (m, 60, kind)], float) - base
             early = np.array([stocks.dates[k] < np.datetime64("2014-01-01") for k in rows])
             print(f"{kind}, 60 risks, {m} less linear: {d.mean():+.1f} "
