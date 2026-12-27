@@ -36,3 +36,26 @@ Every 63 days, 500 stocks, the same for all, surprise of the next 63 days ([judg
 Written on 27 December 2026, before the runs ([memory.py](memory.py)). A register of old risks (by name) and a memory tied to resemblance ([resemblance.py](../latent/resemblance.py)) add nothing to what the present tells. A third form exists without having been
 built: what a network learned in a crisis stays in its weights. Two trainings on America before 2010, one without the dates of the crisis of 2007-2009, one without as many calm dates, against the three draws that saw everything.
 Expected: without the crisis, the network loses more in the falls of 2011 to 2025 than outside them, and more than the network deprived of calm years. If not, a network needs no crisis to handle one, and the question of memory is closed for links.
+
+# A transformer that also reads time
+
+Written on 27 December 2026, before the runs ([quarters.py](quarters.py)). The network kept lets each stock listen to the others; time reaches it through fixed windows. New option `quarters`: the last five years of a stock become twenty words, one per quarter (nine figures: agitation, link with the market, return, links outside the market,
+resemblance of these links with those of the last quarter and of the five years, days without a move, agitation and links of the whole market). Two layers of attention read them, then four heads choose, *for each stock*, how much each quarter counts. Links are measured again with these weights and join the present ones, with a small weight at the start. Everything else is the reference of the campaign: steps, dates, stocks, starting point.
+
+**First exam, on invented markets**, where the truth is known: learned on two markets, judged on a third never seen. 1,500 steps, reference and variant, two draws each. *Passed* if, on the mean of the two draws, the surprise is lower than that of the reference on the tenth of the dates when most sleeping groups wake (t beyond 2, and by at least 1 x 1,000: a trial of three steps showed that t alone lets a gap of 0.07 pass), and no higher over all dates. Also shown: the link given to pairs of a group
+asleep for a quarter at least that wakes in the next 63 days. **If it fails, the real runs are not made.**
+
+**Then real markets**, America until the end of 2017, 3,000 steps, three draws, against the four draws of the reference. Same judge and same score as the campaign (2018-2021, America and China). *Kept* if the score improves by more than 2.57 times the error of the difference between the two means, and neither market gets worse. *Expected*: exam passed by little; on real markets a gain small or nil, more likely in falls. Seven trainings, three hours and a half at most, free.
+
+# Rented GPUs, and more stocks at once
+
+Written on 27 December 2026, before the runs. At the owner's request, what remains of the campaign (DE, AC, AD, CE, draws 2 and 3 of the reference, the two runs on strong awakenings) and the transformer that reads time are trained on Modal ([modal_campaign.py](../../scripts/modal_campaign.py)), same code, data, draws and steps. The draw 0 of the reference is trained there as well: the two machines must
+agree within what separates two draws, otherwise the whole series is done again on one machine.
+**768 stocks at each step** instead of 384, three draws, three thousand steps, which the laptop could not hold. *Expected*: a small gain, since a network used on 500 to 1,000 stocks learns nearer to its use. *Kept* by the rule of the transformer that reads time. Spending: at most 8 dollars of the free credits of the month, never billed.
+
+
+# Check of the two choices adopted
+
+Written on 27 December 2026, after [result.txt](result.txt) and before these runs. The rule adopts A (China added) and C (each day counts the same). A holds in all four runs that have it. C does not: its gain comes from one run without it, DE, which fails in China (+1.5 where the others are between -10 and -16); without DE nothing is left of it.
+So the assembled model AC gets three new draws (1, 2, 3), and A alone three draws (0, 1, 2), on Modal, same code. *A is confirmed* if A alone beats the four draws of the reference, *C is confirmed* if AC beats A alone: score better by more than the 1 % value of t (4.0 with five degrees of freedom, 4.6 with four) times the error of the
+difference, neither market worse. *Expected*: A confirmed, C not. The simplest wins ties. Six trainings, about 1.2 dollars of free credits.

@@ -44,7 +44,7 @@ def invent(path: str, seed: int = 0, days: int = 6000, stocks: int = 1500, famil
     """
     Write one market in the format of src/risknet/data.py.
 
-    :param path (str): File to write
+    :param path (str): File to write; its `load` and `strength` are the truth: exposures and daily force of groups
     :param seed (int): Draws
     :param days (int): Length
     :param stocks (int): Companies
@@ -97,7 +97,8 @@ def invent(path: str, seed: int = 0, days: int = 6000, stocks: int = 1500, famil
     for i, s in enumerate(sets):
         universe[i, :len(s)] = s[np.argsort(-dollars[reb[i] - 1, s])]
     price = 40 * np.exp(np.cumsum(np.nan_to_num(ret) - 0.5 * np.nan_to_num(ret) ** 2, 0)).clip(1e-2, 1e5)
-    np.savez(path, dates=np.arange(days) + np.datetime64("1900-01-01"), reb=reb, universe=universe,
+    np.savez(path, load=load, strength=strength,
+             dates=np.arange(days) + np.datetime64("1900-01-01"), reb=reb, universe=universe,
              permno=np.arange(1, stocks + 1), ticker=np.arange(stocks).astype(str), ret=ret, night=night,
              price=price.astype(np.float32), dollars=dollars,
              span=(np.nan_to_num(ret) ** 2 * g.gamma(2, 0.5, ret.shape)).astype(np.float32))

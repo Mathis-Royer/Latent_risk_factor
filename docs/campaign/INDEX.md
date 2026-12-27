@@ -1,0 +1,46 @@
+# Campaign: results
+
+27 December 2026. Questions, runs and rules were written before each wave: [protocol.md](protocol.md). Networks learned on American stocks from 1997 to 2017 (and Chinese ones from 2009 to 2017 where said), one company in five hidden. Decided on 2018-2021 in both markets, every 63 days, 500 stocks; 2022-2026 describes. These years were looked at in earlier studies.
+Surprise of the next 63 days less that of the linear model, x 1,000; the more negative, the better.
+
+## In short
+**The reference stays: attention, 64 risks and weak links, 384 stocks at each step, 3,000 steps, ordinary loss, America.** Seven changes were tried, none is confirmed.
+1. **China added**: better in China in all three draws (-15.0 against -12.1), slightly worse in America (-16.0 against -16.9). To be used for a portfolio that holds Chinese stocks, not otherwise.
+2. **Each day counts the same**: adopted by the first rule, *not confirmed*. The whole effect came from one run (DE) that failed in China.
+3. **Invented markets first, narrow market first**: worse. Steps spent there are steps not spent on real stocks.
+4. **Strong awakenings taught in half of the steps** (idea of the owner, G22): better in the fall of 2020, not in that of 2022, clearly worse on the score.
+5. **768 stocks at each step**: nothing in America (-0.9), China unstable (+5.9, -7.7, -9.9).
+6. **A transformer that also reads time**: failed its exam on invented markets; no real run was made.
+7. **Regression with shrinkage**, the stronger simple rival: +6 to +8, behind the linear model. PCA and plain shrinkage were at +9 to +24 in the [first trainings](../pilot/INDEX.md) (other years, other training).
+
+## The runs
+| | America 2018-2021 | China 2018-2021 | America 2022-2026 | China 2022-2026 | Fall of 2020 | Fall of 2022 |
+|---|---|---|---|---|---|---|
+| **Reference, four draws** | -15.8 to -18.2 | -11.2 to -13.1 | -17.6 to -20.4 | -13.0 to -15.7 | -19 to -27 | -19 to -24 |
+| Mean of the four | **-18.9** | -14.0 | **-20.6** | -16.1 | -23.6 | -23.8 |
+| China added, three draws | -15.6 to -16.3 | **-14.7 to -15.2** | -16.6 to -17.0 | -15.1 to -16.9 | -20 to -26 | -18 to -20 |
+| China, equal days, three new draws | -16.1 to -17.0 | -15.3 to -16.0 | -16.2 to -18.1 | -15.1 to -15.8 | -15 to -20 | -15 to -18 |
+| Strong awakenings, two draws | -13.4, -14.6 | -0.4, -4.5 | -15.5, -15.7 | -9.9, -12.0 | -25, -30 | -21, -23 |
+| 768 stocks, three draws | -17.4 to -18.1 | -9.9 to **+5.9** | -18.9 to -19.2 | -7.0 to -14.0 | -25 to -29 | -19 to -20 |
+| Regression with shrinkage | +6.4 | +7.9 | +7.4 | +6.0 | +11.9 | +9.3 |
+
+Effects of the four choices, four runs less four ([result.txt](result.txt)); luck allows 1.31:
+| | Score | America | China | First rule | Check with new draws ([check.txt](check.txt)) |
+|---|---|---|---|---|---|
+| A. China added | -3.75 | -0.6 | -6.9 | adopted | -0.99, luck allows 1.51; America worse by 0.9: **not confirmed** |
+| C. Equal days | -2.54 | -1.8 | -3.3 | adopted | -0.59, luck allows 1.01: **not confirmed** |
+| D. Invented markets first | +3.10 | +2.5 | +3.7 | no | |
+| E. Narrow market first | +1.88 | +0.2 | +3.5 | no | |
+
+**Why the first rule was wrong.** Its error came from the four draws of the reference, which are steady. Other recipes are not: without China in training, some draws fail there (DE +1.5, strong awakenings -0.4, 768 stocks +5.9). One such failure among eight runs is enough to create an effect. *Lesson*: a choice adopted on combined runs is always checked with draws of its own.
+
+**Average of several draws**: -18.9 in America where single draws give -16.9. As in the first trainings, this costs nothing in ideas and gains more than any choice tested here.
+
+## The transformer that also reads time
+On an invented market never seen ([quarters.txt](quarters.txt)), against the reference: -0.17 on all dates, -0.06 when sleeping groups wake (at least -1 was asked). **Is the exam at fault?** No ([ceiling.txt](ceiling.txt)): with the true groups, remembering those of the last five years as well as those of the last quarter brings the surprise from 178.6 to 175.1 on these dates, a gain of 3.5. The network took none of it: 188.9 with and without reading.
+Its four heads give weight to 6 or 7 quarters of 20, hardly different from a plain average, and a plain average of five years already tells nearly all (link of 0.233 between stocks of a sleeping group, against 0.238 once awake; 36 groups). *What the exam does not say*: 1,500 steps only, one design; a larger one, or a longer training, was not tried.
+
+## Limits
+- China 2018-2026 holds about 30 dates; its scores are the least steady.
+- The networks compared here were trained on rented GPUs. The same draw trained on the laptop differs as much as another draw does (America -17.5 against -18.2, on eight dates): the whole series was therefore done on one machine.
+- Better links, not better portfolios: nothing here measures a return.

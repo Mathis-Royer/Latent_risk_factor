@@ -1,0 +1,7 @@
+21 dates with most wakings | surprise x 1,000
+true groups, strength of the next 63 days | 160.4
+true groups, last 63 days | 178.6
+true groups, five years | 179.9
+true groups, half and half | 175.1
+network, reference | 188.9
+network, quarters | 188.9

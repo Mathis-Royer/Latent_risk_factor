@@ -12,6 +12,7 @@ sample         the exposures to the K risks are drawn at random with a cost of i
 state          True: the situation of the market may also change the weights and the level of common risk. False: that
                level follows past levels through two numbers, and only differences between stocks are learned
 library        also reads the strong movements of the whole past, quarter by quarter and year by year, never faded
+quarters       also reads time: each stock chooses, by attention over its last twenty quarters, which ones count
 cleaner        another published idea (Bongiorno, Manolakis and Mantegna, 2025): keep the directions of the past, let a
                recurrent network rewrite how much risk each one carries; nothing else is used
 student        the hidden variables are the daily returns of the K risks instead, with fat tails, as in NeuralFactors
@@ -24,8 +25,9 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 
-from src.risknet.data import FEATURES, N_DAY, N_STATE, Batch
+from src.risknet.data import FEATURES, LONG, N_DAY, N_STATE, Batch
 
+QUARTER, N_WORD = 63, 9  # days in a word of the past of a stock, figures that describe it
 N_EXTRA = 2  # links that are not correlations of returns: common agitation, lead-lag
 RANKS = {"long": (10, 30), "year": (10,)}
 
@@ -44,6 +46,7 @@ class Config:
     student: bool = False
     cleaner: bool = False
     library: bool = False  # two more kernels: strong movements of every past quarter, of every past year
+    quarters: bool = False
     kl_weight: float = 1.0  # cost of information of a VAE; 1 = the textbook
     width: int = 32
     n_heads: int = 4
@@ -242,6 +245,66 @@ class Attention(nn.Module):
         return h + self.mlp(self.norm2(h))
 
 
+def words(z: torch.Tensor, f: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """
+    Past of each stock, quarter by quarter.
+
+    :param z (torch.Tensor): Returns (B, quarters, days, n)
+    :param f (torch.Tensor): Their mean over the stocks (B, quarters, days, 1)
+
+    :return about (torch.Tensor): (B, n, quarters, N_WORD), figures near one in size
+    :return rest (torch.Tensor): Returns less their link with the market in that quarter, same shape as z
+    """
+    n, size = z.shape[3], z.pow(2).mean(2)
+    slope = (f * z).sum(2, keepdim=True) / (f.pow(2).sum(2, keepdim=True) + 1e-6)
+    rest = z - f * slope
+    unit = rest / (rest.pow(2).sum(2, keepdim=True) + 1e-3).sqrt()
+    K = unit.transpose(2, 3) @ unit
+    K = K - torch.diag_embed(torch.diagonal(K, dim1=2, dim2=3))
+    power, whole = K.pow(2).sum(3), K.mean(1, keepdim=True)
+
+    def alike(other: torch.Tensor) -> torch.Tensor:
+        return (K * other).sum(3) / (power * other.pow(2).sum(3) + 1e-6).sqrt()
+    pooled = [f.pow(2).mean((2, 3)).add(1e-4).log() / 2 + 1, power.mean(2) / n * QUARTER - 1.5]
+    about = [size.add(0.05).log(), slope[:, :, 0], z.sum(2) / QUARTER ** 0.5, power / n * QUARTER - 1.5,
+             3 * alike(K[:, -1:]), 3 * alike(whole), (z == 0).float().mean(2) * 2,
+             *(x[:, :, None].expand(-1, -1, n) for x in pooled)]
+    return torch.stack(about, 3).clamp(-4, 4).transpose(1, 2), rest
+
+
+class Reader(nn.Module):
+    """A transformer over the last twenty quarters of each stock: which ones count to measure its links?"""
+
+    def __init__(self, w: int, heads: int, dropout: float, quarters: int = LONG // QUARTER) -> None:
+        super().__init__()
+        self.heads = heads
+        self.embed = nn.Linear(N_WORD, w)
+        self.place = nn.Parameter(torch.randn(quarters, w) * 0.02)
+        self.layers = nn.ModuleList([Attention(w, heads, dropout) for _ in range(2)])
+        self.ask, self.key = nn.Linear(w, heads * 8, bias=False), nn.Linear(w, heads * 8, bias=False)
+
+    def forward(self, b: Batch) -> tuple[torch.Tensor, torch.Tensor]:
+        """Links (B, heads, n, n), unit diagonal, and the weight of each quarter (B, heads, n, quarters)."""
+        B, _, n = b.e.shape
+        with torch.no_grad():
+            z = b.e.reshape(B, -1, QUARTER, n)
+            about, rest = words(z, z.mean(3, keepdim=True))
+        Q = about.shape[2]
+        h = (self.embed(about) + self.place).reshape(B * n, Q, -1)
+        free = h.new_zeros(1, 1, 1, 1)
+        for layer in self.layers:
+            h = layer(h, free)
+        q, k = self.ask(h[:, -1:]).reshape(B, n, 1, self.heads, 8), self.key(h).reshape(B, n, Q, self.heads, 8)
+        a = torch.softmax((q * k).sum(4) / 8 ** 0.5, 2).permute(0, 3, 1, 2)
+        # Each stock weighs its own quarters: the product of two such histories is still a table of correlations.
+        out = []
+        for one in a.unbind(1):
+            x = (rest * (one.transpose(1, 2)[:, :, None] + 1e-6).sqrt()).reshape(B, Q * QUARTER, n)
+            x = x / (x.pow(2).sum(1, keepdim=True) + 1e-6).sqrt()
+            out.append(x.transpose(1, 2) @ x)
+        return torch.stack(out, 1), a
+
+
 def zero_linear(n_in: int, n_out: int, bias: float = 0.0) -> nn.Linear:
     """Linear layer that starts by answering `bias` to everything."""
     layer = nn.Linear(n_in, n_out)
@@ -304,6 +367,9 @@ class RiskNet(nn.Module):
         if cfg.state:
             self.load_state = nn.Sequential(nn.Linear(N_STATE, 16), nn.Tanh(), zero_linear(16, self.n_kernels + 2 + h))
         self.load_mix = nn.Parameter(torch.full((h,), -4.0))  # the network starts as the linear model
+        if cfg.quarters:
+            self.reader = Reader(w, h, cfg.dropout)
+            self.load_read = nn.Parameter(torch.full((h,), -4.0))
 
     def forward(self, b: Batch, sample: bool = False, seen: tuple[torch.Tensor, torch.Tensor] | None = None,
                 level: torch.Tensor | None = None) -> Forecast:
@@ -350,6 +416,9 @@ class RiskNet(nn.Module):
                 logits = logits + self.load_state(state)
             else:
                 more = more - more.mean(1, keepdim=True)  # differences between stocks only
+            if cfg.quarters:
+                parts = torch.cat([parts, self.reader(b)[0]], 1)
+                logits = torch.cat([logits, self.load_read.expand(len(b.x), -1)], 1)
             dbeta, strength = dbeta + more[:, :, 0], strength + more[:, :, 1]
         style = nn.functional.normalize(style, dim=2)
         weights = torch.softmax(logits, 1)

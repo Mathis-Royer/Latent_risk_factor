@@ -72,7 +72,8 @@ def test_grid_keeps_the_target_inside_the_period(market: Market) -> None:
 
 
 @pytest.mark.parametrize("cfg", [
-    Config(attention=False), Config(), Config(latent=8), Config(memory="learned"), Config(cleaner=True),
+    Config(attention=False), Config(), Config(latent=8), Config(quarters=True),
+    Config(memory="learned"), Config(cleaner=True),
     Config(latent=8, links=True, sample=True), Config(latent=8, student=True),
     Config(scales=("daily", "weekly", "monthly"), state=True)])
 def test_every_model_gives_valid_correlations(batch: Batch, cfg: Config) -> None:

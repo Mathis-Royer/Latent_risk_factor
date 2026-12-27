@@ -2,6 +2,7 @@
 
     python docs/campaign/train.py              # the eight runs and the draws; what exists is not trained again
     python docs/campaign/train.py final A D    # the model with the choices kept, three draws
+    python docs/campaign/train.py only DE 0    # one run, by name and draw (scripts/modal_campaign.py)
     python docs/campaign/train.py strong       # S: half of the steps on the dates when sleeping risks woke (G22)
 
 A run is named by the choices that leave the reference: A China added, C each day counts the same, D invented
@@ -49,11 +50,13 @@ def awakenings(market: Market, dates: np.ndarray, start: dict) -> np.ndarray:
 
 def main() -> None:
     """Train what is missing."""
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     runs = RUNS
     if len(sys.argv) > 1 and sys.argv[1] == "final":
         name = "".join(sorted(sys.argv[2:])) or "ref"
         runs = [(name, seed) for seed in range(3)]
+    if len(sys.argv) == 4 and sys.argv[1] == "only":
+        runs = [(sys.argv[2], int(sys.argv[3]))]
     if sys.argv[-1] == "strong":
         runs = [("S", 0), ("S", 1)]
     america = Market("data/panels/market.npz", device)

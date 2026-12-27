@@ -35,7 +35,7 @@ keep its open questions and next experiment up to date. No training before its h
 
 ## Machine limits
 16 GB RAM laptop (Apple Silicon). One heavy job at a time, wrapped in `heavy_lock.py`. Use the GPU (`--device mps`). Long trainings
-go to Modal (`scripts/modal_risknet.py`); give the cost before.
+go to Modal (`scripts/modal_campaign.py`: 5 minutes and about 0.15 dollar per run of 3,000 steps, against 30 on the laptop); give the cost before.
 
 ## Where documents go
 `docs/DVT.md` (method and priorities), `docs/TESTS.md` (every test and its answer, written by a script). Each study has one folder in `docs/` with `protocol.md` (written before the runs) and `INDEX.md` (results). Nothing else: drafts stay in
@@ -58,6 +58,7 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
   Sharpe ratio is not proven better. Bonds and gold cut falls by a third to a half, no better Sharpe ratio over 1954-2025.
 - **Earlier studies**: `docs/risknet/INDEX.md`, `docs/balance/INDEX.md` (1973-2025), `docs/signal/INDEX.md` (closed: returns cannot be forecast from prices after costs).
 - **2014-2026 has been looked at many times**: it describes, it proves nothing.
-- **Next**: section 9 (questions) and section 10 (four choices left, eight runs, free on the laptop at night) of the DVT.
+- **Next**: section 9 (questions) of the DVT; the single network for risks and weights (G27, `docs/gap/one.py`).
+- **Campaign** (`docs/campaign/INDEX.md`): seven changes of training or form (China added, equal days, invented or narrow market first, strong awakenings, 768 stocks, a transformer that reads time), none confirmed. The recipe stays; the average of several draws is the only sure gain.
 
 Detailed history: [history/](history/README.md).

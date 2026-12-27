@@ -49,6 +49,8 @@ Run only with the agreement of the owner. A question is never closed by a quick 
 | Does balancing the risks make the result steadier? | Steadier than the index when the market is counted and the total risk small; two thirds come from the small total, the part of balance is not proven (2010-2026) | up to date | [gap](gap/INDEX.md) |
 | Can the share of stocks follow rises and falls without delay? | No: rules that read agitation avoid 16 points of the falls and miss 36 points of the rebounds (1937-2026) | up to date | [gap](gap/INDEX.md) |
 | Does selling each rise and buying each fall earn more than holding? | No: 9.9 % a year held, 2.0 to 8.2 % otherwise at 0.05 % per trade (1998-2026) | up to date | [gap](gap/INDEX.md) |
+| Does a change of training or of form beat the reference network? | None of seven is confirmed (2018-2021, America and China); China added helps in China only | up to date | [campaign](campaign/INDEX.md) |
+| Does a transformer that also reads time help? | No: exam on invented markets failed, -0.06 where up to 3.5 was possible | up to date | [campaign](campaign/INDEX.md) |
 
 ## Every choice of method that may change the final model
 
@@ -58,7 +60,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| markets learned | America; America + China; + certificates; China alone | America | paid | stocks per step, size of the network | section 10, choice A | Running: campaign |
+| markets learned | America; America + China; + certificates; China alone | America | paid | stocks per step, size of the network | measured | China added: better in China, slightly worse in America; not confirmed |
 | other assets | none; bonds, raw materials, currencies as extra columns | none | paid | markets learned | later | Too few to form groups; carry rates and oil |
 | first year | 1997; 2004; 2010 | 1997 | paid | past given to the model | measured once | 2004-2009 alone did as well as 1997-2009 on 2010-2013 |
 | companies in the file | dead ones kept; survivors only | dead kept where they exist | rule |  | rule | Charter. Holes before 2014 |
@@ -76,13 +78,13 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | what is guessed in training | hidden days of the same period; next 63; next 126 days | next 63 days | paid | loss, memory of old risks | measured | Hidden days or next days: no difference that counts (2010-2026, one draw) |
 | market | kept; removed; its own column | kept | paid | loss | to do | 97 % of the risk of a spread portfolio |
 | descriptions of stocks | 22 ranks; none | 22 ranks | paid | markets learned | measured in part | In invented markets, removing them leaves as many false links |
-| loss | ordinary; each day counts the same; fat tails; falls count more | ordinary | paid | what is guessed in training | section 10, choice C | Running: campaign. Decides between weak lasting risks and strong rare ones |
+| loss | ordinary; each day counts the same; fat tails; falls count more | ordinary | paid | what is guessed in training | measured | Each day counts the same: not confirmed by new draws |
 
 ### 3. Learning before learning
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | section 10, choice D | Running: campaign |
+| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | measured | Invented markets first: worse; narrow market first: worse |
 | invented markets | neat blocks; overlapping risks, awake and asleep; drawn from real residues | overlapping, nested, asleep and awake | paid | first lessons | written | Same profile of links as America before 2018 (src/risknet/invented.py) |
 | what is kept of the first lessons | all free; first layers frozen; slower rate | all free | paid | first lessons | after first lessons |  |
 
@@ -101,7 +103,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| stocks per step | 512; 1,024; all | 384 | paid | markets learned, size of the network | open | 384 used in the first trainings; 768 does not fit in the memory of the laptop (stopped at 200 steps of 3,000): no answer |
+| stocks per step | 512; 1,024; all | 384 | paid | markets learned, size of the network | measured | 768: nothing in America, unstable in China |
 | steps of training | 1,000; 3,000; 8,000 | 3,000 | paid | first lessons, size of the network | measured | From 1,000 to 3,000: the largest gain of the first trainings; the error on hidden companies is flat after 2,000 |
 | runs averaged | 1; 3; 5 | 3 | paid | family | measured | Mean of three long networks: -14.8 and -19.0 against -13.0 and -15.9 for one (surprise x 1,000 less the linear model, 2010-2013 and 2014-2026) |
 | training again | never; 4 to 5 years; yearly; monthly; weekly; daily | every 4 to 5 years | paid | markets learned, first year | measured | Links: a network 12 years old loses 2 % of its gain. Weights starting from the index: learning again gives 0.77 against 0.71 since 2014 |

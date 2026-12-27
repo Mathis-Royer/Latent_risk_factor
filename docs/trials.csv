@@ -74,3 +74,6 @@ date,study,question,trials,years looked at,where
 2026-12-27,gap,"price on the risk of the companies in place of the limit per stock",3,2005-2026,docs/gap/breadth.py
 2026-12-27,gap,"curiosity: sell what rises, buy what falls, 6 rules at 3 costs",6,1997-2026,docs/gap/zigzag.py
 2026-12-27,gap,"one network for risks and weights: two forms, three draws, and two more draws of the map alone",8,1997-2026,docs/gap/one.py
+2026-12-27,campaign,"transformer that also reads time: exam on invented markets (two draws, and two of the reference), then three draws on real ones if passed",7,1997-2026,docs/campaign/quarters.py
+2026-12-27,campaign,"768 stocks at each step, three draws, on Modal",3,1997-2026,docs/campaign/protocol.md
+2026-12-27,campaign,"check of the choices adopted: China added alone (three draws), and with equal days (three new draws), on Modal",6,1997-2026,docs/campaign/protocol.md

@@ -1,0 +1,7 @@
+exam: 209 dates of an invented market never seen, 21 with most wakings
+model | surprise, all dates | when sleepers wake | link given to pairs of a sleeping group that wakes
+reference_s0 | 0.2027 | 0.1889 | 0.2461
+quarters_s0 | 0.2025 | 0.1889 | 0.2457
+reference_s1 | 0.2023 | 0.1884 | 0.2442
+quarters_s1 | 0.2021 | 0.1883 | 0.2440
+quarters less reference, x 1,000: all dates -0.17, when sleepers wake -0.06 (t -0.2): FAILED, no real run

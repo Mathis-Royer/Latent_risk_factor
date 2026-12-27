@@ -504,15 +504,15 @@ From the most general to the most particular.
 | 1 | **Does balance with the market among the risks hold?** | Loses 5 points less than the index in falls (2010-2026, equal volatility), two thirds of it by the small total risk. Against the same rule with the latent risks of other stocks: +0.18 of Sharpe ratio (-0.02 to +0.34) | Three draws of the network; learned as if lived since 2005; the network that starts from the index taught this aim, so that the two halves of the project meet at last | Nights |
 | 1a | **What is a steady result, in figures?** | The charter asks for it, but section 8 decides on volatility, falls and the Sharpe ratio: no measure of steadiness was fixed before the tests | Proposed: loss in the quarters when stocks lose 5 %, at equal volatility, and variance shared with the index; the Sharpe ratio must not be lower than that of the same mix made of the index by more than a margin set by the owner | Decision |
 | 1b | **Is the network that starts from the index better than buying calm stocks?** | On paper, no: the calmest fifth has the same Sharpe ratio (0.78 against 0.77, 2005-2026), and the return of the market with a fifth less volatility since 1963. In the same account after costs, yes: 0.65 against 0.56, not proven ([G11](gap/INDEX.md)) | Find what makes the gap (neither the limit nor the costs: the speed of renewal, or the stocks chosen from); the real funds of calm stocks (USMV, SPLV), after costs | Free |
-| 1c | **One model for risks and weights?** | Two pieces today: map, then formula. Written and queued ([one.py](gap/one.py), G27): the body of the network with 64 risks, then eight steps of the formula inside the network, from the weights of the index; before any learning they already reach the value of the exact solution | Two forms, free or held near the index, three draws each, against the two pieces with three draws. It replaces them only if the Sharpe ratio is higher in the three draws, losses in falls no worse, links as good | Night, running after the campaign |
+| 1c | **One model for risks and weights?** | Two pieces today: map, then formula. Written and queued ([one.py](gap/one.py), G27): the body of the network with 64 risks, then eight steps of the formula inside the network, from the weights of the index; before any learning they already reach the value of the exact solution | Two forms, free or held near the index, three draws each, against the two pieces with three draws. It replaces them only if the Sharpe ratio is higher in the three draws, losses in falls no worse, links as good | Running on the laptop |
 | 2 | **Which shares for stage 2?** | Falls cut by a third to a half, Sharpe ratio unchanged over 72 years; bonds fail when rates rise; options and trend do no better than fewer stocks | A choice of the owner, not a measurement: how much fall is acceptable? A second and a third market in place of part of the bonds | Free |
-| 3 | **How far can the network go?** | A quarter more real risks than PCA in America, a third in China; three times more steps counted more than any variant of attention | America and China together; regression with shrinkage as a stronger rival (section 10) | Nights |
-| 3b | **A transformer that also reads time?** | The network kept is already a small transformer *between stocks* (2 layers, 4 heads, 23,000 numbers learned): each stock listens to the others according to their past links. Time is summed up by fixed windows, one month to five years. Learning the weight of each past day gained nothing (0.1795 against 0.1799, one run), nor did a network three times wider | One variant: a few movements a quarter as words, twenty quarters as a sentence, read by attention for each stock, added to the present links; same steps, three draws, first on invented markets where risks sleep and wake. Dropped if it does not beat the reference by more than luck. A large transformer is not tried: 117 separate quarters | Night, after G27 |
-| 4 | **Memory of rare and strong risks** | For links, a register by name, a library, a memory by resemblance add nothing to the present. For the *size of the worst loss*, past episodes replayed on the portfolio add a little to its volatility, but neither long memory nor strong episodes are shown to be the reason ([G21](gap/INDEX.md)) | The owner's idea, running: strong awakenings taught more often. Found by themselves, their dates are February 2000, 2007-2008, July 2011, August 2015, October 2016. Then a ceiling on the loss in each replayed episode | Night |
+| 3 | **How far can the network go?** | A quarter more real risks than PCA in America, a third in China. Seven changes of training or form tried on 27 December, none confirmed ([campaign](campaign/INDEX.md)): small changes of recipe do not pay | Average of several draws, the only sure gain (-18.9 against -16.9); no other variant before the use of the map is settled | Cents |
+| 3b | A transformer that also reads time? | The network kept is already a small transformer *between stocks*. A variant that reads twenty quarters of each stock **failed its exam** on invented markets: -0.06 when sleeping groups wake, where remembering them was worth up to 3.5 ([campaign](campaign/INDEX.md)). Fixed windows already tell nearly all | Closed for this design. A larger one is not tried: 117 separate quarters | - |
+| 4 | **Memory of rare and strong risks** | For links, a register by name, a library, a memory by resemblance add nothing to the present. For the *size of the worst loss*, past episodes replayed on the portfolio add a little to its volatility, but neither long memory nor strong episodes are shown to be the reason ([G21](gap/INDEX.md)) | Strong awakenings taught in half of the steps: better in the fall of 2020, not in 2022, worse overall ([campaign](campaign/INDEX.md)): dropped. Left: a ceiling on the loss in each replayed episode | Night |
 | 4b | **Hold more of the index? Tomorrow's giants?** | More of the index is a dial, not a gain. 92 % of the 20 giants were in the largest tenth ten years before; small companies renewed each year lose 3 points a year to small companies never sold ([G14, G15](gap/INDEX.md)) | Selling less: a network taught to keep what it holds | Night |
 | 5 | Was 2008 a sleeping risk? | **No**: the whole market fell, the calmest fifth lost 48 % | Closed | - |
 | 6 | Is the map unique? | **Mostly.** Two draws of the network share 48 risks of 60; two halves of the companies 37 (PCA: 23) | Closed, unless the use of the map asks for more | - |
-| 7 | Invented markets less neat | Neat blocks favour PCA | Written ([invented.py](../src/risknet/invented.py)); judged by choice D of section 10 | Running |
+| 7 | Invented markets less neat | Neat blocks favour PCA | Written ([invented.py](../src/risknet/invented.py)); as first lessons they make the network worse (section 10) | Closed, except as an exam where the truth is known | - |
 | 8 | False links of the network | Half as large again as those of the linear model | Smoothing between stocks | Free |
 | 9 | Risks measured on falls rather than on all days | Links rise in falls | Two maps, ordinary days and bad days | Free |
 | 10 | Hours, Europe and Japan, bonds one by one, older dead | Section 6 | After the campaign | About 30 € |
@@ -557,23 +557,23 @@ case that only buys (America only, with few of the companies that died).
 5. **The average of three networks** beats the average draw on 2010-2013 (-14.8 against -13.0) and each of them on 2014-2026 (-19 against -15 to -17).
 6. **The map does not hang on luck**: two draws share 48 risks of 60. 40 to 42 are found again in the map drawn 240 days later, 39 for PCA, 29 for the linear model ([same.py](latent/same.py)).
 
-**What is running** ([protocol](campaign/protocol.md), written before): choices A, C, D, E in eight runs and three more draws of the reference, then the assembled model in three draws; B is judged beside them. Learned until 2017, since the file holds no Chinese stock before 2009.
-| | Choice | Reference | Rival | Why |
-|---|---|---|---|---|
-| A | Markets learned | America | America and China | The only new crises that we own. China is then no longer unseen: judge on its hidden companies |
-| B | Simple rival | Linear model | Regression with shrinkage [4], best sizes of PCA | A victory over weak rivals proves little |
-| C | Days | Ordinary loss | Each day counts the same, however agitated | Crises weigh a great deal today. The opposite of the owner's idea, tested beside it: strong awakenings taught in half of the steps |
-| D | First lessons | None | 600 steps on invented markets (groups that overlap, nest, sleep and wake) | More examples of small groups; same total steps |
-| E | From narrow to wide | Everything at once | 600 steps on the 500 most traded American stocks, then everything | The owner's idea of stages. Together with D: invented, then narrow, then everything |
+**What the campaign answered** ([results](campaign/INDEX.md), 27 December): networks learned until 2017, since the file holds no Chinese stock before 2009; decided on 2018-2021 in America and China, 500 stocks, against four draws of the reference.
+| | Choice | Answer |
+|---|---|---|
+| A | China added to America | Better in China (-15.0 against -12.1), slightly worse in America (-16.0 against -16.9): only for a portfolio that holds Chinese stocks |
+| B | Simple rival: regression with shrinkage [4] | +6 to +8: behind the linear model; the networks stay 20 to 25 ahead |
+| C | Each day counts the same | Adopted by the first rule, not confirmed by new draws |
+| D | 600 steps on invented markets first | Worse |
+| E | 600 steps on the 500 most traded first | Worse |
+| | Strong awakenings taught in half of the steps | Better in the fall of 2020 only, worse overall |
+| | 768 stocks at each step | Nothing in America, unstable in China |
 
-Half days left the list: the networks already read night and day apart, and anything finer starts in 2017.
+**The reference stays.** Its recipe is no longer the place to look for gains; the average of several draws is (-18.9 against -16.9 in America).
 
-**How.** The same data, dates, stocks and draws for all, so that a difference has one cause. Two real gains may cancel out: reading the state of the market improved the linear model (0.1977 to 0.1951) and spoiled attention (0.1799 to 0.2003). So we
-measure choices together: four choices of two values (A, C, D, E) in eight well-chosen runs give each main effect free of any pair [8], and three draws of the reference give the noise. Then the assembled model itself, in three draws. No genetic search: with some 117 separate
-quarters of history it would mostly find luck [7].
+**How.** The same data, dates and stocks for all. Four choices in eight runs give each main effect free of any pair [8], four draws of the reference give the noise. That noise was too small: other recipes are less steady than the reference, and one failed run made two false or doubtful adoptions. A choice adopted this way is now always checked with three draws of its own.
+No genetic search: with some 117 separate quarters of history it would mostly find luck [7].
 
-**Cost: nothing but nights.** One run of 3,000 steps takes 25 to 35 minutes on the laptop, so that these fourteen runs hold in one night. 384 stocks at each step is the ceiling known to work there: 768 overflowed the memory (stopped at 200 steps of 3,000, no
-answer), so whether more stocks at once help stays open. Modal is only needed for that.
+**Cost.** One run of 3,000 steps takes 5 minutes on Modal ([modal_campaign.py](../scripts/modal_campaign.py)), about 0.15 dollar, against 30 to 35 on the laptop.
 
 **What proves in the end?** 2014-2026 has been looked at many times: it describes. The proof is the sealed groups of Europe, Japan and Asia-Pacific, opened once, then paper trading. *Not to be opened yet*: the use of the map (question 1 of section 9) must be
 settled first, since the seal can be broken only once.
@@ -603,7 +603,7 @@ real orders. Interactive Brokers fits best for several markets.
 
 ## 12. What may be wrong, and references
 **Threats to what is written here**
-- *Same years seen many times*: about 825 trials are registered, most on 2003-2026.
+- *Same years seen many times*: about 840 trials are registered, most on 2003-2026.
 - *Missing companies*: nearly none of those that died before 2008, 59 % of the failures since 2014. Falls are underestimated.
 - *Short lists look safer than they are*: with few stocks, a failure weighs more, and these failures are the ones missing.
 - *Few crises*: seven falls since 2008. No statement on rare risks can be statistically strong; invented markets help to reject a model, not to prove one.
