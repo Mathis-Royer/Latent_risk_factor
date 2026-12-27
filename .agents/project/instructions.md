@@ -21,7 +21,8 @@ files changed and where in each.** A remark of the owner is a subject to discuss
 exchange, have part of the documents attacked by read-only sub-agents (Opus, low effort, in parallel; the owner allows it) and check their claims.
 Write documents to the standard of a research paper.
 **Since 27 December 2026 `docs/pipeline/pipeline.tex` (French, with its PDF) is the only interface with the owner on the pipeline**: each remark is
-sorted (misunderstanding, change, weak choice, disagreement) and answered by changing the text; the reply in the chat is only its link. It reads at any time as a
+sorted (misunderstanding, change, weak choice, disagreement) and answered by changing the text. The reply in the chat gives
+the link and answers, remark by remark, what the document does not explain by itself (sort of the remark, reason, what changed and where). It reads at any time as a
 finished scientific report: impersonal, self-contained headings, no trace of the discussion, of its author's hesitations, of a register of remarks or of its own
 versions. Only the marks V0, EXISTANT, RETIRÉ and OUVERT tell the state of a choice.
 The code never departs from it without being written there first. V0 restarts from a VAE; attention is the fallback.
