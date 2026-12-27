@@ -27,7 +27,10 @@ from src.risknet.backtest import Order, sharpe_interval, simulate  # noqa: E402
 MADE, SIZE = "results/gap/balance_stocks.pkl", 500
 PLANS = {"least movement": (0.0, True, None), "balanced, market among the risks, a = 0.3": (0.3, True, None),
          "balanced, market among the risks, a = 1": (1.0, True, None),
-         "the same, axes turned at random": (1.0, True, 1), "balanced, market apart, a = 1": (1.0, False, None)}
+         "balanced, market apart, a = 1": (1.0, False, None)}
+PLANS |= {f"a = 1, axes turned at random, draw {i}": (1.0, True, i) for i in (1, 2, 3)}
+PLANS |= {f"a = 1, latent risks of other stocks, draw {i}": (1.0, True, -i) for i in (1, 2, 3)}
+FULL = "balanced, market among the risks, a = 1"
 
 
 def one(job: tuple) -> tuple[dict, dict]:
@@ -74,11 +77,13 @@ def main() -> None:
         state = np.array([np.prod(1 + spy[first:end][quarter == q]) - 1 for q in np.unique(quarter)])
         for a, b in ((since, 2027), (since, 2014), (2014, 2027)):
             ok = (year >= a) & (year < b)
+            kept, falls = {}, {}
             text.append(f"\n{model}, {days[ok][0]} to {days[ok][-1]} | return | volatility | Sharpe | less that of the "
                         "index, 95 % | largest fall | worst year | at 10 % of volatility: "
                         f"{(state[np.unique(quarter[ok])] < -.05).sum()} quarters when stocks lose 5 % "
                         f"| {(state[np.unique(quarter[ok])] > .05).sum()} when they gain 5 % "
-                        "| between | stocks held | traded a year | bets | share of the market")
+                        "| between | variance shared with the index | stocks held | traded a year | bets | "
+                        "market among the 31 risks when built")
             for n, r in table.items():
                 x, w = (r - bill)[ok], np.cumprod(np.append(1, 1 + r[ok]))
                 low, high = sharpe_interval(x, (spy[first:end] - bill)[ok], draws=1000, block=63)
@@ -86,6 +91,7 @@ def main() -> None:
                 q = np.array([level[quarter == j].sum() for j in np.unique(quarter)])
                 some = np.array([ok[quarter == j].all() for j in np.unique(quarter)])
                 kinds = [q[some & c].mean() for c in (state < -0.05, state > 0.05, np.abs(state) <= 0.05)]
+                kept[n], falls[n] = x, q[some & (state < -0.05)]
                 worst = min(np.prod(1 + r[year == y]) - 1 for y in np.unique(year[ok]))
                 more = ""
                 if n in names:
@@ -98,7 +104,22 @@ def main() -> None:
                 text.append(f"{n} | {100 * (w[-1] ** (YEAR / ok.sum()) - 1):.1f} | {100 * x.std() * YEAR ** .5:.1f} | "
                             f"{x.mean() / x.std() * YEAR ** .5:.2f} | {low:+.2f} {high:+.2f} | "
                             f"{100 * (1 - w / np.maximum.accumulate(w)).max():.0f} | {100 * worst:.0f} | "
-                            + " | ".join(f"{100 * z:+.1f}" for z in kinds) + f" | {more}")
+                            + " | ".join(f"{100 * z:+.1f}" for z in kinds)
+                            + f" | {100 * np.corrcoef(r[ok], spy[first:end][ok])[0, 1] ** 2:.0f} % | {more}")
+            text.append("the balance (a = 1) less... | Sharpe | 95 % | quarters when stocks lose 5 %, at 10 % of "
+                        "volatility (t)")
+            for tail in ("", ", with bonds and gold 3 to 1"):
+                for title, against in (("the index", ["S&P 500"]), ("least movement", ["least movement"]),
+                                       ("axes turned at random", [n for n in PLANS if "turned" in n]),
+                                       ("latent risks of other stocks", [n for n in PLANS if "other stocks" in n]),
+                                       ("network that starts from the index", [names[-1]])):
+                    y = np.mean([kept[n + tail] / kept[n + tail].std() for n in against], 0)
+                    x = kept[FULL + tail]
+                    low, high = sharpe_interval(x, y, draws=1000, block=63)
+                    d = falls[FULL + tail] - np.mean([falls[n + tail] for n in against], 0)
+                    gap = x.mean() / x.std() - np.mean([kept[n + tail].mean() / kept[n + tail].std() for n in against])
+                    text.append(f"{title}{tail} | {gap * YEAR ** .5:+.2f} | {low:+.2f} {high:+.2f} | "
+                                f"{100 * d.mean():+.1f} ({d.mean() / d.std(ddof=1) * len(d) ** .5:+.1f})")
     print("\n".join(text))
     with open("docs/gap/balance_stocks.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(text) + "\n")

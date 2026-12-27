@@ -46,7 +46,7 @@ Run only with the agreement of the owner. A question is never closed by a quick 
 | Do options or trend protect better than holding fewer stocks? | No, 1986-2026: put bought -1.2 points a year at equal volatility, call sold -2 to -3 | up to date | [gap](gap/INDEX.md) |
 | Can tomorrow's giants be held while small? | 92 % of the 20 largest were in the largest tenth ten years before; never selling is what pays | up to date (monthly file unchanged) | [gap](gap/INDEX.md) |
 | Does a map lower the risk left once the market is out? | By 5 % with 30 stocks, 4 % with 100, 1 % with 300 | up to date | [gap](gap/INDEX.md) |
-| Does balancing the risks make the result steadier? | Yes with the market among the risks (2010-2026, six quarters of loss, not proven); no when it is left apart | up to date | [gap](gap/INDEX.md) |
+| Does balancing the risks make the result steadier? | Steadier than the index when the market is counted and the total risk small; two thirds come from the small total, the part of balance is not proven (2010-2026) | up to date | [gap](gap/INDEX.md) |
 
 ## Every choice of method that may change the final model
 
@@ -119,7 +119,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
 | rule | same money; same risk per stock; least movement; even on the map; neutral on the map; most bets; the index less its risks; a network that starts from the index | network that starts from the index | free | family, how the map is drawn, number of risks shown, most in a stock, direction, stocks to choose from | **measure again**: how the map is drawn changed | Those that ignore company value lag the index by 3 to 6 points a year; starting from it keeps the return with 81 to 86 % of the volatility |
-| market in the balance | apart; one risk among the others; capped | apart | free | rule, direction | measured with PCA only | Counted as one risk among others: 18 stocks, more volatile, deeper fall |
+| market in the balance | apart; one risk among the others; capped | one risk among the others, with a small total risk | free | rule, direction | measured | Apart, 98 % of the risk stays in the market; counted without a small total risk: 18 stocks, deeper fall |
 | stocks to choose from | 200; 500; 1,500; all | 1,000 | free | rule | measured | Links are worth more with more stocks |
 | most in a stock | none; 5 %; 1 %; tied to volume | 5 % | free | rule, stocks to choose from | **measure again**: rule, stocks to choose from changed | 5 % costs little, 1 % kills the gain |
 | least in a stock | none; 0.1 % | none | free | costs | to do |  |
@@ -134,7 +134,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| mix | none; fixed; by volatility (stocks 1 to 6 times); small network | by volatility, stocks 3 times | free | rule, market in the balance | measured | Falls almost halved; same Sharpe ratio as stocks over 1954-2025; a network does no better |
+| mix | none; fixed; by volatility (stocks 1 to 6 times); small network | by volatility, stocks 3 times | free | rule, market in the balance | **measure again**: market in the balance changed | Falls almost halved; same Sharpe ratio as stocks over 1954-2025; a network does no better |
 | shelters | long bonds; short bonds; cash; gold; raw materials; inflation bonds; another stock market | long bonds and gold | free | mix | measured | Bonds fail when rates rise; gold helped in 2022-2025; raw materials did not; China lowers volatility |
 
 ### 9. Judging (fixed before, never tuned)

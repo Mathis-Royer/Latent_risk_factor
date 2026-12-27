@@ -72,6 +72,34 @@ def main() -> None:
         v = np.mean(got, 0)
         text.append(f"{lag} years earlier, {len(got)} dates | {100 * v[0]:.0f} % | {v[1]:.0f} | {100 * v[2]:.0f} % | "
                     f"{100 * v[3]:.0f} %")
+    # 2b. G20: the giants on their first month in the file, against every other newcomer.
+    ok = np.isfinite(value) & (value > 0)
+    rank, giant = np.full(value.shape, np.nan, np.float32), np.zeros(value.shape[1], bool)
+    for t in range(n_m):
+        s = np.flatnonzero(ok[t])
+        if len(s) >= 300:
+            order = np.argsort(np.argsort(value[t, s]))
+            rank[t, s] = 100 * (order + 1) / len(s)
+            giant[s[order >= len(s) - 20]] = True
+    first_month, born = np.where(ok.any(0), ok.argmax(0), -1), np.isfinite(ret).argmax(0)
+    # Left out: present from the start; months when a whole market enters (2,585 at once at the end of 1972);
+    # companies whose value is known more than a year after their first return (many before 1983).
+    crowd = np.bincount(born, minlength=n_m)
+    new = np.flatnonzero((born >= 36) & (crowd[born] < 400) & (first_month >= 0) & (first_month - born <= 12))
+    r0 = rank[first_month[new], new]
+    new, r0 = new[np.isfinite(r0)], r0[np.isfinite(r0)]
+    big = r0[giant[new]]
+    text.append(f"\nfirst known value, companies that entered from 1966: {len(big)} became one of the 20 largest "
+                f"| median rank {np.median(big):.0f} | in the largest tenth {100 * (big > 90).mean():.0f} % | "
+                f"between the middle and it {100 * ((big > 50) & (big <= 90)).mean():.0f} % | "
+                f"below the middle {100 * (big <= 50).mean():.0f} %")
+    old = first_month[new] < n_m - 180  # fifteen years at least to grow
+    text.append("the same, those with at least fifteen years to grow")
+    new, r0 = new[old], r0[old]
+    for name, k in (("below the middle", r0 <= 50), ("middle to the largest tenth", (r0 > 50) & (r0 <= 90)),
+                    ("largest tenth", r0 > 90)):
+        text.append(f"entered {name}: {k.sum()} companies, {giant[new][k].sum()} giants "
+                    f"({100 * giant[new][k].mean():.2f} %)")
     # 3. Baskets followed from 1968, ten parts, one renewed every year, so that a share is kept ten years if never sold.
     first = 65
     cost = {True: 0.001, False: COST}

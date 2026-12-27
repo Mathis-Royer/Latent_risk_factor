@@ -67,3 +67,4 @@ date,study,question,trials,years looked at,where
 2026-12-27,gap,"complete aim (equal shares and small risk, market included): 10 plans on mixed assets, 5 on stocks with two maps, each with and without bonds and gold",24,2005-2026,docs/gap/balance.py
 2026-12-27,gap,"strong episodes replayed on a portfolio of today: 3 memories",3,2003-2025,docs/gap/stress.py
 2026-12-27,campaign,"half of the steps on the dates when sleeping risks woke, two draws",2,1997-2026,docs/gap/protocol.md
+2026-12-27,gap,"controls of the balance: latent risks of other stocks (3 draws) and axes turned at random (2 more draws)",5,2005-2026,docs/gap/balance_stocks.py

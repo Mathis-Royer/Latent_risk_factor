@@ -51,13 +51,17 @@ def links() -> None:
 
 def weights(C: np.ndarray, vol: np.ndarray, force: float, with_market: bool,
             chance: int | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """Money in each asset, and the shares of the risks (market first). chance: latent axes turned at random."""
+    """Money in each asset, and the shares of the risks (market first).
+
+    chance: above 0, latent axes turned at random; below 0, latent risks given to the wrong stocks.
+    """
     beta = C.sum(1) / C.sum() ** 0.5
     size, axes = np.linalg.eigh(C - np.outer(beta, beta))
     b = axes[:, -RISKS:] * size[-RISKS:].clip(1e-4) ** 0.5
-    any_ = np.random.default_rng(chance).normal(size=(RISKS, RISKS))
-    axes = turn(b, 40) if chance is None else np.linalg.qr(any_)[0]
-    b = np.column_stack([beta, b @ axes])
+    g = np.random.default_rng(abs(chance or 0))
+    axes = np.linalg.qr(g.normal(size=(RISKS, RISKS)))[0] if (chance or 0) > 0 else turn(b, 40)
+    b = b @ axes
+    b = np.column_stack([beta, b[g.permutation(len(b))] if (chance or 0) < 0 else b])
     S = torch.tensor(C * np.outer(vol, vol) * 252, dtype=torch.float32)
     B = torch.tensor(b * vol[:, None] * 252 ** 0.5, dtype=torch.float32)
     score = torch.tensor(-np.log(vol), dtype=torch.float32)

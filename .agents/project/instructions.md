@@ -52,7 +52,8 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
   [reference/data.md](reference/data.md).
 - **Map** (`docs/pilot/INDEX.md`): attention trained for 3,000 steps finds 53 real risks of 60 against 43 for a PCA given the same returns, and 28 against 21 in China, never seen. A layer of 64 risks with the weak links
   kept beside it gives the map without loss: it is the model kept. VAE last.
-- **Use of the map**: latent risks are 4 % of the variance of the index (8 to 11 % since 2024), the market 95 %: an even map does not protect. A register of old risks brings nothing.
+- **Use of the map**: latent risks are 4 % of the variance of the index (8 to 11 % since 2024), the market 95 %: evenness between latent risks only does not protect. With the market among the risks and a small total risk (the owner's complete aim, G19 of `docs/gap/INDEX.md`),
+  the portfolio is steadier than the index, for 3 points of return a year less; the part of balance itself is not proven. A register of old risks brings nothing.
 - **Near the S&P 500** (`docs/gap/INDEX.md`): the gap came from the size of companies. A network that starts from the weights of the index (it has no map) keeps the return less half a point with 14 % less volatility; the
   Sharpe ratio is not proven better. Bonds and gold cut falls by a third to a half, no better Sharpe ratio over 1954-2025.
 - **Earlier studies**: `docs/risknet/INDEX.md`, `docs/balance/INDEX.md` (1973-2025), `docs/signal/INDEX.md` (closed: returns cannot be forecast from prices after costs).

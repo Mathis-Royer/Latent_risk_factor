@@ -10,6 +10,12 @@ the 20 largest companies, where they were before | not yet listed | median rank 
 10 years earlier, 10 dates | 7 % | 100 | 0 % | 92 %
 20 years earlier, 8 dates | 24 % | 99 | 0 % | 74 %
 
+first known value, companies that entered from 1966: 46 became one of the 20 largest | median rank 93 | in the largest tenth 54 % | between the middle and it 41 % | below the middle 4 %
+the same, those with at least fifteen years to grow
+entered below the middle: 9638 companies, 2 giants (0.02 %)
+entered middle to the largest tenth: 5884 companies, 18 giants (0.31 %)
+entered largest tenth: 481 companies, 22 giants (4.57 %)
+
 baskets by months, after 1 % per trade (0.1 % for the largest) | return | volatility | Sharpe | largest fall | points a year above the market at equal volatility (t) | link with the market
 1978-2025
   market | 12.3 | 15.6 | 0.56 | 50 | -0.0 (-0.7) | 1.00
