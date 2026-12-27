@@ -24,6 +24,15 @@ two calmest fifths by variance | 12.5 | 13.5 | 0.80 | -0.18 +0.10 | 19 | 0.90 | 
 calmest fifth by market link | 9.6 | 11.5 | 0.69 | -0.46 +0.14 | 17 | 0.63 | 8.9
 two calmest fifths by market link | 11.1 | 12.3 | 0.76 | -0.24 +0.09 | 21 | 0.81 | 4.7
 
+in our accounts, daily
+   period                  portfolio  return   vol  Sharpe  fall  stocks  costs
+2005-2026                    S&P 500   10.86 18.88    0.55 55.20    0.00   0.00
+2005-2026 calmest fifth, 5 % at most    9.12 14.80    0.54 42.89  207.85   0.08
+2005-2026    calmest fifth, no limit    9.07 14.99    0.54 43.06  207.81   0.08
+2014-2026                    S&P 500   13.69 17.12    0.72 33.70    0.00   0.00
+2014-2026 calmest fifth, 5 % at most   10.25 13.88    0.63 32.65  206.27   0.08
+2014-2026    calmest fifth, no limit   10.26 14.11    0.63 32.49  206.24   0.08
+
 196307 to 202610 | return | volatility | Sharpe | less that of the market, 95 % | fall by months | link with the market | distance
 American market | 10.8 | 15.4 | 0.46 | +0.00 +0.00 | 50 | 1.00 | 0.0
 calmest fifth by variance | 11.3 | 12.1 | 0.58 | +0.01 +0.24 | 42 | 0.70 | 7.4

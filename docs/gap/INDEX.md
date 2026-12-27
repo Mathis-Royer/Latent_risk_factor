@@ -37,7 +37,7 @@ Every portfolio of the [pilot](../pilot/INDEX.md) started from one of the last t
 | **As if lived** | **12.0 %** | **13.5 %** | **0.77** | -0.07 to +0.17 | **27 %** |
 
 - **Learning again pays**, as announced before the run. Since 2014 each of the three draws gains on its frozen twin (Sharpe ratio 0.76, 0.79, 0.75 against 0.67, 0.75, 0.69), with a fall of 27 % in 2020 instead of 34 % and of 17 % in 2022 (index: 34 and 25 %). This is the most honest account of
-  this study: at each date the network knows only its past. *Still not proven*: the interval of the whole test leaves zero by a hair (t about 2.1), and some 160 settings were tried; since 2014 the return is 1.7 points a year below the index; what the usual factors do not explain is 0.7 % a year (t = 1.2).
+  this study: at each date the network knows only its past. *Still not proven*: the interval of the whole test leaves zero by a hair (t about 2.1), and some 170 settings were tried; since 2014 the return is 1.7 points a year below the index; what the usual factors do not explain is 0.7 % a year (t = 1.2).
   [look_walk2005.txt](look_walk2005.txt)
 - **2008**: the second network had learned on 1997-2004 only. It lost 44 % from October 2007 to March 2009, against 55 %; the computation from the linear model lost 44 % as well. Both hold calmer stocks (0.73 to 0.79 of the moves of the index). *Not a blind test*:
   the aim and k = 2 came from tables that already covered 2008.
@@ -125,7 +125,7 @@ Map of 60 risks from the network with 64 risks and weak links, 2010-2026 ([xray.
 | **On paper, 1963-2026**: American market | 10.8 % | 15.4 % | 0.46 | | 50 % |
 | Calmest fifth | 11.3 % | 12.1 % | 0.58 | +0.01 to +0.24 | 42 % |
 
-- **On paper the calm stocks do as well as the network; in the same account, they do not.** The paper version renews each month, pays nothing and has no limit of 5 %. Which of the three makes the gap was not measured, nor whether the lead of the network in the account (0.65 against 0.56) is beyond luck.
+- **On paper the calm stocks do as well as the network; in the same account, they do not.** The paper version renews each month, pays nothing and has no limit of 5 %. Neither the limit (0.54 with or without) nor the costs (0.08 % a year) explain the gap: what is left is the slower renewal, or the choice among the 1,000 most traded stocks, some without a known value. Nor do we know whether the lead of the network in the account (0.65 against 0.56) is beyond luck.
 - **The effect is old and known**: over 63 years the calm stocks gave the return of the market with a fifth less volatility. It fails when rates rise (1963-1981: 0.13 against 0.16). It gives the network a reason other than luck, and makes it less original.
 - The expectation written before (same Sharpe ratio, larger distance) holds on paper: 6.2 % of distance a year against 4.7 % for the network. [calm.txt](calm.txt), [whole_2006.txt](whole_2006.txt)
 

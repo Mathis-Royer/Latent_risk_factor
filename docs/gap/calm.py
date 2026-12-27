@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, os.getcwd())
 
-from docs.gap.common import LAST, LINKS, SLEEVES, World  # noqa: E402
+from docs.gap.common import LAST, LINKS, SLEEVES, World, accounts, capped  # noqa: E402
 from src.risknet.backtest import Order, simulate  # noqa: E402
 
 FILES = {"variance": "Portfolios_Formed_on_VAR_CSV", "market link": "Portfolios_Formed_on_BETA"}
@@ -78,7 +78,22 @@ def main() -> None:
               "link with the index | distance")
         for n, r in table.items():
             print(f"{n} | " + line(r[ok], bill[ok], index[ok]))
+    limits(world, rows)
     history()
+
+
+def limits(world: World, rows: list[int]) -> None:
+    """The calmest fifth in our own accounts, after costs, with and without the limit of 5 % per stock."""
+    orders = []
+    for k in rows:
+        s = world.stocks(k)
+        last, value = np.nan_to_num(world.ret[k - 60:k, s]).std(0), world.worth(k, s)
+        w = np.where(last <= np.quantile(last, 0.2), value, 0)
+        orders.append(Order(k, s, np.stack([capped(w / w.sum(), 0.05), w / w.sum()])))
+    t = accounts(world, orders, ["calmest fifth, 5 % at most", "calmest fifth, no limit"],
+                 {"2005-2026": ("2005-01-01", LAST), "2014-2026": ("2014-01-01", LAST)})
+    keep = ["period", "portfolio", "return", "vol", "Sharpe", "fall", "stocks", "costs"]
+    print("\nin our accounts, daily\n" + t[keep].to_string(index=False, float_format="%.2f"))
 
 
 def history() -> None:
