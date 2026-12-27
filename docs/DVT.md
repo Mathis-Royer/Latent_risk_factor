@@ -263,7 +263,7 @@ instead ([gap study](gap/INDEX.md)), a network reads prices and the weights of t
 | *S&P 500, 2014-2026* | 13.7 % | 17.1 % | 0.72 | 34 % |
 | **As if lived, 2014-2026** | **12.0 %** | **13.5 %** | **0.77** | **27 %** |
 
-The volatility is lower in every period and every draw; the gain of Sharpe ratio is not proven: the interval of the account as if lived, +0.01 to +0.18, does not survive some 160 settings tried. Learning again every four or five years helps in the three draws. The second use of links: some 62 stocks follow the index at 2.2 to 2.3 % a year, against 2.5 % for 54 chosen by sectors; there, PCA is
+The volatility is lower in every period and every draw; the gain of Sharpe ratio is not proven: the interval of the account as if lived, +0.01 to +0.18, does not survive some 170 settings tried. Learning again every four or five years helps in the three draws. The second use of links: some 62 stocks follow the index at 2.2 to 2.3 % a year, against 2.5 % for 54 chosen by sectors; there, PCA is
 as good as a network. This network lowers its share of the market, and carries more latent risk than the index, not less. Since 2014 it leaves 1.7 points of return a year to the index.
 
 ## 5. Stage 2: stocks, government bonds, gold
@@ -469,7 +469,7 @@ From the most general to the most particular.
 | | Question | What we know | Next | Cost |
 |---|---|---|---|---|
 | 1 | **What is a true map good for?** | Evenness does not protect, whatever the model. It names the risks held, and helps a little to follow the index with few stocks, where PCA is enough. Beside the market, latent risks are small | The links of the long networks change nothing in these two uses. Left to try: the least exposure to the risks *seen again* only; the map given to the network that starts from the index | Free |
-| 1b | **Is the network that starts from the index better than a fund that already exists?** | Its gain looks like that of calm stocks (0.78 of the moves of the market) | Same accounts against the funds of calm American stocks (USMV, SPLV, since 2011), to be downloaded; if they do as well, the network is not worth its complexity | Free |
+| 1b | **Is the network that starts from the index better than buying calm stocks?** | On paper, no: the calmest fifth has the same Sharpe ratio (0.78 against 0.77, 2005-2026), and the return of the market with a fifth less volatility since 1963. In the same account after costs, yes: 0.65 against 0.56, not proven ([G11](gap/INDEX.md)) | Find what makes the gap (month, costs, limit); the real funds of calm stocks (USMV, SPLV), after costs | Free |
 | 2 | **Which shares for stage 2?** | Falls cut by a third to a half, Sharpe ratio unchanged over 72 years; bonds fail when rates rise | A choice of the owner, not a measurement: how much fall is acceptable? A second and a third market in place of part of the bonds | Free |
 | 3 | **How far can the network go?** | A quarter more real risks than PCA in America, a third in China; three times more steps counted more than any variant of attention | America and China together; regression with shrinkage as a stronger rival (section 10) | Nights |
 | 4 | **Memory of rare and strong risks** | A register of old risks and a library read by a network both bring nothing | Set aside, unless hidden groups in invented markets become an aim of their own | - |
@@ -563,7 +563,7 @@ real orders. Interactive Brokers fits best for several markets.
 
 ## 12. What may be wrong, and references
 **Threats to what is written here**
-- *Same years seen many times*: about 650 trials are registered, most on 2003-2026.
+- *Same years seen many times*: about 680 trials are registered, most on 2003-2026.
 - *Missing companies*: nearly none of those that died before 2008, 59 % of the failures since 2014. Falls are underestimated.
 - *Few crises*: seven falls since 2008. No statement on rare risks can be statistically strong; invented markets help to reject a model, not to prove one.
 - *Invented markets* are ours: neat blocks, one market, known tails.

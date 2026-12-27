@@ -44,3 +44,9 @@ against 0.96) and in 2014-2026 (0.75 to 0.77 against 0.72), with 85 % of its vol
 
 Written on 27 December 2026 **after** the run: a description decided on the way, without any expectation registered before. Which latent risks does the index carry, and does the network that starts from it remove them? Map of 60 risks
 (risks64linkslong). No portfolio is chosen from it.
+
+# A simple rival (G11)
+
+Written on 27 December 2026, 6.20 am, before the run. The network that starts from the index holds stocks calmer than the market. Would buying the calm stocks do as well? Rival, by months, free of costs: groups of all American stocks (dead ones included) by variance of the past 60 days and by link with the market,
+weighted by value (K. French): the calmest fifth, and the two calmest fifths together (by equal halves). Against the network as if lived, 2005-2026, after its costs. We expect the calm stocks to have the same Sharpe ratio, with a larger distance to the index. The network is worth its complexity only if its Sharpe ratio is higher, or
+its distance to the index smaller at the same volatility.

@@ -38,7 +38,7 @@ def risk(r: np.ndarray, stocks: bool) -> np.ndarray:
 
 def main() -> None:
     """Accounts of the stock parts, then of the mixes."""
-    since, models = sys.argv[1], [m for m in sys.argv[2:] if not m.startswith("direct")]
+    since, models = sys.argv[1], [m for m in sys.argv[2:] if not m.startswith(("direct", "calm"))]
     direct = [m for m in sys.argv[2:] if m.startswith("direct")]
     world = World()
     rows = world.rows(f"{int(since) - 1}-08-01")
@@ -54,6 +54,10 @@ def main() -> None:
             table |= {f"{m}, pull {p}": made[i * len(models) + j][f"whole, pull {p}, 5 %"] for p in PULLS}
         for m in direct:
             table[m] = np.mean([np.load(f"{p}/{k}.npy") for p in glob.glob(f"{LINKS}/{m}_s?")], 0)
+        if "calm" in sys.argv:  # calmest stocks over 60 days, by value (G11)
+            last = np.nan_to_num(world.ret[k - 60:k, s]).std(0)
+            for n, part in (("calmest fifth", 0.2), ("two calmest fifths", 0.4)):
+                table[n] = capped(np.where(last <= np.quantile(last, part), world.worth(k, s), 0), 0.05)
         names = list(table)
         orders.append(Order(k, s, np.stack(list(table.values()))))
     first, end = np.searchsorted(world.dates, np.array([f"{since}-01-01", LAST], "datetime64[D]"))

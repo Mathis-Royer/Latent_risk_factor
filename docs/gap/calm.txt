@@ -1,0 +1,50 @@
+261 months, 200501 to 202609
+
+2005-2026 | return | volatility | Sharpe | less that of the index, 95 % | fall by months | link with the index | distance
+S&P 500 | 10.8 | 14.8 | 0.65 | +0.00 +0.00 | 51 | 1.00 | 0.0
+network as if lived | 10.5 | 11.5 | 0.77 | +0.02 +0.23 | 40 | 0.76 | 4.7
+calmest fifth by variance | 11.0 | 12.0 | 0.78 | -0.05 +0.29 | 36 | 0.75 | 6.2
+two calmest fifths by variance | 11.1 | 13.5 | 0.71 | -0.04 +0.15 | 41 | 0.89 | 3.5
+calmest fifth by market link | 8.3 | 11.5 | 0.60 | -0.26 +0.15 | 43 | 0.66 | 8.0
+two calmest fifths by market link | 9.7 | 12.6 | 0.66 | -0.11 +0.11 | 46 | 0.82 | 4.2
+
+2005-2013 | return | volatility | Sharpe | less that of the index, 95 % | fall by months | link with the index | distance
+S&P 500 | 7.0 | 15.2 | 0.42 | +0.00 +0.00 | 51 | 1.00 | 0.0
+network as if lived | 8.4 | 11.6 | 0.62 | +0.03 +0.42 | 40 | 0.74 | 5.1
+calmest fifth by variance | 8.5 | 11.3 | 0.64 | +0.03 +0.40 | 36 | 0.71 | 5.8
+two calmest fifths by variance | 9.0 | 13.5 | 0.59 | +0.08 +0.27 | 41 | 0.88 | 2.6
+calmest fifth by market link | 6.4 | 11.5 | 0.46 | -0.21 +0.34 | 43 | 0.70 | 6.3
+two calmest fifths by market link | 7.7 | 12.9 | 0.51 | -0.03 +0.25 | 46 | 0.84 | 3.4
+
+since 2014 | return | volatility | Sharpe | less that of the index, 95 % | fall by months | link with the index | distance
+S&P 500 | 13.7 | 14.4 | 0.83 | +0.00 +0.00 | 24 | 1.00 | 0.0
+network as if lived | 12.0 | 11.5 | 0.88 | -0.08 +0.18 | 17 | 0.77 | 4.4
+calmest fifth by variance | 12.9 | 12.5 | 0.88 | -0.22 +0.30 | 18 | 0.78 | 6.4
+two calmest fifths by variance | 12.5 | 13.5 | 0.80 | -0.18 +0.10 | 19 | 0.90 | 3.9
+calmest fifth by market link | 9.6 | 11.5 | 0.69 | -0.46 +0.14 | 17 | 0.63 | 8.9
+two calmest fifths by market link | 11.1 | 12.3 | 0.76 | -0.24 +0.09 | 21 | 0.81 | 4.7
+
+196307 to 202610 | return | volatility | Sharpe | less that of the market, 95 % | fall by months | link with the market | distance
+American market | 10.8 | 15.4 | 0.46 | +0.00 +0.00 | 50 | 1.00 | 0.0
+calmest fifth by variance | 11.3 | 12.1 | 0.58 | +0.01 +0.24 | 42 | 0.70 | 7.4
+two calmest fifths by variance | 11.5 | 13.3 | 0.56 | +0.01 +0.18 | 43 | 0.81 | 5.4
+
+196307 to 198112 | return | volatility | Sharpe | less that of the market, 95 % | fall by months | link with the market | distance
+American market | 7.8 | 15.2 | 0.16 | +0.00 +0.00 | 47 | 1.00 | 0.0
+calmest fifth by variance | 7.3 | 12.1 | 0.13 | -0.20 +0.13 | 42 | 0.76 | 5.4
+two calmest fifths by variance | 7.9 | 13.3 | 0.17 | -0.09 +0.11 | 43 | 0.86 | 3.4
+
+198201 to 199912 | return | volatility | Sharpe | less that of the market, 95 % | fall by months | link with the market | distance
+American market | 17.9 | 15.0 | 0.77 | +0.00 +0.00 | 30 | 1.00 | 0.0
+calmest fifth by variance | 17.5 | 12.2 | 0.90 | -0.08 +0.33 | 23 | 0.74 | 6.4
+two calmest fifths by variance | 17.9 | 13.3 | 0.86 | -0.04 +0.22 | 26 | 0.85 | 4.1
+
+200001 to 201312 | return | volatility | Sharpe | less that of the market, 95 % | fall by months | link with the market | distance
+American market | 4.2 | 16.1 | 0.22 | +0.00 +0.00 | 50 | 1.00 | 0.0
+calmest fifth by variance | 6.8 | 11.3 | 0.47 | +0.01 +0.52 | 36 | 0.54 | 10.3
+two calmest fifths by variance | 6.9 | 13.0 | 0.43 | +0.00 +0.47 | 41 | 0.69 | 8.3
+
+201401 to 202610 | return | volatility | Sharpe | less that of the market, 95 % | fall by months | link with the market | distance
+American market | 13.2 | 15.0 | 0.78 | +0.00 +0.00 | 25 | 1.00 | 0.0
+calmest fifth by variance | 13.5 | 12.6 | 0.92 | -0.12 +0.41 | 18 | 0.73 | 7.5
+two calmest fifths by variance | 13.1 | 13.6 | 0.84 | -0.09 +0.20 | 19 | 0.85 | 5.1

@@ -112,7 +112,25 @@ Map of 60 risks from the network with 64 risks and weak links, 2010-2026 ([xray.
 - *"Market"* is the common movement of the 1,000 stocks as the model sees it; the shares depend on that definition.
 - *The learned network does not remove latent risks, it removes market*: it holds calmer stocks, and carries twice as much latent risk in proportion. Its aim, the least total variance, tells it to: the market is where the variance is.
 
+## G11. A simple rival: buying the calm stocks
+| | Return | Volatility | Sharpe | Less that of the index | Fall |
+|---|---|---|---|---|---|
+| **Same account, after costs, 2006-2026, daily**: S&P 500 | 11.2 % | 19.2 % | 0.56 | | 55 % |
+| Network as if lived | **10.8 %** | 14.8 % | **0.65** | +0.01 to +0.18 | 45 % |
+| Calmest fifth of the 1,000 stocks over 60 days, by value | 9.5 % | 15.0 % | 0.56 | -0.16 to +0.17 | 43 % |
+| Two calmest fifths | 10.2 % | 16.4 % | 0.57 | -0.09 to +0.11 | 47 % |
+| **On paper, no costs, by months, 2005-2026**: S&P 500 | 10.8 % | 14.8 % | 0.65 | | 51 % |
+| Network as if lived (after costs) | 10.5 % | 11.5 % | 0.77 | +0.02 to +0.23 | 40 % |
+| Calmest fifth (K. French, all stocks, renewed each month) | 11.0 % | 12.0 % | 0.78 | -0.05 to +0.29 | 36 % |
+| **On paper, 1963-2026**: American market | 10.8 % | 15.4 % | 0.46 | | 50 % |
+| Calmest fifth | 11.3 % | 12.1 % | 0.58 | +0.01 to +0.24 | 42 % |
+
+- **On paper the calm stocks do as well as the network; in the same account, they do not.** The paper version renews each month, pays nothing and has no limit of 5 %. Which of the three makes the gap was not measured, nor whether the lead of the network in the account (0.65 against 0.56) is beyond luck.
+- **The effect is old and known**: over 63 years the calm stocks gave the return of the market with a fifth less volatility. It fails when rates rise (1963-1981: 0.13 against 0.16). It gives the network a reason other than luck, and makes it less original.
+- The expectation written before (same Sharpe ratio, larger distance) holds on paper: 6.2 % of distance a year against 4.7 % for the network. [calm.txt](calm.txt), [whole_2006.txt](whole_2006.txt)
+
 ## Limits
-- Some 160 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Company values are missing for 8 to 21 % of the stocks at the dates sampled: they get no weight wherever stocks are weighted by value.
+- Some 170 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.
