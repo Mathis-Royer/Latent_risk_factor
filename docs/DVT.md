@@ -401,7 +401,7 @@ What is learned in America holds in China, in the same order of models. Of the l
 years had less than half of this lead, in both markets (0.008 and 0.004).
 
 **How often to train again?** *Known*: on 2022-2026, a network that learned before 2010 keeps 98 % of the gain of one that learned before 2022, in America as in
-China. For the network that gives weights, learning again every four or five years beats never (Sharpe ratio 0.77 against 0.71 in 2014-2026, three draws of three). *Expected*: training more often than yearly brings little. *Not tested*: year, month, week, day; section 10.
+China. For the network that gives weights, learning again every four or five years beats never (Sharpe ratio 0.77 against 0.71 in 2014-2026, three draws of three). *Expected*: training more often than yearly brings little. *Not tested*: year, month, week, day.
 
 **Quick tests and long tests.** Quick: no training, about a minute, run at once, to find errors, causes and leads. Long: all the stocks, all the
 periods, three draws, run together, and the only ones that decide.
@@ -469,6 +469,7 @@ From the most general to the most particular.
 | | Question | What we know | Next | Cost |
 |---|---|---|---|---|
 | 1 | **What is a true map good for?** | Evenness does not protect, whatever the model. It names the risks held, and helps a little to follow the index with few stocks, where PCA is enough. Beside the market, latent risks are small | The links of the long networks change nothing in these two uses. Left to try: the least exposure to the risks *seen again* only; the map given to the network that starts from the index | Free |
+| 1b | **Is the network that starts from the index better than a fund that already exists?** | Its gain looks like that of calm stocks (0.78 of the moves of the market) | Same accounts against the funds of calm American stocks (USMV, SPLV, since 2011), to be downloaded; if they do as well, the network is not worth its complexity | Free |
 | 2 | **Which shares for stage 2?** | Falls cut by a third to a half, Sharpe ratio unchanged over 72 years; bonds fail when rates rise | A choice of the owner, not a measurement: how much fall is acceptable? A second and a third market in place of part of the bonds | Free |
 | 3 | **How far can the network go?** | A quarter more real risks than PCA in America, a third in China; three times more steps counted more than any variant of attention | America and China together; regression with shrinkage as a stronger rival (section 10) | Nights |
 | 4 | **Memory of rare and strong risks** | A register of old risks and a library read by a network both bring nothing | Set aside, unless hidden groups in invented markets become an aim of their own | - |
