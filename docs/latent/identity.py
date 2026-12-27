@@ -31,7 +31,7 @@ from docs.latent.common import Stocks, baskets, turn, without_market  # noqa: E4
 
 PAST, NEXT, SIZES = 504, 126, (15, 30, 60, 120)
 MODELS = [m for m in ("linear", "attention", "risks250", "attentionlong", "attentionlong_s1", "attentionlong_s2",
-                      "attentionlong_mean", "risks250long", "risks64linkslong", "widelong")
+                      "attentionlong_mean", "risks250long", "risks64linkslong", "widelong", "attentioncrowd")
           if os.path.exists(f"{LINKS}/{m}")]
 
 

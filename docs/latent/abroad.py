@@ -21,7 +21,8 @@ from docs.latent.common import Stocks, without_market  # noqa: E402
 from docs.latent.identity import beyond_luck, corr, exposures  # noqa: E402
 
 FILE, KEPT, PAST, NEXT, RISKS = "data/panels/china.npz", "results/gap/china", 504, 126, 60
-MODELS = [m for m in ("linear", "attention", "attentionlong", "attentionlong_s1", "attentionlong_s2")
+MODELS = [m for m in ("linear", "attention", "attentionlong", "attentionlong_s1", "attentionlong_s2",
+                      "risks250long", "risks64linkslong", "widelong", "attentioncrowd")
           if os.path.exists(f"results/risknet/pilot/cross2010_{m if '_s' in m else m + '_s0'}/model.pt")]
 
 

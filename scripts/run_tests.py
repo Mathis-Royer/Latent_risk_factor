@@ -42,6 +42,8 @@ QUICK = {
     "beyond": "Are there common risks beyond industries, even fine ones?",
     "abroad": "Does a network that learned on America only find real risks in China?",
     "register": "Does a register of old risks see something that the map of the day misses, above all in falls?",
+    "layer": "Can the map be read in the model itself, rather than drawn from its links?",
+    "same": "Is the map unique: two draws of the network, and a year later?",
     "falls": "Did the map drawn before a great fall tell which stocks would fall together?",
     "planted": "Which hidden risks are found in an invented market?",
     "upper_bound": "What would a perfect knowledge of links bring to a portfolio?",

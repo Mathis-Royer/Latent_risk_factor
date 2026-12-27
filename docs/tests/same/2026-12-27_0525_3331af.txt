@@ -1,0 +1,16 @@
+data 3331af script 8c5508 seconds 49
+27 dates, 2009-10-23 to 2025-04-28; second map 240 days later
+draws 0 and 1 | 46.7 of 60
+draws 0 and 2 | 49.7 of 60
+draws 1 and 2 | 46.6 of 60
+long network and pca | 32.6 of 60
+a year later, pca | 39.0 of 60
+a year later, linear | 28.7 of 60
+a year later, attention | 32.0 of 60
+a year later, attentionlong | 41.6 of 60
+a year later, attentionlong_s1 | 41.4 of 60
+a year later, attentionlong_s2 | 40.3 of 60
+a year later, attentionlong_mean | 41.6 of 60
+a year later, risks250long | 39.8 of 60
+a year later, risks64linkslong | 39.1 of 60
+KEY Of 60 risks, 48 are the same in two draws of the long network, 33 in it and in PCA; the same a year later: pca 39, linear 29, attention 32, attentionlong 42, attentionlong_s1 41, attentionlong_s2 40, attentionlong_mean 42, risks250long 40, risks64linkslong 39

@@ -50,6 +50,8 @@ def main() -> None:
     with ProcessPoolExecutor(4) as pool:
         made = list(pool.map(weigh, jobs, chunksize=2))
     orders, names = [], []
+    direct = [d for d in sorted(glob.glob(f"{LINKS}/direct_*/")) if several  # weights without links, at every date
+              and all(os.path.exists(f"{d}{k}.npy") for k in rows)]
     for i, (k, s) in enumerate(places):
         vol, index = world.move(k, s), world.worth(k, s)
         big = np.where(np.argsort(np.argsort(-index)) < 500, index, 0)
@@ -59,8 +61,8 @@ def main() -> None:
                  "same risk": 1 / vol / (1 / vol).sum()}
         for j, m in enumerate(models):
             table |= {(f"{m}: " if several else "") + n: w for n, w in made[i * len(models) + j].items()}
-        for path in sorted(glob.glob(f"{LINKS}/direct_*/{k}.npy")) if several else []:  # weights without links
-            table[os.path.basename(os.path.dirname(path)).replace("_", " ")] = np.load(path)
+        for d in direct:
+            table[os.path.basename(d[:-1]).replace("_", " ")] = np.load(f"{d}{k}.npy")
         names = list(table)
         orders.append(Order(k, s, np.stack(list(table.values()))))
     show(accounts(world, orders, names), "docs/gap/tilt" + ("_models" if several else ""))

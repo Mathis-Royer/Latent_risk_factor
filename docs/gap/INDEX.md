@@ -38,7 +38,7 @@ Every portfolio of the [pilot](../pilot/INDEX.md) started from one of the last t
   goods (+4.4), energy and communication. It has not been told to: size is one of its inputs.
 - *What it is not*: a proven source of return. Market, size, value, profits, investment and momentum explain all but 0.9 % a year (t = 1.1) of the first, 0.3 % (t = 0.4) of the second.
 - *Settings*: a pull of 1, 2 or 4 gives 0.72, 0.75, 0.75 in 2014-2026 and 1.36, 1.21, 1.07 in 2010-2013 (one draw): a dial between calm and closeness to the index, not a lucky value. Learning three times longer changes nothing.
-- *Links of the attention network instead of the linear model* bring nothing here (G3 refuted). Networks that only seek the least volatility have a Sharpe ratio of 0.52 to 0.62: the index as starting point is what counts.
+- *Better links instead of those of the linear model* bring next to nothing here (G3 refuted). Sharpe ratio in 2014-2026, k = 2: linear 0.68, attention 0.65, mean of the three long networks 0.71, 64 risks and weak links 0.67. Networks that only seek the least volatility have a Sharpe ratio of 0.52 to 0.62: the index as starting point is what counts.
 
 Without missing companies, by months, 1973-2025, computed with a simple model: 10.6 % a year against 10.7 %, volatility 13.0 against 15.5 %, fall 43 against 51 %; gain at equal volatility 0.6 % a year (t = 1.5), positive in the
 three periods. [century.txt](century.txt), [look_index.txt](look_index.txt), [look_index2005.txt](look_index2005.txt), [look_settings.txt](look_settings.txt)
@@ -72,7 +72,7 @@ three periods. [century.txt](century.txt), [look_index.txt](look_index.txt), [lo
 | Largest companies | 6.2 % | 4.0 % | 2.6 % |
 | Largest of each sector | 4.2 % | 2.8 % | 2.0 % |
 | By the links: PCA | **3.4 %** | 2.0 % | 1.3 % |
-| By the links: linear, attention, 250 risks | 3.5 % | 2.0 % | 1.3 % |
+| By the links: linear, attention (short, long), 250 risks, 64 and weak links | 3.5 to 3.6 % | 2.0 to 2.1 % | 1.3 % |
 
 A map is worth more than sectors here (t = 18), whichever model draws it. With two halves renewed in turn, about 62 stocks are held for "50". Return and Sharpe ratio are those of the index, neither better nor worse. [few.txt](few.txt)
 
@@ -81,6 +81,6 @@ China moves with the S&P 500 at 0.23 only (weeks). Three parts of risk in Americ
 difference: -0.07 to +0.26). Since 2014: 0.71 against 0.72, with 15.0 % of volatility. *Limit*: few dead Chinese companies in the file, so its return is flattered, above all before 2014. [china.txt](china.txt)
 
 ## Limits
-- Some 140 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Some 160 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.

@@ -62,6 +62,17 @@ in the search for the main directions (`main_directions`); corrected, same direc
 | vaelighter | The run that stopped | As in the second wave |
 | average | The mean of the links of the three draws of attentionlong; nothing trained | Kept if it beats the mean of the three draws |
 
+# Fourth wave
+
+Written after the third wave and before this run, 27 December 2026, 5.30 am. Same data, same judge, same choosing years.
+
+**What the third wave showed.** Three times more steps help every form of the network by the same amount; a wider one is no better; the latent forms lose nothing. What the network reads at once is the limit not yet tried: it learns on 384 stocks and is used on
+1,000.
+
+| Run | Question | Decision on 2010-2013 |
+|---|---|---|
+| attentioncrowd | 768 stocks at each step in place of 384, 3,000 steps, one draw | Worth its fourfold cost if better than the best draw of attentionlong (-0.0149), and more than 53 real risks of 60 |
+
 # Portfolios
 
 Written before the accounts, 26 December 2026. The judge gives volatility without costs; here is the money. Choice among the 1,000 most traded American stocks (failed companies included as far

@@ -1,0 +1,7 @@
+data 3331af script 101fd1 seconds 27
+28 dates, 2010-01-21 to 2026-02-27
+risks64linkslong, layer | 54.0 of 60
+risks64linkslong, links | 52.1 of 60
+risks250long, layer | 53.5 of 60
+risks250long, links | 52.6 of 60
+KEY Real risks of 60, map read in the layer of the model or drawn from its links (2010-2026): risks64linkslong, layer 54; risks64linkslong, links 52; risks250long, layer 54; risks250long, links 53

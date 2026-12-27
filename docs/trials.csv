@@ -45,3 +45,8 @@ date,study,question,trials,years looked at,where
 2026-12-27,gap,"networks that start from the index learned again before 2014, 2018 and 2022, three draws, put end to end",1,2005-2026,docs/gap/protocol.md
 2026-12-27,latent,"identity and risks beyond industries for the long networks, three draws and their mean (nothing trained)",6,2010-2026,docs/latent/identity.py
 2026-12-27,latent,"risks seen again in China: PCA, linear, attention, three long networks (nothing trained)",6,2012-2026,docs/latent/abroad.py
+2026-12-27,latent,"identity and China for the long networks with 250 risks, with 64 risks and links, and three times wider (nothing trained)",6,2010-2026,docs/latent/identity.py
+2026-12-27,latent,"is the map unique: two draws, and a year later, 9 maps (nothing trained)",9,2010-2026,docs/latent/same.py
+2026-12-27,gap,"index less risks and index with few stocks, from the links of the long networks (nothing trained)",22,2010-2026,docs/gap/tilt.py
+2026-12-27,pilot,"768 stocks at each step in place of 384, 3,000 steps, one draw",1,1997-2026,docs/pilot/protocol.md
+2026-12-27,latent,"map read in the layer of two long networks against drawn from their links (nothing trained)",2,2010-2026,docs/latent/layer.py

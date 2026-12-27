@@ -5,3 +5,5 @@ Balanced stocks over 1973-2025 against the index?,"10.3 % a year, volatility 12.
 Can returns be forecast?,"Not from prices alone after costs; accounts add 1.4 % a year, probability 52 % once trials are counted",closed,[signal](signal/INDEX.md)
 Does learning first on invented markets help?,"Lower loss, but these models also learned for longer",**to run again** with equal lengths,archive tag
 How often should a model be trained again?,Quick test only: rules learned before 2010 lose little (transfer.py),**never run**,DVT section 10
+Which form of network (first trainings)?,"3,000 steps count more than any architecture; 64 or 250 risks give the map without loss; VAE last; mean of three draws best",up to date,[pilot](pilot/INDEX.md)
+Where does the gap with the S&P 500 come from and can it be closed?,"From the size of companies. A network starting from the index: 13.7 %, volatility 14.6 %, Sharpe 0.85, against 14.2, 17.1, 0.78 (2010-2026); not proven",up to date,[gap](gap/INDEX.md)

@@ -18,10 +18,12 @@ Written by `scripts/run_tests.py`: do not edit. Older answers are kept in `docs/
 | Can a portfolio be even on every risk found, does it last, does it protect? | risks that weigh when built, then after, volatility, fall of 2008: equal 9, 8, 19.7 %, 55 %; neutral 15, 13, 21.5 %, 58 %; even 30, 27, 19.6 %, 53 %; with market 12, 11, 18.7 %, 58 %; decoration 11, 10, 19.5 %, 55 %; least 12, 11, 17.6 %, 58 % | risks that weigh when built, then after, volatility, fall of 2008: equal 9, 8, 19.7 %, 55 %; neutral 15, 13, 21.5 %, 58 %; even 30, 27, 19.6 %, 53 %; with market 13, 12, 21.2 %, 62 %; decoration 11, 10, 19.5 %, 55 %; least 12, 11, 17.6 %, 58 % | up to date | [portfolio_map.py](latent/portfolio_map.py) |
 | Should every risk weigh the same, or should its weight depend on its impact? | volatility, return over volatility, fall of 2008: same money risk 19.7 %, 0.68, 54 %; exposure 20.0 %, 0.68, 54 %; even 19.6 %, 0.67, 52 %; bad days 19.7 %, 0.69, 53 %; harm 19.6 %, 0.67, 53 %; strength 19.9 %, 0.67, 55 %; harm of a risk repeats: 0.06 |  | up to date | [budgets.py](latent/budgets.py) |
 | Does a crossing of known groups carry a movement of its own? | crossings of two: 18 of 72 have their own movement, link 0.027; crossings of three: 21 of 61 have their own movement, link 0.044 |  | up to date | [combinations.py](latent/combinations.py) |
-| Do the risks found on one half of the companies exist in the other half, on later days? | Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the two halves of one map of 1,000 (2010-2026): pca 23 and 40, 31 beyond known groups; linear 25 and 40, 31 beyond known groups; attention 30 and 46, 35 beyond known groups; risks250 29 and 45, 35 beyond known groups; attentionlong 37 and 53, 39 beyond known groups; attentionlong_s1 36 and 53, 37 beyond known groups; attentionlong_s2 36 and 53, 38 beyond known groups; attentionlong_mean 37 and 53, 38 beyond known groups | Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the two halves of one map of 1,000 (2010-2026): pca 23 and 40, 31 beyond known groups; linear 25 and 40, 31 beyond known groups; attention 30 and 46, 35 beyond known groups; risks250 29 and 45, 35 beyond known groups | up to date | [identity.py](latent/identity.py) |
+| Do the risks found on one half of the companies exist in the other half, on later days? | Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the two halves of one map of 1,000 (2010-2026): pca 23 and 40, 31 beyond known groups; linear 25 and 40, 31 beyond known groups; attention 30 and 46, 35 beyond known groups; risks250 29 and 45, 35 beyond known groups; attentionlong 37 and 53, 39 beyond known groups; attentionlong_s1 36 and 53, 37 beyond known groups; attentionlong_s2 36 and 53, 38 beyond known groups; attentionlong_mean 37 and 53, 38 beyond known groups | Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the two halves of one map of 1,000 (2010-2026): pca 23 and 40, 31 beyond known groups; linear 25 and 40, 31 beyond known groups; attention 30 and 46, 35 beyond known groups; risks250 29 and 45, 35 beyond known groups | **to run again** | [identity.py](latent/identity.py) |
 | Are there common risks beyond industries, even fine ones? | Once market, sector, fine industry and styles are removed, 26 of 60 risks are still seen again (control 0; 37 before removal; 34 for the map of attentionlong_mean) and hold 8.6 % of what is left (luck 2.6 %); 2010-2026 | Once market, sector, fine industry and styles are removed, 26 of 60 risks are still seen again (control 0; 37 before removal; 29 for the map of the network) and hold 8.6 % of what is left (luck 2.6 %); 2010-2026 | up to date | [beyond.py](latent/beyond.py) |
-| Does a network that learned on America only find real risks in China? | In China, never seen by the networks (2012-2026, half years), risks seen again among 60: pca 21, linear 20, attention 24, attentionlong 29, attentionlong_s1 27, attentionlong_s2 28 |  | up to date | [abroad.py](latent/abroad.py) |
+| Does a network that learned on America only find real risks in China? | In China, never seen by the networks (2012-2026, half years), risks seen again among 60: pca 21, linear 20, attention 24, attentionlong 29, attentionlong_s1 27, attentionlong_s2 28 |  | **to run again** | [abroad.py](latent/abroad.py) |
 | Does a register of old risks see something that the map of the day misses, above all in falls? | Added to a map of 60 risks, 20 risks of an old register hold 2.20 % of the movements of the next 63 days (2.18 % in falls), 20 more risks of the past two years 2.31 % (2.26 %), 20 of the past 63 days 2.21 % (2.05 %), luck 2.00 % |  | up to date | [register.py](latent/register.py) |
+| Can the map be read in the model itself, rather than drawn from its links? | Real risks of 60, map read in the layer of the model or drawn from its links (2010-2026): risks64linkslong, layer 54; risks64linkslong, links 52; risks250long, layer 54; risks250long, links 53 |  | up to date | [layer.py](latent/layer.py) |
+| Is the map unique: two draws of the network, and a year later? | Of 60 risks, 48 are the same in two draws of the long network, 33 in it and in PCA; the same a year later: pca 39, linear 29, attention 32, attentionlong 42, attentionlong_s1 41, attentionlong_s2 40, attentionlong_mean 42, risks250long 40, risks64linkslong 39 |  | up to date | [same.py](latent/same.py) |
 | Did the map drawn before a great fall tell which stocks would fall together? | In eight falls (2000-2025) stocks lost 27 % on average; the map of the eve held 25 % of their differences beyond market link and volatility (luck 6 %, ordinary days 24 %); the calmest fifth still lost 13 % |  | up to date | [falls.py](latent/falls.py) |
 | Which hidden risks are found in an invented market? | truth captured: PCA 10 94 %, linear 91 %, attention 93 %, vae 86 %; group asleep, link 0.4: PCA 10 4.7, attention 0.1 spreads | truth captured: PCA 10 94 %, linear 91 %, attention 93 %, vae 86 %; group asleep, link 0.4: PCA 4.7, attention 0.1 spreads | **to run again** | [planted.py](latent/planted.py) |
 | What would a perfect knowledge of links bring to a portfolio? | volatility, past links then true ones: base 17.7 then 13.4 %; 200 stocks 18.3 then 16.4 %; 1500 stocks 17.6 then 11.0 %; no limit per stock 17.2 then 12.8 %; 1 % at most 21.0 then 18.8 %; 0.4 % at most 21.6 then 21.1 %; China, 150 stocks 24.4 then 20.0 %; America, 150 stocks 19.1 then 15.3 % | volatility, past links then true ones: base 17.7 then 13.4 %; 200 stocks 18.3 then 16.4 %; 1500 stocks 17.6 then 11.0 %; no limit per stock 17.2 then 12.8 %; 1 % at most 21.0 then 18.8 %; 0.4 % at most 21.6 then 21.1 %; China, 150 stocks 24.3 then 20.4 %; America, 150 stocks 19.1 then 15.3 % | up to date | [upper_bound.py](latent/upper_bound.py) |
@@ -38,6 +40,8 @@ Run only with the agreement of the owner. A question is never closed by a quick 
 | Can returns be forecast? | Not from prices alone after costs; accounts add 1.4 % a year, probability 52 % once trials are counted | closed | [signal](signal/INDEX.md) |
 | Does learning first on invented markets help? | Lower loss, but these models also learned for longer | **to run again** with equal lengths | archive tag |
 | How often should a model be trained again? | Quick test only: rules learned before 2010 lose little (transfer.py) | **never run** | DVT section 10 |
+| Which form of network (first trainings)? | 3,000 steps count more than any architecture; 64 or 250 risks give the map without loss; VAE last; mean of three draws best | up to date | [pilot](pilot/INDEX.md) |
+| Where does the gap with the S&P 500 come from and can it be closed? | From the size of companies. A network starting from the index: 13.7 %, volatility 14.6 %, Sharpe 0.85, against 14.2, 17.1, 0.78 (2010-2026); not proven | up to date | [gap](gap/INDEX.md) |
 
 ## Every choice of method that may change the final model
 
@@ -47,13 +51,13 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| markets learned | America; America + China; + certificates; China alone | America | paid | stocks per step, size of the network | campaign, factor A | Rules learned in America keep three quarters of their lead in China |
+| markets learned | America; America + China; + certificates; China alone | America | paid | stocks per step, size of the network | section 10, choice A | Rules learned in America keep three quarters of their lead in China |
 | other assets | none; bonds, raw materials, currencies as extra columns | none | paid | markets learned | later | Too few to form groups; carry rates and oil |
 | first year | 1997; 2004; 2010 | 1997 | paid | past given to the model | measured once | 2004-2009 alone did as well as 1997-2009 on 2010-2013 |
 | companies in the file | dead ones kept; survivors only | dead kept where they exist | rule |  | rule | Charter. Holes before 2014 |
 | volume needed to be held | 0.5; 1; 5 M$ a day | 1 M$ | free | stocks to choose from, costs | to do |  |
 | cleaning | strict; light; none | strict | paid | loss | later | Measures how much the results owe to our corrections |
-| time step | day; night and day; half day; hour | night and day | paid | past given to the model | campaign, factor H | The hour is better since 2020, history too short |
+| time step | day; night and day; half day; hour | night and day | paid | past given to the model | section 10, choice E | The hour is better since 2020, history too short |
 | other inputs | prices only; + volumes; + accounts | prices only | rule |  | rule | Charter |
 
 ### 2. What the model receives and aims at
@@ -61,38 +65,38 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
 | past given to the model | 1; 2; 5 years; fading | 5 years | paid | time step | measured in part | For links measured directly, fading over a year is best |
-| memory of old risks | none; links of the whole past; library of past episodes | none | paid | latent layer, past given to the model | measured | A register of old risks adds no more than recent ones, falls included; a library read by the network gets under 1 % of the weight |
+| memory of old risks | none; links of the whole past; library of past episodes | none | paid | latent layer, past given to the model | **measure again**: latent layer changed | A register of old risks adds no more than recent ones, falls included; a library read by the network gets under 1 % of the weight |
 | what is guessed in training | hidden days of the same period; next 63; next 126 days | next 63 days | paid | loss, memory of old risks | measured | Hidden days or next days: no difference that counts (2010-2026, one draw) |
 | market | kept; removed; its own column | kept | paid | loss | to do | 97 % of the risk of a spread portfolio |
 | descriptions of stocks | 22 ranks; none | 22 ranks | paid | markets learned | measured in part | In invented markets, removing them leaves as many false links |
-| loss | ordinary; each day counts the same; fat tails; falls count more | ordinary | paid | what is guessed in training | campaign, factor G | Decides between weak lasting risks and strong rare ones |
+| loss | ordinary; each day counts the same; fat tails; falls count more | ordinary | paid | what is guessed in training | section 10, choice C | Decides between weak lasting risks and strong rare ones |
 
 ### 3. Learning before learning
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | campaign, factor D | 3 % lower loss once, but it had learned longer |
+| first lessons | none; invented markets; known groups; both, mixed or one after the other | none | paid | steps of training, latent layer | section 10, choice D | 3 % lower loss once, but it had learned longer |
 | invented markets | neat blocks; overlapping risks, awake and asleep; drawn from real residues | neat blocks | paid | first lessons | to write first | Neat blocks favour PCA |
-| what is kept of the first lessons | all free; first layers frozen; slower rate | all free | paid | first lessons | after factor D |  |
+| what is kept of the first lessons | all free; first layers frozen; slower rate | all free | paid | first lessons | after first lessons |  |
 
 ### 4. Model
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| family | PCA well sized; shrinkage; DCC + shrinkage; linear; linear autoencoder; attention; VAE; student VAE | attention | paid | stocks per step, loss | measured, to run again | Attention first, linear second, textbook VAE last |
-| latent layer | none; 64; 250 risks | none | paid | memory of old risks, first lessons | measured | 16 risks lose much, 64 lose, 250 nearly nothing; 64 with the links left beside equal no layer |
-| few risks per stock | free; pushed to zero; varimax afterwards | varimax afterwards | paid | latent layer | after factor C | Decides whether the map can be read |
-| size of the network | small; medium; large | medium | paid | markets learned, steps of training | later |  |
-| strength of each risk | past size; learned size; follows the state of the market | learned size | paid | latent layer, memory of old risks | measured for PCA | Sizing repairs PCA: 14.7 to 27.7 % with 250 risks |
+| family | PCA well sized; shrinkage; DCC + shrinkage; linear; linear autoencoder; attention; VAE; student VAE | attention | paid | stocks per step, loss | measured | First trainings: attention first, linear second, textbook VAE last; a cheaper VAE beats the linear model, never the plain layer |
+| latent layer | none; 64; 64 and the weak links they leave; 250 risks | 64 and the weak links they leave | paid | memory of old risks, first lessons | measured | At 3,000 steps, 64 with the weak links or 250 equal no layer. 16 lose much, 64 alone a little |
+| few risks per stock | free; pushed to zero; varimax afterwards | varimax afterwards | paid | latent layer | to do | Decides whether the map can be read |
+| size of the network | small; medium; large | medium | paid | markets learned, steps of training | measured | Three times wider, 3,000 steps: no better |
+| strength of each risk | past size; learned size; follows the state of the market | learned size | paid | latent layer, memory of old risks | **measure again**: latent layer changed | Sizing repairs PCA: 14.7 to 27.7 % with 250 risks |
 | volatility | apart; learned together | apart | paid | loss | later |  |
 
 ### 5. Training
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| stocks per step | 512; 1,024; all | 512 | paid | markets learned, size of the network | campaign, factor F | The lead of attention doubles from about 200 to 500 stocks when judged |
-| steps of training | 1,000; 3,000; 8,000 | 3,000 | paid | first lessons, size of the network | measured | From 1,000 to 3,000: the largest gain of the pilot; the choosing error is flat after 2,000 |
-| runs averaged | 1; 3; 5 | 3 | paid | family | measured in part | Averaging three helps attention: 0.1904 to 0.1848 |
+| stocks per step | 512; 1,024; all | 384 | paid | markets learned, size of the network | being measured | 384 used in the first trainings; 768 running |
+| steps of training | 1,000; 3,000; 8,000 | 3,000 | paid | first lessons, size of the network | measured | From 1,000 to 3,000: the largest gain of the first trainings; the error on hidden companies is flat after 2,000 |
+| runs averaged | 1; 3; 5 | 3 | paid | family | measured | Mean of three long networks: -14.8 and -19.0 against -13.0 and -15.9 for one (surprise x 1,000 less the linear model, 2010-2013 and 2014-2026) |
 | training again | never; 10 years; yearly; monthly; weekly; daily | never within a test | paid | markets learned, first year | measured by ageing only | 12 years old: 2 % of the gain lost |
 | history when training again | all; last 10 years | all | paid | training again | later |  |
 
@@ -100,16 +104,16 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| how the map is drawn | layer of the model; taken from the links | taken from the links | free | latent layer | measured | From the links of the long network: 53 real risks of 60, PCA 40 |
-| number of risks shown | 10; 30; 60; 120 | 60 | free | how the map is drawn | measured | Of 60 drawn 53 are real, of 120 about 70 |
-| turning of the axes | none; varimax; least torsion | varimax | free | how the map is drawn | measured | Varimax: found again more often than the order of PCA (25 against 16 of 60) |
+| how the map is drawn | layer of the model; taken from the links | layer of the model | free | latent layer | measured | Read in the layer: 54 real risks of 60; from the links of the same network 52; PCA 40 |
+| number of risks shown | 10; 30; 60; 120 | 60 | free | how the map is drawn | **measure again**: how the map is drawn changed | Of 60 drawn 53 are real, of 120 about 70 |
+| turning of the axes | none; varimax; least torsion | varimax | free | how the map is drawn | **measure again**: how the map is drawn changed | Varimax: found again more often than the order of PCA (25 against 16 of 60) |
 | links refreshed | daily; monthly; quarterly; yearly | monthly | free | past given to the model | measured | Three months cost 5 %, a year 14 % |
 
 ### 7. Portfolio of stocks
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| rule | same money; same risk per stock; least movement; even on the map; neutral on the map; most bets; the index less its risks; a network that starts from the index | network that starts from the index | free | family, how the map is drawn, number of risks shown, most in a stock, direction, stocks to choose from | measured | Those that ignore company value lag the index by 3 to 6 points a year; starting from it keeps the return with 81 to 86 % of the volatility |
+| rule | same money; same risk per stock; least movement; even on the map; neutral on the map; most bets; the index less its risks; a network that starts from the index | network that starts from the index | free | family, how the map is drawn, number of risks shown, most in a stock, direction, stocks to choose from | **measure again**: how the map is drawn changed | Those that ignore company value lag the index by 3 to 6 points a year; starting from it keeps the return with 81 to 86 % of the volatility |
 | market in the balance | apart; one risk among the others; capped | apart | free | rule, direction | measured with PCA only | Counted as one risk among others: 18 stocks, more volatile, deeper fall |
 | stocks to choose from | 200; 500; 1,500; all | 1,000 | free | rule | measured | Links are worth more with more stocks |
 | most in a stock | none; 5 %; 1 %; tied to volume | 5 % | free | rule, stocks to choose from | **measure again**: rule, stocks to choose from changed | 5 % costs little, 1 % kills the gain |
