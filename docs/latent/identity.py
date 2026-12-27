@@ -30,7 +30,8 @@ from docs.gap.common import LINKS  # noqa: E402
 from docs.latent.common import Stocks, baskets, turn, without_market  # noqa: E402
 
 PAST, NEXT, SIZES = 504, 126, (15, 30, 60, 120)
-MODELS = [m for m in ("linear", "attention", "risks250", "attentionlong", "attentionlong_mean", "risks64linkslong")
+MODELS = [m for m in ("linear", "attention", "risks250", "attentionlong", "attentionlong_s1", "attentionlong_s2",
+                      "attentionlong_mean", "risks250long", "risks64linkslong", "widelong")
           if os.path.exists(f"{LINKS}/{m}")]
 
 
@@ -133,8 +134,10 @@ def main() -> None:
         base = np.array([x[6] for x in found if x[:3] == ("linear", 60, kind)], float)
         for m in ["pca", *MODELS[1:]]:
             d = np.array([x[6] for x in found if x[:3] == (m, 60, kind)], float) - base
+            early = np.array([stocks.dates[k] < np.datetime64("2014-01-01") for k in rows])
             print(f"{kind}, 60 risks, {m} less linear: {d.mean():+.1f} "
-                  f"(t {d.mean() / d.std(ddof=1) * len(d) ** .5:+.1f})")
+                  f"(t {d.mean() / d.std(ddof=1) * len(d) ** .5:+.1f}); 2010-2013 {d[early].mean():+.1f}, "
+                  f"2014-2026 {d[~early].mean():+.1f}; better on {(d > 0).sum()} dates of {len(d)}")
 
 
 if __name__ == "__main__":

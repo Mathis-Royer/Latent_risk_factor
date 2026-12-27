@@ -43,3 +43,4 @@ date,study,question,trials,years looked at,where
 2026-12-27,gap,"China beside America, alone or with bonds and gold",4,2008-2026,docs/gap/china.py
 2026-12-27,gap,"networks that start from the index: learned before 2005, three draws; two other pulls; three times longer",6,2005-2026,docs/gap/protocol.md
 2026-12-27,gap,"networks that start from the index learned again before 2014, 2018 and 2022, three draws, put end to end",1,2005-2026,docs/gap/protocol.md
+2026-12-27,latent,"identity and risks beyond industries for the long networks, three draws and their mean (nothing trained)",6,2010-2026,docs/latent/identity.py

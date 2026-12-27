@@ -28,13 +28,14 @@ reveal, then build a portfolio whose own map is even.** We do not forecast which
 
 | | Hypothesis | What would refute it | State |
 |---|---|---|---|
-| H1 | The map is real: the risks drawn at a date exist on days, and among companies, that did not serve to draw it | No better than a map drawn from shuffled returns | Partly shown: 24 of 30 risks exist the next year, on the same companies |
-| H2 | A deep model draws a better map than the best simple method | Difference of error not below zero, or lost in the other market | Shown on links in past tests, against rivals that must be strengthened |
-| H3 | A model can keep the memory of risks asleep, and it helps when they wake | No gain in the falls that follow | Not shown: no network of ours remembers |
-| H4 | An even map means smaller losses, at equal volatility | No better than equal weights, or than a map whose axes are drawn at random | **Not shown with the simple map**: section 4 |
-| H5 | Moving between stocks, bonds and cash limits the great falls | No better than a fixed mix of the same average shares | Open |
+| H1 | The map is real: the risks drawn at a date exist on days, and among companies, that did not serve to draw it | No better than a map drawn from shuffled returns | **Shown** (section 2): 53 of 60 risks for the best network, 34 once industries are removed; shuffled: 0 |
+| H2 | A deep model draws a better map than the best simple method | Difference of error not below zero, or lost in the other market | **Shown for the map**: 53 real risks against 40, three draws, 28 dates of 28; for links as well, China included. Rivals still to be strengthened |
+| H3 | A model can keep the memory of risks asleep, and it helps when they wake | No gain in the falls that follow | **Refuted in the form tried**: a register of risks two to ten years old adds no more than a few more risks of the present, falls included |
+| H4 | An even map means smaller losses, at equal volatility | No better than equal weights, or than a map whose axes are drawn at random | **Not shown, with any of our models**: the market is 97 % of the risk. What works is another use of the map: section 4 |
+| H5 | Moving between stocks, bonds and cash limits the great falls | No better than a fixed mix of the same average shares | Falls almost halved, **but no better Sharpe ratio over 1954-2025**, and little better than a fixed mix: section 5 |
 
-H4 is the heart of the project, and the weakest today. If H2 holds and H4 fails, the model is good science and a useless product.
+H4 was the heart of the project; it fails in its first form. H2 holds, so that the question has become: **what is a true map of latent risks good for?** Two uses have worked so far: taking risk out of the index
+while staying near it, and holding the index with few stocks (section 4).
 
 ## 2. Definitions, and what is known of them
 At date *T*, the return of stock *i* on day *t* is written
@@ -52,6 +53,25 @@ the company, which holding many stocks dilutes.
   fixed rule chooses the axes: each risk touches as few stocks as possible (varimax).
 - **Latent risk**: everything the model finds is latent; names come afterwards.
 
+**Are the risks real, and are they more than industries?** [identity.py](latent/identity.py), [beyond.py](latent/beyond.py): 28 dates from 2010 to 2026, 1,000 most traded American stocks. A map of 60 risks is drawn, then the companies are cut
+in two at random. A risk is *seen again* if the two halves, each alone, tell the same daily move over the **next** 126 days, more than 99 % of the pairs of different risks do on the same days.
+
+| Map of 60 risks | Seen again | Of 120 | Drawn twice, on two halves apart | Seen again once market, sector, fine industry and styles are removed |
+|---|---|---|---|---|
+| PCA | 40 | 53 | 23 | 21 |
+| Linear model | 40 | 47 | 25 | 23 |
+| Attention, 1,000 steps | 46 | 57 | 30 | 29 |
+| **Attention, 3,000 steps** (three draws) | **53, 53, 53** | 67 to 73 | 36 to 37 | **34** |
+| Returns shuffled in time | | | | 0 |
+
+- **The network finds a third more real risks than PCA**, on 28 dates out of 28 (t = 17 to 19 against the linear model). It is the clearest result of the project so far.
+- **Common risks exist beyond industries.** A map drawn by PCA on what is left after removing about 140 fine industries still has 26 real risks of 60; they hold 8.6 % of the movements left (luck: 2.6 %).
+- *What they look like* on 26 May 2026, checked until November ([full list](latent/atlas.md), [beyond industries](latent/beyond.md)): Brazil (banks, oil, aircraft, online shops together); data centres (cooling, electricity, special
+  real estate); the home (tools, paint, pools, builders); speculative technology (quantum computers, air taxis, artificial intelligence); China; bitcoin miners.
+- *Limits*: most of the 60 have a name that a reader finds at once; "unknown" means absent from 49 industries and the usual styles, not mysterious. Industries are those of today. In the third column the networks have read all the
+  stocks before the cut, which favours them; the first is fair to all.
+- *Axes*: turned so that each risk touches few stocks (varimax), they are found again more often than in the order of PCA (25 against 16).
+
 **Three kinds of risks found.** Asking every risk to exist in the following months would throw away 2008. Dropping every check would keep every accident.
 | Kind | Condition |
 |---|---|
@@ -67,8 +87,15 @@ the company, which holding many stocks dilutes.
 | Fading memory, half after a year | 1.6 | 2.1 | **0.1** |
 | Library: each quarter apart, its strong movements kept for ever | **0.2** | 0.4 | **13.4** |
 
-So the model needs **several memories at once**: the recent past for the strengths of today, the long past for weak risks, a library of episodes for
-strong and rare ones. On real falls the gain is still small: links during seven falls (2008-2025, 696 to 871 American stocks) agree at 0.500 with a
+**On real stocks this memory has brought nothing so far.** [register.py](latent/register.py): each year 30 risks are written in a register with their stocks. At 95 dates (2003-2026) the map of the day, 60 risks, holds 29 % of the
+movements of the next 63 days (34 % in falls). Twenty more directions add:
+| Added | All dates | In falls |
+|---|---|---|
+| 20 more risks of the past two years | 2.31 % | 2.26 % |
+| 20 risks of the register, two to ten years old, that moved most in the past 63 days | 2.20 % | 2.18 % |
+| The same with the names of the stocks exchanged | 1.50 % | 1.38 % |
+
+Old risks are real (they beat exchanged names) but the present already tells what they know. The library read by a network gets less than 1 % of the weight. An older measurement agrees: links during seven falls (2008-2025, 696 to 871 American stocks) agree at 0.500 with a
 fading memory, 0.366 with those of earlier falls alone, 0.501 with three quarters of one and a quarter of the other. *Limits*: only
 companies alive through both falls, seven falls, and no fall before 2000 to announce 2008.
 

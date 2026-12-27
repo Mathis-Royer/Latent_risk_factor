@@ -7,7 +7,7 @@ From each stock we remove, with weights fitted on the past two years: the market
 industry (about 140; mean of the others, never itself), and the differences between large and small, agitated and
 calm, rising and falling, strongly and weakly linked stocks. Then, on what is left:
 - the map of PCA drawn on the past of what is left, 30 or 60 risks, turned;
-- the map of the attention network (60 risks, drawn on whole returns) followed through what is left.
+- the maps drawn on whole returns by PCA, the linear model and the networks, 60 risks, followed through what is left.
 A risk is seen again if two halves of the companies tell the same daily move over the next 126 days, more than 99 %
 of the pairs of different risks and of shifted days. Control: the names of what is left are exchanged in the past.
 Industries are those written today by the vendor: a company that changed is misplaced, and most dead ones have none.
@@ -29,6 +29,7 @@ from docs.latent.common import Stocks, risks, without_market  # noqa: E402
 from docs.latent.identity import beyond_luck, corr, exposures  # noqa: E402
 
 PAST, NEXT = 504, 126
+MODELS = [m for m in ("linear", "attention", "attentionlong", "attentionlong_mean") if os.path.exists(f"{LINKS}/{m}")]
 
 
 def groups(m: Stocks) -> tuple[np.ndarray, np.ndarray]:
@@ -71,11 +72,13 @@ def one(k: int) -> list[tuple]:
     rest, whole = left(raw, sector[s], fine[s]), without_market(raw, PAST)
     mixed = np.column_stack([np.append(np.roll(rest[:PAST, i], g.integers(60, 440)), rest[PAST:, i])
                              for i in range(len(s))])
-    C = np.load(f"{LINKS}/attention/{k}.npy").astype(np.float64)
     maps = {("all the moves, market removed", n): (whole, risks(whole[:PAST], n)) for n in (30, 60)}
     maps |= {("industries and styles removed", n): (rest, risks(rest[:PAST], n)) for n in (30, 60)}
     maps |= {("control: days of the past shifted", n): (rest, risks(mixed[:PAST], n)) for n in (30, 60)}
-    maps["map of the network, industries and styles removed", 60] = rest, exposures(C, 60, True)
+    maps["map of pca on whole returns, then industries and styles removed", 60] = rest, maps[list(maps)[1]][1]
+    for model in MODELS:
+        C = np.load(f"{LINKS}/{model}/{k}.npy").astype(np.float64)
+        maps[f"map of {model}, then industries and styles removed", 60] = rest, exposures(C, 60, True)
     cut = g.permutation(len(s))
     for (name, n), (z, b) in maps.items():
         a, c = (z[:, h] @ np.linalg.solve(b[h].T @ b[h] + 0.05 * (b ** 2).sum() / n / 2 * np.eye(n), b[h].T).T
@@ -90,11 +93,11 @@ def one(k: int) -> list[tuple]:
     return out
 
 
-def names(model: str) -> None:
+def names() -> None:
     """The risks of the last date that hold beyond industries, with their companies: docs/latent/beyond.md."""
     m = Stocks()
     sector, fine = groups(m)
-    k = max(int(f[:-4]) for f in os.listdir(f"{LINKS}/{model}") if int(f[:-4]) + NEXT <= len(m.dates))
+    k = max(int(f[:-4]) for f in os.listdir(f"{LINKS}/attention") if int(f[:-4]) + NEXT <= len(m.dates))
     s, g = m.held(k, 1000), np.random.default_rng(0)
     z = left(m.window(k - PAST, k + NEXT, s), sector[s], fine[s])
     with duckdb.connect("data/world.duckdb", read_only=True) as db:
@@ -129,7 +132,7 @@ def names(model: str) -> None:
 def main() -> None:
     """Average over the dates."""
     if sys.argv[1:] == ["names"]:
-        return names("attention")
+        return names()
     m = Stocks()
     rows = sorted(int(f[:-4]) for f in os.listdir(f"{LINKS}/attention"))
     rows = [k for k in rows if m.dates[k] >= np.datetime64("2010-01-01") and k + NEXT < len(m.dates)][::5]
@@ -144,9 +147,9 @@ def main() -> None:
         print(f"{q[0]} | {q[1]} | {v[0]:.1f} | {v[1]:.2f} | {v[2]:.1f} | {v[3]:.1f} | {v[4]:.1f}")
     a, b, c = (table[n, 60] for n in ("all the moves, market removed", "industries and styles removed",
                                       "control: days of the past shifted"))
-    d = table["map of the network, industries and styles removed", 60]
+    d = table[f"map of {MODELS[-1]}, then industries and styles removed", 60]
     print(f"KEY Once market, sector, fine industry and styles are removed, {b[0]:.0f} of 60 risks are still seen again "
-          f"(control {c[0]:.0f}; {a[0]:.0f} before removal; {d[0]:.0f} for the map of the network) and hold "
+          f"(control {c[0]:.0f}; {a[0]:.0f} before removal; {d[0]:.0f} for the map of {MODELS[-1]}) and hold "
           f"{b[2]:.1f} % of what is left (luck {b[3]:.1f} %); 2010-2026")
 
 
