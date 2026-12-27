@@ -59,6 +59,6 @@ Secrets and licences (`keys.txt`, `data/tiingo_keys.txt`, `Colab_config.txt`, `m
 - **Earlier studies**: `docs/risknet/INDEX.md`, `docs/balance/INDEX.md` (1973-2025), `docs/signal/INDEX.md` (closed: returns cannot be forecast from prices after costs).
 - **2014-2026 has been looked at many times**: it describes, it proves nothing.
 - **Next**: section 9 (questions) of the DVT; the single network for risks and weights (G27, `docs/gap/one.py`).
-- **Campaign** (`docs/campaign/INDEX.md`): seven changes of training or form (China added, equal days, invented or narrow market first, strong awakenings, 768 stocks, a transformer that reads time), none confirmed. The recipe stays; the average of several draws is the only sure gain.
+- **Campaign** (`docs/campaign/INDEX.md`): seven changes of training or form (China added, equal days, invented or narrow market first, strong awakenings, 768 stocks, a transformer that reads time), none confirmed. The recipe stays; the average of several draws is the steadiest gain.
 
 Detailed history: [history/](history/README.md).

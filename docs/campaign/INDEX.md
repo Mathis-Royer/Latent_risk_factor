@@ -5,10 +5,10 @@ Surprise of the next 63 days less that of the linear model, x 1,000; the more ne
 
 ## In short
 **The reference stays: attention, 64 risks and weak links, 384 stocks at each step, 3,000 steps, ordinary loss, America.** Seven changes were tried, none is confirmed.
-1. **China added**: better in China in all three draws (-15.0 against -12.1), slightly worse in America (-16.0 against -16.9). To be used for a portfolio that holds Chinese stocks, not otherwise.
+1. **China added**: better in China in all three draws (-15.0 against -12.1), slightly worse in America (-16.0 against -16.9). Suggested by these figures, not foreseen by the rule: use it only for a portfolio that holds Chinese stocks, after a new check.
 2. **Each day counts the same**: adopted by the first rule, *not confirmed*. The whole effect came from one run (DE) that failed in China.
-3. **Invented markets first, narrow market first**: worse. Steps spent there are steps not spent on real stocks.
-4. **Strong awakenings taught in half of the steps** (idea of the owner, G22): better in the fall of 2020, not in that of 2022, clearly worse on the score.
+3. **Invented markets first, narrow market first**: not adopted. No harm is shown either: the bad score comes from DE again; without it the effects are about +0.6 and -0.8, within luck (1.31).
+4. **Strong awakenings taught in half of the steps** (idea of the owner, G22): perhaps better in the fall of 2020 (one draw of two beyond the range of the reference), not in that of 2022, clearly worse on the score.
 5. **768 stocks at each step**: nothing in America (-0.9), China unstable (+5.9, -7.7, -9.9).
 6. **A transformer that also reads time**: failed its exam on invented markets; no real run was made.
 7. **Regression with shrinkage**, the stronger simple rival: +6 to +8, behind the linear model. PCA and plain shrinkage were at +9 to +24 in the [first trainings](../pilot/INDEX.md) (other years, other training).
@@ -34,13 +34,15 @@ Effects of the four choices, four runs less four ([result.txt](result.txt)); luc
 
 **Why the first rule was wrong.** Its error came from the four draws of the reference, which are steady. Other recipes are not: without China in training, some draws fail there (DE +1.5, strong awakenings -0.4, 768 stocks +5.9). One such failure among eight runs is enough to create an effect. *Lesson*: a choice adopted on combined runs is always checked with draws of its own.
 
-**Average of several draws**: -18.9 in America where single draws give -16.9. As in the first trainings, this costs nothing in ideas and gains more than any choice tested here.
+**Average of several draws**: -18.9 in America where single draws give -16.9. As in the first trainings, this costs nothing in ideas and gains more in America than any choice tested here; in China it gains 1.9, China added 2.8. One average only, without a measure of luck.
 
 ## The transformer that also reads time
-On an invented market never seen ([quarters.txt](quarters.txt)), against the reference: -0.17 on all dates, -0.06 when sleeping groups wake (at least -1 was asked). **Is the exam at fault?** No ([ceiling.txt](ceiling.txt)): with the true groups, remembering those of the last five years as well as those of the last quarter brings the surprise from 178.6 to 175.1 on these dates, a gain of 3.5. The network took none of it: 188.9 with and without reading.
-Its four heads give weight to 6 or 7 quarters of 20, hardly different from a plain average, and a plain average of five years already tells nearly all (link of 0.233 between stocks of a sleeping group, against 0.238 once awake; 36 groups). *What the exam does not say*: 1,500 steps only, one design; a larger one, or a longer training, was not tried.
+On an invented market never seen ([quarters.txt](quarters.txt)), against the reference: -0.17 on all dates, -0.06 when sleeping groups wake (at least -1 was asked). **Could it be passed?** The information exists ([ceiling.txt](ceiling.txt)): for whoever knows the true groups, remembering those of the last five years as well as those of the last quarter brings the surprise from 178.6 to 175.1 on these dates, a gain of 3.5. The network took none of it: 188.9 with and without reading. Whether a network, which must guess the groups, could learn it is not shown.
+Its four heads give weight to 6 or 7 quarters of 20, hardly different from a plain average, and for the mean link of a group a plain average of five years is already right (0.233 between stocks of a sleeping group, against 0.238 once awake; 36 groups). *What the exam does not say*: 1,500 steps only, one design; a larger one, or a longer training, was not tried.
 
 ## Limits
+- *Memory in the weights* (last study of the protocol) has not run yet: no result.
+- Three figures come from checks whose scripts were not kept: weights of the heads, links of the 36 groups, laptop against rented GPU.
 - China 2018-2026 holds about 30 dates; its scores are the least steady.
 - The networks compared here were trained on rented GPUs. The same draw trained on the laptop differs as much as another draw does (America -17.5 against -18.2, on eight dates): the whole series was therefore done on one machine.
 - Better links, not better portfolios: nothing here measures a return.

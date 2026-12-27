@@ -246,7 +246,7 @@ Among those with fifteen years at least to grow: of 9,638 companies that entered
 | The same without its five strongest episodes | +0.39 | +0.08 (t = 3.9) |
 
 **Replaying past quarters on the portfolio of today adds a little to the forecast of its worst loss. That long memory or strong episodes are the reason is not shown**: the lead over two years is +0.03 (t = 1.2), that of the five strongest episodes +0.01 (t = 1.0). The idea of the owner, that strong sleeping risks deserve a longer memory, is neither supported nor refuted here. It is put to a direct
-test in training (G22): better in the fall of 2020, not in 2022, worse overall ([campaign](../campaign/INDEX.md)). [stress.txt](stress.txt)
+test in training (G22): perhaps better in the fall of 2020, not in 2022, worse overall ([campaign](../campaign/INDEX.md)). [stress.txt](stress.txt)
 
 ## G23. More stocks in the balanced portfolio
 Remark of the owner: rather the risk of the market than too few stocks. The rule of G19 (a = 1) with a lower limit per stock; network links, 2010-2026, 500 most traded American stocks of the day, after costs:
