@@ -20,6 +20,7 @@ Written by `scripts/run_tests.py`: do not edit. Older answers are kept in `docs/
 | Does a crossing of known groups carry a movement of its own? | crossings of two: 18 of 72 have their own movement, link 0.027; crossings of three: 21 of 61 have their own movement, link 0.044 |  | up to date | [combinations.py](latent/combinations.py) |
 | Do the risks found on one half of the companies exist in the other half, on later days? | Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the two halves of one map of 1,000 (2010-2026): pca 23 and 40, 31 beyond known groups; linear 25 and 40, 31 beyond known groups; attention 30 and 46, 35 beyond known groups; risks250 29 and 45, 35 beyond known groups; attentionlong 37 and 53, 39 beyond known groups; attentionlong_s1 36 and 53, 37 beyond known groups; attentionlong_s2 36 and 53, 38 beyond known groups; attentionlong_mean 37 and 53, 38 beyond known groups | Of 60 risks, different ones seen again on later days in two maps of 500 stocks each, then through the two halves of one map of 1,000 (2010-2026): pca 23 and 40, 31 beyond known groups; linear 25 and 40, 31 beyond known groups; attention 30 and 46, 35 beyond known groups; risks250 29 and 45, 35 beyond known groups | up to date | [identity.py](latent/identity.py) |
 | Are there common risks beyond industries, even fine ones? | Once market, sector, fine industry and styles are removed, 26 of 60 risks are still seen again (control 0; 37 before removal; 34 for the map of attentionlong_mean) and hold 8.6 % of what is left (luck 2.6 %); 2010-2026 | Once market, sector, fine industry and styles are removed, 26 of 60 risks are still seen again (control 0; 37 before removal; 29 for the map of the network) and hold 8.6 % of what is left (luck 2.6 %); 2010-2026 | up to date | [beyond.py](latent/beyond.py) |
+| Does a network that learned on America only find real risks in China? | In China, never seen by the networks (2012-2026, half years), risks seen again among 60: pca 21, linear 20, attention 24, attentionlong 29, attentionlong_s1 27, attentionlong_s2 28 |  | up to date | [abroad.py](latent/abroad.py) |
 | Does a register of old risks see something that the map of the day misses, above all in falls? | Added to a map of 60 risks, 20 risks of an old register hold 2.20 % of the movements of the next 63 days (2.18 % in falls), 20 more risks of the past two years 2.31 % (2.26 %), 20 of the past 63 days 2.21 % (2.05 %), luck 2.00 % |  | up to date | [register.py](latent/register.py) |
 | Did the map drawn before a great fall tell which stocks would fall together? | In eight falls (2000-2025) stocks lost 27 % on average; the map of the eve held 25 % of their differences beyond market link and volatility (luck 6 %, ordinary days 24 %); the calmest fifth still lost 13 % |  | up to date | [falls.py](latent/falls.py) |
 | Which hidden risks are found in an invented market? | truth captured: PCA 10 94 %, linear 91 %, attention 93 %, vae 86 %; group asleep, link 0.4: PCA 10 4.7, attention 0.1 spreads | truth captured: PCA 10 94 %, linear 91 %, attention 93 %, vae 86 %; group asleep, link 0.4: PCA 4.7, attention 0.1 spreads | **to run again** | [planted.py](latent/planted.py) |
@@ -60,8 +61,8 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
 | past given to the model | 1; 2; 5 years; fading | 5 years | paid | time step | measured in part | For links measured directly, fading over a year is best |
-| memory of old risks | none; links of the whole past; library of past episodes | none | paid | latent layer, past given to the model | campaign, factor B | Only a library keeps a risk seen during one quarter three years ago |
-| what is guessed in training | hidden days of the same period; next 63; next 126 days | next 63 days | paid | loss, memory of old risks | campaign, factor E | The first keeps to the map of today; never tried |
+| memory of old risks | none; links of the whole past; library of past episodes | none | paid | latent layer, past given to the model | measured | A register of old risks adds no more than recent ones, falls included; a library read by the network gets under 1 % of the weight |
+| what is guessed in training | hidden days of the same period; next 63; next 126 days | next 63 days | paid | loss, memory of old risks | measured | Hidden days or next days: no difference that counts (2010-2026, one draw) |
 | market | kept; removed; its own column | kept | paid | loss | to do | 97 % of the risk of a spread portfolio |
 | descriptions of stocks | 22 ranks; none | 22 ranks | paid | markets learned | measured in part | In invented markets, removing them leaves as many false links |
 | loss | ordinary; each day counts the same; fat tails; falls count more | ordinary | paid | what is guessed in training | campaign, factor G | Decides between weak lasting risks and strong rare ones |
@@ -79,7 +80,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
 | family | PCA well sized; shrinkage; DCC + shrinkage; linear; linear autoencoder; attention; VAE; student VAE | attention | paid | stocks per step, loss | measured, to run again | Attention first, linear second, textbook VAE last |
-| latent layer | none; 64; 250 risks | none | paid | memory of old risks, first lessons | campaign, factor C | Gives the map directly; 64 lost some links |
+| latent layer | none; 64; 250 risks | none | paid | memory of old risks, first lessons | measured | 16 risks lose much, 64 lose, 250 nearly nothing; 64 with the links left beside equal no layer |
 | few risks per stock | free; pushed to zero; varimax afterwards | varimax afterwards | paid | latent layer | after factor C | Decides whether the map can be read |
 | size of the network | small; medium; large | medium | paid | markets learned, steps of training | later |  |
 | strength of each risk | past size; learned size; follows the state of the market | learned size | paid | latent layer, memory of old risks | measured for PCA | Sizing repairs PCA: 14.7 to 27.7 % with 250 risks |
@@ -90,7 +91,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
 | stocks per step | 512; 1,024; all | 512 | paid | markets learned, size of the network | campaign, factor F | The lead of attention doubles from about 200 to 500 stocks when judged |
-| steps of training | 2,000; 4,000; 8,000 | 4,000 | paid | first lessons, size of the network | later | Same for all models compared |
+| steps of training | 1,000; 3,000; 8,000 | 3,000 | paid | first lessons, size of the network | measured | From 1,000 to 3,000: the largest gain of the pilot; the choosing error is flat after 2,000 |
 | runs averaged | 1; 3; 5 | 3 | paid | family | measured in part | Averaging three helps attention: 0.1904 to 0.1848 |
 | training again | never; 10 years; yearly; monthly; weekly; daily | never within a test | paid | markets learned, first year | measured by ageing only | 12 years old: 2 % of the gain lost |
 | history when training again | all; last 10 years | all | paid | training again | later |  |
@@ -99,23 +100,23 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| how the map is drawn | layer of the model; taken from the links | taken from the links | free | latent layer | to do | Attention gives links, no map |
-| number of risks shown | 10; 30; 64; 150 | 30 | free | how the map is drawn | measured | More risks: known groups become combinations |
-| turning of the axes | none; varimax; least torsion | varimax | free | how the map is drawn | measured in part | Changes what even means; random axes undo the balance |
+| how the map is drawn | layer of the model; taken from the links | taken from the links | free | latent layer | measured | From the links of the long network: 53 real risks of 60, PCA 40 |
+| number of risks shown | 10; 30; 60; 120 | 60 | free | how the map is drawn | measured | Of 60 drawn 53 are real, of 120 about 70 |
+| turning of the axes | none; varimax; least torsion | varimax | free | how the map is drawn | measured | Varimax: found again more often than the order of PCA (25 against 16 of 60) |
 | links refreshed | daily; monthly; quarterly; yearly | monthly | free | past given to the model | measured | Three months cost 5 %, a year 14 % |
 
 ### 7. Portfolio of stocks
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| rule | same money; same risk per stock; least movement; even on the map; neutral on the map; most bets | not chosen | free | family, how the map is drawn, number of risks shown, most in a stock, direction, stocks to choose from | measured with PCA only | Even holds afterwards, but does not protect |
+| rule | same money; same risk per stock; least movement; even on the map; neutral on the map; most bets; the index less its risks; a network that starts from the index | network that starts from the index | free | family, how the map is drawn, number of risks shown, most in a stock, direction, stocks to choose from | measured | Those that ignore company value lag the index by 3 to 6 points a year; starting from it keeps the return with 81 to 86 % of the volatility |
 | market in the balance | apart; one risk among the others; capped | apart | free | rule, direction | measured with PCA only | Counted as one risk among others: 18 stocks, more volatile, deeper fall |
-| stocks to choose from | 200; 500; 1,500; all | 500 | free | rule | measured | Links are worth more with more stocks |
-| most in a stock | none; 5 %; 1 %; tied to volume | 5 % | free | rule, stocks to choose from | measured | 5 % costs little, 1 % kills the gain |
+| stocks to choose from | 200; 500; 1,500; all | 1,000 | free | rule | measured | Links are worth more with more stocks |
+| most in a stock | none; 5 %; 1 %; tied to volume | 5 % | free | rule, stocks to choose from | **measure again**: rule, stocks to choose from changed | 5 % costs little, 1 % kills the gain |
 | least in a stock | none; 0.1 % | none | free | costs | to do |  |
 | most in a group | none; 20 % per industry | none | free | rule | to do | What the map must do by itself |
 | number of stocks held | free; 30; 100 | free | free | rule | later | A result, not an aim |
-| direction | buy only; short up to 30 %; short up to 100 % | buy only | free | rule, costs | measured | Halves the movement again with perfect links |
+| direction | buy only; short up to 30 %; short up to 100 % | buy only | free | rule, costs | **measure again**: rule changed | Halves the movement again with perfect links |
 | life of the portfolio | held; monthly; quarterly; when it drifts; daily | quarterly | free | costs, links refreshed, rule | to do | Passive against active |
 | costs | none; by size and volume; doubled | by size and volume | rule |  | rule | Doubled as a check |
 | day of trading | several starting days | one | free | life of the portfolio | to do | Luck of the calendar |
@@ -124,8 +125,8 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 
 | Choice | Values to compare | Today | Cost | Depends on | State | What we know |
 |---|---|---|---|---|---|---|
-| mix | none; fixed; by volatility; small network | none | free | rule, market in the balance | to do | The first cash rule failed in 2023-2026 |
-| shelters | long bonds; short bonds; cash; gold | long bonds and cash | free | mix | measured in part | Bonds fell with stocks in 2022 |
+| mix | none; fixed; by volatility (stocks 1 to 6 times); small network | by volatility, stocks 3 times | free | rule, market in the balance | measured | Falls almost halved; same Sharpe ratio as stocks over 1954-2025; a network does no better |
+| shelters | long bonds; short bonds; cash; gold; raw materials; inflation bonds; another stock market | long bonds and gold | free | mix | measured | Bonds fail when rates rise; gold helped in 2022-2025; raw materials did not; China lowers volatility |
 
 ### 9. Judging (fixed before, never tuned)
 

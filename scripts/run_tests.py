@@ -40,6 +40,7 @@ QUICK = {
     "combinations": "Does a crossing of known groups carry a movement of its own?",
     "identity": "Do the risks found on one half of the companies exist in the other half, on later days?",
     "beyond": "Are there common risks beyond industries, even fine ones?",
+    "abroad": "Does a network that learned on America only find real risks in China?",
     "register": "Does a register of old risks see something that the map of the day misses, above all in falls?",
     "falls": "Did the map drawn before a great fall tell which stocks would fall together?",
     "planted": "Which hidden risks are found in an invented market?",

@@ -5,7 +5,7 @@ renewed every 60 days, costs and failures counted. "Fall" is the largest one. In
 
 ## In short
 1. **The gap came from the size of the companies held, not from the models.** Weights by company value give back the index.
-2. **Networks that start from the index and learn to take risk out of it come nearest to the aim**: its return less 0.4 to 0.7 point, with about 85 % of its volatility. Better Sharpe ratio in every period but one, never
+2. **Networks that start from the index and learn to take risk out of it come nearest to the aim**: over a whole test, its return less about half a point, with 81 to 86 % of its volatility. Better Sharpe ratio in every period but one, never
    by enough to be proven.
 3. **Bonds and gold halve the great falls. They do not raise the Sharpe ratio over 1954-2025**: 0.54 against 0.52. The better figures since 2006 owe much to falling rates, then to gold.
 4. **The index can be followed with some 60 stocks at 2.0 % of distance a year** when links choose them, against 2.8 % when sectors do.
@@ -81,6 +81,6 @@ China moves with the S&P 500 at 0.23 only (weeks). Three parts of risk in Americ
 difference: -0.07 to +0.26). Since 2014: 0.71 against 0.72, with 15.0 % of volatility. *Limit*: few dead Chinese companies in the file, so its return is flattered, above all before 2014. [china.txt](china.txt)
 
 ## Limits
-- Some 130 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Some 140 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.
