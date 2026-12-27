@@ -75,7 +75,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | volume needed to be held | 0.5; 1; 5 M$ a day | 1 M$ | free | stocks to choose from, costs | to do |  |
 | cleaning | strict; light; none | strict | paid | loss | later | Measures how much the results owe to our corrections |
 | time step | day; night and day; half day; hour | night and day | paid | past given to the model | set aside | The hour is better since 2020, history too short; night and day already read apart |
-| other inputs | prices only; + volumes; + accounts | prices; volumes in the VAE of the pipeline | rule |  | rule | Charter; volume scaled on its own past quarter, docs/pipeline/volume.txt |
+| other inputs | prices only; + volumes; + accounts | prices only | rule |  | rule | Charter; the volume scaled on its own past quarter is lead E18 of docs/pipeline/pipeline.tex |
 
 ### 2. What the model receives and aims at
 

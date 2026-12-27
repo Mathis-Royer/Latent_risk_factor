@@ -161,7 +161,7 @@ def main() -> None:
         n = np.array([(year[d[why == w]] == y).sum() for y in ys])
         ax.bar(ys, n, bottom=low, color=colour, label=WHY[w], width=0.8)
         low += n
-    ax.set_ylabel("rendements modifiés")
+    ax.set_ylabel("returns modifiés")
     ax.legend(fontsize=6.5, frameon=False)
     fig.savefig(f"{HERE}/fig/fixes.pdf", bbox_inches="tight")
 

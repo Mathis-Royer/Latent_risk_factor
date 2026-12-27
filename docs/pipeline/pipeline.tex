@@ -33,7 +33,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent Deux actions de secteurs et de pays différents peuvent partager un même risque sans qu'aucune classification connue ne le signale. Ce rapport décrit une méthode qui estime, à une date donnée et à partir des seuls cours et volumes, l'exposition de chaque action à un ensemble de facteurs de risque latents, puis construit un portefeuille de faible variance dont le risque est réparti également entre ces facteurs. Le modèle de référence est un \emph{variational autoencoder} (VAE) cross-sectionnel : chaque observation est une séance, décrite par les rendements et les volumes normalisés de 500 actions américaines, et la matrice du décodeur constitue la carte des expositions, titres $\times$ facteurs. Le rapport présente les données et leur contrôle, la construction des variables, le modèle et ses limites théoriques, l'entraînement, la construction du portefeuille, la simulation et les critères d'évaluation. Un réseau d'attention entre titres est décrit comme architecture alternative.
+\noindent Deux actions de secteurs et de pays différents peuvent partager un même risque sans qu'aucune classification connue ne le signale. Ce rapport décrit une méthode qui estime, à une date donnée et à partir des seuls cours, l'exposition de chaque action à un ensemble de facteurs de risque latents, puis construit un portefeuille diversifié dont le risque est réparti également entre ces facteurs. Le modèle de référence est un \emph{variational autoencoder} (VAE) cross-sectionnel : chaque observation est une séance, décrite par les returns quotidiens standardisés de 500 actions américaines, et la matrice du décodeur constitue la carte des expositions, titres $\times$ facteurs. Le rapport présente les données et leur contrôle, la construction des variables, le modèle et ses limites théoriques, l'entraînement, la construction du portefeuille, la simulation et les critères d'évaluation. Un réseau d'attention entre titres est décrit comme architecture alternative.
 \end{abstract}
 
 \tableofcontents
@@ -42,7 +42,7 @@
 %======================================================================
 \section{Introduction}
 \subsection{Objectif}
-L'objectif est double : représenter une période de marché par une carte continue des expositions de chaque titre à des facteurs de risque communs, y compris ceux qu'aucune classification sectorielle ou de style ne décrit ; puis utiliser cette carte pour construire un portefeuille acheteur (\emph{long-only}) dont la variance est faible et répartie également entre les facteurs, marché compris. Aucune prévision de rendement n'intervient.
+L'objectif est double : représenter une période de marché par une carte continue des expositions de chaque titre à des facteurs de risque communs, y compris ceux qu'aucune classification sectorielle ou de style ne décrit ; puis utiliser cette carte pour construire un portefeuille acheteur (\emph{long-only}) dont le risque est réparti également entre les facteurs, marché compris. La volatilité du portefeuille est réduite par la multiplication de paris peu corrélés, et non par la sélection des titres les moins volatils. Aucune prévision de return n'intervient.
 
 \subsection{Vue d'ensemble}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{overview.pdf}\caption{Étapes de la méthode.}\end{figure}
@@ -51,12 +51,12 @@ L'objectif est double : représenter une période de marché par une carte conti
 \begin{tabularx}{\textwidth}{L{2.6cm}YL{4.6cm}}
 \toprule
 Étape & Configuration de référence & Éléments reportés (section~\ref{sec:pistes}) \\ \midrule
-Données (sec.~\ref{sec:donnees}) & Clôture ajustée et volume, quotidiens, actions américaines & Open, high, low ; nuit et séance ; autres marchés \\
+Données (sec.~\ref{sec:donnees}) & Clôture ajustée quotidienne, actions américaines ; volume pour l'univers et les coûts & Open, high, low ; nuit et séance ; autres marchés \\
 Univers (sec.~\ref{sec:univers}) & 500 titres les plus échangés à historique complet & 1\,000 à 1\,500 titres \\
-Entrée (sec.~\ref{sec:entree}) & Log-rendements standardisés et volumes normalisés & Matrices de corrélation, descripteurs, volatilité EWMA \\
+Entrée (sec.~\ref{sec:entree}) & Log-returns standardisés & Volume normalisé, matrices de corrélation, descripteurs, volatilité EWMA \\
 Modèle (sec.~\ref{sec:vae}) & VAE cross-sectionnel, $K=64$, perte ELBO & Réseau d'attention (sec.~\ref{sec:attention}) \\
 Sorties & Carte $B$, variances spécifiques $\Psi$, facteurs $z_t$, covariance $\Sigma$ & Volatilité prévue \\
-Portefeuille (sec.~\ref{sec:portefeuille}) & Variance minimale et entropie des contributions ; 5\,\% au plus par titre & Pénalité sur le risque spécifique \\
+Portefeuille (sec.~\ref{sec:portefeuille}) & Ratio de diversification et entropie des contributions ; 5\,\% au plus par titre & Pénalité sur le risque spécifique \\
 Simulation (sec.~\ref{sec:simulation}) & Décision toutes les 63 séances, exécution à la clôture suivante, coûts par titre & \\
 Références & PCA, factor analysis, équipondération, S\&P 500 & \\
 \bottomrule
@@ -65,7 +65,7 @@ Références & PCA, factor analysis, équipondération, S\&P 500 & \\
 \end{table}
 
 \subsection{Statut des choix}
-Quatre marques signalent le statut d'un choix de méthode : \vz{} retenu dans la configuration de référence ; \exi{} propre au réseau d'attention déjà implémenté ; \ret{E\,n} reporté à la piste d'exploration E\,$n$ (section~\ref{sec:pistes}) ; \ouv{} point à arrêter (section~\ref{sec:ouvert}). La configuration de référence est spécifiée ; elle n'est pas encore implémentée et aucun de ses résultats n'est présenté.
+Quatre marques signalent le statut d'un choix de méthode : \vz{} retenu dans la configuration de référence ; \exi{} propre au réseau d'attention déjà implémenté ; \ret{$E_n$} reporté à la piste d'exploration numéro $n$ de la section~\ref{sec:pistes} ; \ouv{} point à arrêter, noté $O_n$, de la section~\ref{sec:ouvert}. La configuration de référence est spécifiée ; elle n'est pas encore implémentée et aucun de ses résultats n'est présenté.
 
 \subsection{Notations}
 \begin{table}[H]\centering\small
@@ -73,12 +73,15 @@ Quatre marques signalent le statut d'un choix de méthode : \vz{} retenu dans la
 \toprule
 Symbole & Définition \\ \midrule
 $N$, $W$, $K$ & Nombre de titres, de séances dans la fenêtre d'estimation, de facteurs latents \\
-$P_{i,t}$, $r_{i,t}$, $x_{i,t}$ & Clôture ajustée, log-rendement, rendement standardisé du titre $i$ à la séance $t$ \\
-$D_{i,t}$, $v_{i,t}$ & Montant échangé en dollars, volume normalisé \\
+$P_{i,t}$ & Clôture ajustée du titre $i$ à la séance $t$ \\
+$r_{i,t}$ & \emph{Return} : variation relative du cours ajusté entre deux clôtures consécutives, dividendes compris ; le log-return est la différence des logarithmes \\
+$x_{i,t}$ & Return standardisé : $r_{i,t}$ centré et divisé par son écart-type sur la fenêtre \\
+$D_{i,t}$ & Montant échangé en dollars \\
 $z_t\in\R^K$ & Facteurs latents de la séance $t$ \\
-$B$, $G\in\R^{N\times K}$ & Expositions (\emph{loadings}) des rendements et des volumes \\
-$\Psi$, $\Phi$ & Matrices diagonales des variances spécifiques des rendements et des volumes \\
-$\Sigma$, $C$ & Covariance et corrélation des rendements \\
+$B\in\R^{N\times K}$ & Carte : expositions (\emph{loadings}) des titres aux facteurs \\
+$\Psi$ & Matrice diagonale des variances spécifiques \\
+$s_i$ & Écart-type du log-return du titre $i$ sur la fenêtre, soit sa volatilité quotidienne \\
+$\Sigma$, $C$ & Covariance et corrélation des returns \\
 $w$ & Poids du portefeuille \\
 \bottomrule
 \end{tabularx}
@@ -90,21 +93,20 @@ $w$ & Poids du portefeuille \\
 \subsection{Source, fréquence et champs}\label{sec:champs}
 Les données proviennent de l'API \emph{end-of-day} de Tiingo. Toutes les séries sont quotidiennes. Les champs utilisés se limitent au cours de clôture et au volume.
 
-\textbf{Clôture ajustée} (\texttt{adjClose}) \vz{}. La clôture affichée (\texttt{close}) est corrigée des splits et des dividendes par le fournisseur, de sorte que sa variation est le rendement total perçu par l'actionnaire. Cette correction est indispensable : lors du split 4 pour 1 d'Apple, le 31 août 2020, la clôture affichée recule d'environ 74\,\% sans perte pour l'actionnaire. Les 9\,610 fichiers d'entreprises comptent 7\,770 splits et 222\,661 dividendes depuis 1995 ; calculés sur la clôture affichée, 7\,229 rendements quotidiens s'écarteraient de plus de 20 points du rendement total. Splits et dividendes ne sont pas des variables du modèle.
+\textbf{Clôture ajustée} (\texttt{adjClose}) \vz{}. La clôture affichée (\texttt{close}) est corrigée des splits et des dividendes par le fournisseur, de sorte que sa variation relative est le \emph{total return} de l'actionnaire, appelé \emph{return} dans ce rapport. Cette correction est indispensable : lors du split 4 pour 1 d'Apple, le 31 août 2020, la clôture affichée recule d'environ 74\,\% sans perte pour l'actionnaire. Les 9\,610 fichiers d'entreprises comptent 7\,770 splits et 222\,661 dividendes depuis 1995 ; calculés sur la clôture affichée, 7\,229 returns quotidiens s'écarteraient de plus de 20 points de leur valeur exacte. Splits et dividendes ne sont pas des variables du modèle.
 
-\textbf{Volume} (\texttt{volume}) \vz{}. Le nombre de titres échangés est converti en dollars, $D_{i,t}=\texttt{close}_{i,t}\times\texttt{volume}_{i,t}$. Ce produit est insensible aux splits, contrairement au nombre de titres. Le montant $D_{i,t}$ dépend de la taille de l'actif ; il sert donc uniquement là où un montant absolu est requis, soit la sélection de l'univers et les coûts. L'entrée du modèle est un volume normalisé, sans unité et comparable entre actifs (section~\ref{sec:volume}).
+\textbf{Volume} (\texttt{volume}) \vz{}, hors modèle. Le nombre de titres échangés est converti en dollars, $D_{i,t}=\texttt{close}_{i,t}\times\texttt{volume}_{i,t}$. Ce produit est insensible aux splits, contrairement au nombre de titres. Le montant $D_{i,t}$ dépend de la taille de l'actif ; il sert à la sélection de l'univers et au calcul des coûts. Le volume n'est pas une entrée du modèle ; son utilisation sous une forme normalisée, comparable entre actifs, est décrite à la section~\ref{sec:volume} \ret{$E_{18}$}.
 
-\textbf{Open, high, low} \ret{E1}. Ces champs ne sont pas utilisés par la configuration de référence.
+\textbf{Open, high, low} \ret{$E_{1}$}. Ces champs ne sont pas utilisés par la configuration de référence.
 
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{L{4.5cm}L{3.0cm}YL{1.7cm}}
 \toprule
 Grandeur construite & Champs & Usage & Section \\ \midrule
-Rendement standardisé $x_{i,t}$ & \texttt{adjClose} & Entrée du modèle, reconstruite par le décodeur & \ref{sec:rendement} \\
-Volume normalisé $v_{i,t}$ & \texttt{close}, \texttt{volume} & Entrée du modèle, reconstruite par le décodeur & \ref{sec:volume} \\
-Volatilité $s_i$ & \texttt{adjClose} & Passage de la corrélation à la covariance & \ref{sec:rendement}, \ref{sec:sorties} \\
+Return standardisé $x_{i,t}$ & \texttt{adjClose} & Entrée du modèle, reconstruite par le décodeur & \ref{sec:return} \\
+Volatilité $s_i$ & \texttt{adjClose} & Passage de la corrélation à la covariance ; critère de portefeuille & \ref{sec:return}, \ref{sec:sorties} \\
 Montant échangé médian, 63 séances & \texttt{close}, \texttt{volume} & Sélection de l'univers ; coûts de transaction & \ref{sec:univers}, \ref{sec:couts} \\
-Rendement simple quotidien & \texttt{adjClose} & Simulation du portefeuille & \ref{sec:simulation} \\
+Return simple quotidien & \texttt{adjClose} & Simulation du portefeuille & \ref{sec:simulation} \\
 Cours affiché & \texttt{close} & Coût minimal par action ; repérage des défaillances & \ref{sec:simulation} \\
 \bottomrule
 \end{tabularx}
@@ -112,83 +114,149 @@ Cours affiché & \texttt{close} & Coût minimal par action ; repérage des défa
 \end{table}
 
 \subsection{Échantillon américain}
-L'échantillon comprend toutes les actions des grandes bourses américaines disponibles chez Tiingo, soumises aux filtres du tableau~\ref{tab:entonnoir}. Il compte 6\,581 titres ayant satisfait au moins une fois les critères d'admissibilité, sur la période du 3 janvier 1995 au 24 décembre 2026, soit 8\,049 séances et 27\,277\,516 rendements. L'échantillon débute en 1995 car les cotations antérieures ne concernent pratiquement que des entreprises encore en activité. La couverture des entreprises disparues est analysée à la section~\ref{sec:mortes}.
+\paragraph{Contenu.} L'échantillon réunit les actions des grandes bourses américaines disponibles chez Tiingo. Il compte 6\,581 titres, du 3 janvier 1995 au 24 décembre 2026, soit 8\,049 séances. Un titre n'étant coté qu'une partie de la période, le nombre d'observations est inférieur au produit de ces deux nombres : il s'élève à 27\,277\,516 observations titre-séance, une observation étant la variation du cours d'un titre à une séance.
+
+\paragraph{Début de l'échantillon.} Les données antérieures à 1995 n'ont pas été collectées, car elles ne contiennent pas les entreprises qui ont cessé d'être cotées : elles ne décriraient que les survivantes. Cette lacune est un défaut de la source et non une collecte incomplète. Le catalogue de Tiingo recense 16\,627 lignes d'actions sur les grandes bourses américaines ; 1\,532 ont été introduites avant 1995, et aucune n'a cessé de coter avant cette date. Entre 1995 et 2007, le catalogue ne compte que 4 radiations, alors que la base mensuelle de référence (section~\ref{sec:reference}) en dénombre plus de 2\,800 parmi les seules actions suffisamment échangées. Les symboles de gré à gré, eux aussi vérifiés, n'en comptent aucune avant 2008 ; pour les années suivantes, une partie des absents peut en revanche figurer parmi les titres de gré à gré non collectés (tableau~\ref{tab:couverture}). L'année 1995 atténue donc le défaut sans l'éliminer ; il est mesuré à la section~\ref{sec:mortes}.
+
+\paragraph{Constitution.} La sélection comporte deux phases. La première s'effectue sur le catalogue, qui donne pour chaque symbole la bourse, le type d'actif, la devise et les dates de première et de dernière cotation : elle détermine les symboles à télécharger (tableau~\ref{tab:catalogue}). La seconde s'effectue sur les fichiers de cours obtenus (tableau~\ref{tab:entonnoir}).
 
 \begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{Yrr}
+\begin{tabularx}{\textwidth}{L{4.6cm}Yrr}
 \toprule
-Étape & Retirés & Restent \\ \midrule
-Lignes \og Stock \fg{}, en dollars, NYSE, Nasdaq, AMEX, NYSE Arca, NYSE MKT, BATS & & 16\,627 \\
-Warrants, units, droits, actions préférentielles (reconnus au suffixe du symbole) & 4\,572 & 12\,055 \\
-Cotation de moins de deux ans & 2\,853 & 9\,202 \\
-Symboles réutilisés (dernière cotation gardée) & 268 & 8\,934 \\
-Symboles d'entreprises en faillite, marché hors cote & $+926$ & 9\,860 \\ \midrule
-Fichiers disponibles & & 9\,831 \\
-Titres qui ne sont pas des entreprises (annexe~\ref{sec:exclus}) & 176 & 9\,655 \\
-Symboles de test des bourses & 45 & 9\,610 \\
-Moins de 504 séances de cours & 323 & 9\,287 \\
-Jamais admissibles (seuil de liquidité, doublons, historique ; section~\ref{sec:univers}) & 2\,706 & \textbf{6\,581} \\
+Critère & Justification & Exclus & Restants \\ \midrule
+Actions en dollars, NYSE, Nasdaq, AMEX, NYSE Arca, NYSE MKT, BATS & Population de départ & & 16\,627 \\
+Hors warrants, units, droits et actions préférentielles & Titres dérivés d'une action déjà présente ; reconnus au suffixe du symbole & 4\,572 & 12\,055 \\
+Au moins deux ans de cotation & Historique insuffisant pour estimer des co-mouvements & 2\,853 & 9\,202 \\
+Un seul titre par symbole & Un symbole peut être réattribué à une autre entreprise ; la dernière est conservée & 268 & 8\,934 \\ \midrule
+Ajout d'entreprises en faillite & Après une faillite, la cotation se poursuit de gré à gré sous un autre symbole & $+926$ & \textbf{9\,860} \\
 \bottomrule
 \end{tabularx}
-\caption{Constitution de l'échantillon américain. L'écart de 29 entre les 9\,860 symboles retenus et les 9\,831 fichiers disponibles correspond à des symboles sans fichier exploitable.}\label{tab:entonnoir}
+\caption{Phase 1, sélection des symboles dans le catalogue de Tiingo. \emph{Exclus} : nombre de symboles écartés par le critère ; \emph{Restants} : nombre de symboles après son application.}\label{tab:catalogue}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{4.6cm}Yrr}
+\toprule
+Critère & Justification & Exclus & Restants \\ \midrule
+Symboles demandés & Résultat de la phase 1 & & 9\,860 \\
+Fichier de cours obtenu & 27 symboles sans aucun cours chez Tiingo, 2 requêtes refusées (ABM, ACBCQ) & 29 & 9\,831 \\
+Action d'une entreprise & Dettes cotées, fonds et actions préférentielles classés à tort comme actions (annexe~\ref{sec:exclus}) & 176 & 9\,655 \\
+Hors symboles de test & Symboles fictifs employés par les bourses & 45 & 9\,610 \\
+Au moins 504 séances de cours & Historique insuffisant & 323 & 9\,287 \\
+Admissible à une date au moins & Titres toujours trop peu échangés, doublons ou historiques trop incomplets (section~\ref{sec:univers}) & 2\,706 & \textbf{6\,581} \\
+\bottomrule
+\end{tabularx}
+\caption{Phase 2, contrôle des fichiers de cours. Mêmes conventions qu'au tableau~\ref{tab:catalogue}.}\label{tab:entonnoir}
 \end{table}
 
 \subsection{Couverture géographique et par classe d'actifs}
+La configuration de référence n'utilise que les actions américaines. D'autres groupes ont été collectés en vue des extensions de la section~\ref{sec:pistes}. Le tableau~\ref{tab:couverture} compare, pour chacun, les symboles retenus dans le catalogue de Tiingo et les fichiers obtenus. Les nombres de titres manquants sont donc relatifs à ce catalogue ; ils ne tiennent pas compte des titres que Tiingo ignore, dont la mesure demande une source externe (section~\ref{sec:mortes}).
 \begin{table}[H]\centering\footnotesize
-\begin{tabular}{lrrrl}
+\begin{tabularx}{\textwidth}{L{3.6cm}rrrY}
 \toprule
-Groupe & Titres & Obtenus & Manquants & État \\ \midrule
-Actions américaines, grandes bourses & 8\,934 & 8\,933 & 1 & complet \\
-Faillites passées hors cote & 926 & 925 & 1 & complet \\
-Actions chinoises & 5\,264 & 4\,466 & 798 & partiel \\
-Certificats étrangers (OTC) & 2\,116 & 1\,795 & 321 & partiel \\
-Petites sociétés OTC & 6\,614 & 0 & 6\,614 & non collecté \\
-Lignes étrangères OTC & 9\,839 & 0 & 9\,839 & non collecté \\
-Fonds (obligations, matières premières, devises, pays) & 132 & 132 & 0 & complet \\
-Cryptomonnaies (22 plus anciennes) & 22 & 22 & 0 & complet, prix non fiables \\
-Horaire, 120 grandes actions, depuis 2017 & 120 & 120 & 0 & échantillon \\
-\bottomrule
-\end{tabular}
-\caption{Couverture des données par groupe d'actifs, décembre 2026. Environ 40\,000 fonds communs et 6\,000 ETF sont exclus par construction : ce sont en majorité des paniers d'actions déjà présentes.}
-\end{table}
-
-\textbf{Chine.} Tiingo recense 5\,264 actions ordinaires cotées à Shanghai (2\,335) et à Shenzhen (2\,929), dont 4\,466 sont disponibles. Le panel constitué en contient 1\,387, à partir de 2007 ; 248 sont admissibles début 2009 et 1\,300 en août 2025. Il sert à tester la généralisation du réseau d'attention (section~\ref{sec:attention}) et n'intervient pas dans la configuration de référence \ret{E2}. \ouv{} O1.
-
-\textbf{Autres marchés.} Tiingo ne couvre aucune bourse d'Europe, du Japon, de Corée ni d'Inde. Les certificats étrangers cotés de gré à gré aux États-Unis (\emph{over-the-counter}, OTC) ne s'y substituent pas : sur les 136 premiers examinés, 73\,\% des séances sont sans variation de cours, ce qui empêche d'estimer des co-mouvements quotidiens. L'extension à ces marchés suppose une autre source \ret{E3}.
-
-\subsection{Contrôle et correction des données}\label{sec:nettoyage}
-\paragraph{Types d'erreurs.}
-\begin{itemize}
-\item \textbf{Split mal compté.} Un split ou une distribution d'actifs est appliqué deux fois, ou à une mauvaise date, par le fournisseur : la clôture ajustée varie brutalement alors que le cours affiché est stable. Le 18 avril 2016, Liberty Media affiche ainsi $-52\,\%$ au lieu de $-5\,\%$.
-\item \textbf{Faute de frappe.} Un cours est erroné pendant une seule séance : une variation de plus de 50\,\% est annulée le lendemain, à moins de 10\,\% près. Les deux séances sont fusionnées.
-\item \textbf{Saut sans volume.} Le cours double alors que le volume est inférieur à sa médiane sur 63 séances, ou perd 60\,\% alors qu'il est inférieur au quart de cette médiane. Il s'agit en général d'un autre titre coté sous le même symbole. Le rendement est mis à zéro.
-\end{itemize}
-
-\paragraph{Base mensuelle de référence.} Les rendements quotidiens, composés par mois, sont comparés à une base indépendante de rendements mensuels couvrant les actions ordinaires américaines de 1963 à novembre 2025, entreprises disparues comprises. Cette base est reconstruite à partir de la bibliothèque de Chen et Zimmermann, elle-même calculée sur CRSP. Elle a trois usages : détecter les rendements erronés, avec une tolérance de 0,5 point par mois ; identifier l'entreprise associée à chaque symbole, mois par mois ; mesurer la couverture des entreprises disparues. Elle n'est pas une entrée du modèle.
-
-\paragraph{Corrections.} 19\,116 rendements sont corrigés, soit 0,070\,\% du total, dans 3\,115 titres (tableau~\ref{tab:corr}).
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{Yrrrr}
-\toprule
-Raison & Rendements & Part & Titres & Changement médian (points) \\ \midrule
-Écart mensuel avec la référence, imputé au jour qui l'explique le mieux & 14\,271 & 74,7\,\% & 2\,874 & 1,7 \\
-Saut sans volume, mis à zéro & 3\,671 & 19,2\,\% & 380 & 99,8 \\
-Faute de frappe annulée le lendemain & 1\,082 & 5,7\,\% & 356 & 56,5 \\
-Split ou distribution mal compté & 79 & 0,4\,\% & 61 & 90,9 \\
-Règle automatique elle-même corrigée par la référence & 11 & 0,1\,\% & 11 & 64,4 \\
-Correction manuelle documentée & 2 & 0,0\,\% & 2 & 294 \\ \midrule
-Total & 19\,116 & 100\,\% & 3\,115 & \\
+Groupe & Retenus & Obtenus & Manquants & Périmètre \\ \midrule
+\multicolumn{5}{l}{\emph{Recensement : tous les symboles du catalogue répondant à la définition}} \\
+Actions américaines, grandes bourses & 8\,934 & 8\,906 & 28 & Phase 1 du tableau~\ref{tab:catalogue} \\
+Entreprises en faillite, de gré à gré & 926 & 925 & 1 & Symboles de faillite et marché \emph{expert} \\
+Actions chinoises & 5\,264 & 4\,466 & 798 & Shanghai et Shenzhen, actions ordinaires \\
+Certificats étrangers, de gré à gré & 2\,116 & 1\,795 & 321 & Entreprises étrangères cotées en dollars \\
+Petites sociétés, de gré à gré & 6\,614 & 0 & 6\,614 & Non demandées ; peuvent contenir d'autres faillites postérieures à 2008 \\
+Lignes étrangères, de gré à gré & 9\,839 & 0 & 9\,839 & Non demandées \\ \midrule
+\multicolumn{5}{l}{\emph{Sélection : liste établie à la main, non représentative de la classe}} \\
+Fonds cotés & 132 & 132 & 0 & Obligations, matières premières, devises, pays et immobilier ; un ou plusieurs fonds par exposition \\
+Cryptomonnaies & 22 & 22 & 0 & Parmi les plus anciennes et les plus importantes encore cotées ; plusieurs milliers existent \\
+Cours horaires & 120 & 120 & 0 & 120 grandes actions américaines, depuis 2017 \\
 \bottomrule
 \end{tabularx}
-\caption{Modifications par raison. Les trois quarts sont petites ; 4\,119 dépassent 50 points. La référence a en outre annulé 32 corrections automatiques erronées.}\label{tab:corr}
+\caption{Couverture par groupe d'actifs, décembre 2026. Une absence de manquant dans la seconde partie signifie que la liste choisie a été obtenue, et non que la classe est couverte.}\label{tab:couverture}
 \end{table}
-\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{fixes.pdf}\caption{Corrections par année et par raison. La base de référence s'arrête en novembre 2025 ; seules les règles automatiques s'appliquent ensuite.}\end{figure}
+La liste des cryptomonnaies ne contient que des actifs encore cotés, d'où un biais de survie, et comporte des cours aberrants ; elle n'est pas utilisable en l'état. Environ 40\,000 fonds communs et 6\,000 ETF du catalogue n'ont pas été retenus : ce sont en majorité des paniers d'actions déjà présentes.
 
-Sur l'ensemble des couples titre-mois, 983\,101 concordent avec la référence, 14\,270 sont corrigés et 6\,107 présentent un écart qu'aucune séance n'explique ; ces derniers sont signalés sans être modifiés. Les 1\,523\,626 autres n'ont pas de référence : titre non coté à cette date, certificat étranger, immobilier coté ou \emph{partnership}.
+\paragraph{Chine.} \ret{$E_{2}$} \ouv{} $O_{1}$. Parmi les 4\,466 actions obtenues, 1\,387 satisfont au moins une fois les critères d'admissibilité, à partir de 2007 ; 248 sont admissibles début 2009 et 1\,300 en août 2025. Ce marché n'intervient pas dans la configuration de référence. Le modèle étant réestimé pour chaque univers, il peut y être appliqué sans modification, ce qui vérifiera que ses résultats ne sont pas propres aux États-Unis.
 
-\paragraph{Traçabilité.} Les fichiers d'origine ne sont jamais modifiés. Les séries corrigées forment un fichier distinct (\file{data/panels/market.npz}), et chaque correction est consignée dans un journal (\file{data/fixes.csv}) avec le symbole, la date, le rendement du fournisseur, le rendement retenu et la raison.
+\paragraph{Autres marchés.} \ret{$E_{3}$} Tiingo ne couvre aucune bourse d'Europe, du Japon, de Corée ni d'Inde. Les certificats étrangers cotés de gré à gré aux États-Unis (\emph{over-the-counter}, OTC) ne s'y substituent pas : sur les 136 premiers examinés, 73\,\% des séances sont sans variation de cours, ce qui empêche d'estimer des co-mouvements quotidiens. L'extension à ces marchés suppose une autre source.
 
-\paragraph{Titres exclus.} 176 des 9\,831 fichiers (1,8\,\%) sont classés comme actions par le fournisseur sans être des actions ordinaires : 55 dettes cotées, 53 actions préférentielles, \emph{units} ou droits, 35 \emph{closed-end funds}, 33 ETF et ETN (annexe~\ref{sec:exclus}). Leur exclusion est nécessaire à l'optimisation : un ETN inverse est corrélé négativement au marché et une dette cotée a une volatilité très faible, de sorte qu'un critère de variance minimale les sélectionnerait en priorité.
+\subsection{Contrôle et correction des cours}\label{sec:nettoyage}
+\paragraph{Principe.} Une valeur n'est modifiée que si l'erreur est très probable et si une meilleure valeur peut être reconstituée. Dans le doute, elle est conservée telle quelle et signalée. Cette prudence est nécessaire car les variations extrêmes réelles sont précisément l'information recherchée sur les crises.
+
+\paragraph{Critère du volume.} Un cours peut varier fortement avec un volume faible : il suffit qu'un acheteur et un vendeur s'accordent sur un prix éloigné du précédent. L'absence de volume ne prouve donc pas une erreur ; c'est un indice, dont la valeur a été mesurée. Parmi les 9\,801 variations supérieures à $+50\,\%$ ou inférieures à $-33\,\%$ que la base mensuelle de référence confirme et qui ne s'annulent pas le lendemain, le volume médian atteint 34 fois son niveau usuel, défini comme la médiane des 63 séances précédentes. Il est inférieur à deux fois ce niveau dans 3,6\,\% des cas, et inférieur à ce niveau dans 1,7\,\%. Un mouvement réel sans volume est donc rare, mais il existe.
+
+\paragraph{Anomalies et traitements.} \vz{} Trois anomalies sont recherchées dans les fichiers quotidiens (tableau~\ref{tab:corr}).
+\begin{itemize}
+\item \textbf{Split incohérent.} La détection confronte deux informations du même fichier Tiingo : la variation du cours affiché corrigée du coefficient de split, et la variation de la clôture ajustée. Un écart supérieur à 0,2 en logarithme signale un split appliqué deux fois, omis ou mal daté. Le 18 avril 2016, Liberty Media affiche ainsi $-52\,\%$ en clôture ajustée, contre $-5\,\%$ en réalité. Une variation annulée le lendemain à une séance d'un split enregistré relève du même cas (Green Mountain Coffee, 2007). Le return est recalculé à partir du cours affiché et du coefficient de split. La base mensuelle sert de seconde source : sur les 36 cas où elle permet de juger, le return recalculé est exact dans 16, une mise à zéro dans 7, la valeur d'origine dans 2, et aucune des trois dans 11.
+\item \textbf{Cours erroné sur une séance.} Une variation de plus de 50\,\% s'annule le lendemain, à moins de 10\,\% près. Un tel aller-retour peut être réel, et la base mensuelle ne permet pas d'en juger, puisque son effet sur le mois est nul. Le volume les distingue. Lorsqu'il atteint deux fois son niveau usuel, le mouvement est considéré comme réel et conservé : c'est le cas de Sirius en octobre 2002 ou de Quantum Computing en décembre 2024. À défaut, et en l'absence de split, le cours intermédiaire est tenu pour erroné et les deux séances sont fusionnées : le 25 juin 1996, le cours de Cytec passe de 88,88 à 29,12\,\$, puis revient à 87,12\,\$, avec un volume habituel. Cette règle est statistique : quelques mouvements réels peuvent être fusionnés à tort.
+\item \textbf{Saut sans volume.} Le cours double avec un volume inférieur à son niveau usuel, ou perd 60\,\% avec un volume inférieur au quart de ce niveau, sans retour le lendemain. Les causes possibles sont un changement d'entreprise sous le même symbole, un split non enregistré ou une transaction réelle isolée. La valeur exacte étant inconnue, le return n'est pas modifié, et le titre est écarté de l'univers tant que la séance figure dans la fenêtre d'estimation, sauf si la base mensuelle confirme le mouvement.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{3.9cm}rrrY}
+\toprule
+Anomalie & Événements & Titres & Dont modèle & Traitement \\ \midrule
+Split incohérent ou mal daté & 132 & 111 & 18 & Return recalculé \\
+Aller-retour, volume usuel & 124 & 96 & 1 & Séances fusionnées \\
+Aller-retour, volume élevé & 396 & 283 & 10 & Conservé : mouvement réel \\
+Saut sans volume & 2\,188 & 362 & 2 & Conservé ; titre écarté de l'univers \\
+Écart mensuel d'au moins 10 points & 1\,032 & -- & 82 & Corrigé (section~\ref{sec:reference}) \\
+Écart mensuel inférieur à 10 points & 13\,239 & -- & 1\,550 & Conservé et signalé \\
+\bottomrule
+\end{tabularx}
+\caption{Anomalies de l'échantillon américain et traitement. \emph{Dont modèle} : événements situés dans les fenêtres d'estimation des 500 titres de référence, pour les décisions à partir de 2002, soit 5\,617\,565 observations titre-séance.}\label{tab:corr}
+\end{table}
+Les anomalies se concentrent sur les petits titres et touchent peu le modèle.
+
+\paragraph{Panel existant.} \exi{} Le fichier \file{data/panels/market.npz}, utilisé par le réseau d'attention (section~\ref{sec:attention}), applique des règles moins sélectives : tous les allers-retours sont fusionnés, les sauts sans volume sont mis à zéro et tous les écarts mensuels attribuables sont corrigés, soit 19\,116 returns modifiés (0,070\,\%) dans 3\,115 titres. Le panel de la configuration de référence est à construire avec les règles du tableau~\ref{tab:corr}.
+
+\paragraph{Traçabilité.} Les fichiers d'origine ne sont jamais modifiés. Les séries corrigées forment un fichier distinct, et chaque correction est consignée dans un journal (\file{data/fixes.csv}) avec le symbole, la date, la valeur du fournisseur, la valeur retenue et la raison.
+
+\paragraph{Titres exclus.} 176 des 9\,831 fichiers (1,8\,\%) sont classés comme actions par le fournisseur sans représenter une entreprise : 55 dettes cotées, 53 actions préférentielles, \emph{units} ou droits, 35 \emph{closed-end funds}, 33 ETF et ETN (annexe~\ref{sec:exclus}). Leur exclusion tient à leur nature, et non à leur volatilité. Un fonds est un panier d'actions déjà présentes : il créerait des facteurs communs qui reflètent sa composition et non un risque partagé par des entreprises. Une dette ou une action préférentielle reproduit le risque d'un émetteur déjà présent et suit surtout les taux d'intérêt, étudiés séparément \ret{$E_{17}$}. Aucun titre n'est exclu ni recherché en raison d'une volatilité faible ou élevée ; le critère de portefeuille est lui-même neutre à cet égard (section~\ref{sec:critere}).
+
+\subsection{Base mensuelle de référence}\label{sec:reference}
+\paragraph{Motif.} Un fournisseur unique ne permet de détecter que ses incohérences internes. Un dividende omis, une entreprise remplacée par une autre ou l'absence d'une société radiée restent invisibles dans ses propres fichiers. Une seconde source, indépendante, est donc nécessaire.
+
+\paragraph{Contenu.} La base donne le return mensuel, dividendes compris, des actions ordinaires américaines de janvier 1963 à novembre 2025, soit 3,7 millions de couples titre-mois, sociétés radiées incluses. Elle provient de la bibliothèque publique \emph{Open Source Asset Pricing} de Chen et Zimmermann (2022), qui publie, pour chaque action et chaque mois, 209 variables issues de la littérature, calculées à partir de CRSP et de Compustat. CRSP (\emph{Center for Research in Security Prices}) est la base de cours de référence de la recherche académique américaine.
+
+\paragraph{Construction.} La bibliothèque ne publie pas les returns eux-mêmes, mais des variables qui en sont des fonctions simples. L'une d'elles, par exemple, est le return du même mois de l'année précédente : lue onze mois plus tard, elle restitue le return recherché. Le cumul sur plusieurs mois complète les valeurs manquantes. La reconstitution est exacte pour 98,6\,\% des couples titre-mois ; le dernier mois d'une société radiée est approché. Pondérées par la capitalisation, les actions suffisamment échangées de la base ont une corrélation de 0,999 avec le marché américain publié par K.~French.
+
+\paragraph{Choix de la source.} \vz{} Le tableau~\ref{tab:sources} compare les sources envisageables. CRSP serait préférable : quotidienne et complète, elle rendrait inutile la reconstitution et pourrait remplacer Tiingo pour l'historique. Son accès est réservé à des abonnés, principalement institutionnels. La bibliothèque de Chen et Zimmermann en est dérivée, gratuite et téléchargeable, donc reproductible. \ret{$E_{19}$} \ouv{} $O_{7}$.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{3.6cm}L{2.0cm}L{2.4cm}Y}
+\toprule
+Source & Fréquence & Sociétés radiées & Accès et limites \\ \midrule
+CRSP & Quotidienne & Oui & Licence institutionnelle ; standard académique \\
+\textbf{Chen et Zimmermann} & Mensuelle & Oui & Libre ; returns à reconstituer ; publication annuelle \\
+Bibliothèque de K.~French & Quotidienne & Incluses & Libre ; portefeuilles agrégés, aucun titre individuel \\
+Fournisseurs commerciaux, par exemple Norgate Data & Quotidienne & Oui, selon le fournisseur & Abonnement individuel ; qualité non évaluée \\
+\bottomrule
+\end{tabularx}
+\caption{Sources envisageables pour contrôler les cours et mesurer le biais de survie.}\label{tab:sources}
+\end{table}
+
+\paragraph{Usages.} La base sert à détecter les returns mensuels erronés, à identifier l'entreprise associée à chaque symbole au cours du temps et à mesurer la part des sociétés radiées absentes de l'échantillon (section~\ref{sec:mortes}). Elle n'est ni une entrée du modèle ni une source de cours quotidiens.
+
+\paragraph{Appariement.} Les deux sources n'ont pas d'identifiant commun, et un symbole peut changer d'entreprise. L'appariement repose donc sur les returns. Les log-returns quotidiens de Tiingo sont sommés par mois. Pour un titre et un mois donnés, l'entreprise retenue est celle dont les returns mensuels coïncident à $4\times10^{-4}$ près le plus souvent dans les douze mois précédents et suivants, avec au moins 4 coïncidences et plus de 40\,\% des mois comparables. L'appariement étant refait chaque mois, un changement d'entreprise sous un même symbole est suivi. Un mois n'est comparé que si 80\,\% au moins de ses séances sont cotées ; il concorde si l'écart ne dépasse pas 0,5 point.
+
+\paragraph{Passage du mois au jour.} La base indique qu'un mois est erroné, mais non quelle séance l'est. L'écart est attribué à une seule séance, car ses causes habituelles, dividende omis ou split mal daté, sont ponctuelles : la séance retenue est celle dont la variation devient la plus faible une fois l'écart retranché. Cette règle peut se tromper. Si $e$ est l'écart, la somme des carrés des erreurs quotidiennes vaut $e^2$ sans correction, 0 si la séance est la bonne et $2e^2$ sinon. Avec une probabilité $p$ de désigner la bonne séance, l'erreur attendue après correction est $2(1-p)e^2$ : corriger n'est utile que si $p>1/2$. Cette probabilité a été estimée en introduisant une erreur connue, à une séance tirée au hasard, dans 4\,000 mois exacts (tableau~\ref{tab:attribution}).
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Erreur introduite (points de log-return) & 1 & 3 & 5 & 7 & 10 & 20 & 30 \\ \midrule
+Bonne séance désignée, $p$ & 8\,\% & 22\,\% & 46\,\% & 63\,\% & 77\,\% & 95\,\% & 98\,\% \\
+Erreur quadratique relative, $2(1-p)$ & 1,84 & 1,56 & 1,08 & 0,74 & 0,46 & 0,10 & 0,04 \\
+\bottomrule
+\end{tabular}
+\caption{Fiabilité de l'attribution d'un écart mensuel à une séance. Une erreur relative inférieure à 1 signifie que la correction améliore la série quotidienne.}\label{tab:attribution}
+\end{table}
+\vz{} Seuls les écarts d'au moins 10 points sont corrigés. Le seuil d'équilibre se situe entre 5 et 7 points ; la marge tient compte de ce que les erreurs réelles peuvent différer des erreurs simulées. Les écarts inférieurs, de l'ordre d'un point, se confondent avec les variations ordinaires : leur correction dégraderait la série en moyenne. Les conserver biaise le return moyen d'un titre de 0,007\,\% par an environ, ce qui est négligeable.
+
+\paragraph{Mois non résolus.} Sur l'ensemble des couples titre-mois, 983\,101 concordent avec la base, 14\,270 présentent un écart attribuable à une séance et 6\,107 un écart qu'aucune séance n'explique ou qui se répète sur la majorité des mois voisins. \vz{} Les mois non résolus et les petits écarts sont signalés mais \emph{conservés dans l'estimation du modèle}, sans modification : les retirer créerait des lacunes dans la fenêtre, et l'erreur peut provenir de la base elle-même. Elle ignore par exemple la distribution d'actifs de XPO en novembre 2022. Ces 6\,107 mois se situent pour 4\,338 en 1996, année où de nombreux cours de Tiingo sont datés avec quelques jours de décalage. Ils représenteraient 6,2\,\% des observations lues par le modèle pour une décision en février 2000, contre 0,03\,\% en moyenne pour les décisions à partir de 2002. \vz{} La première décision est donc fixée à 2002, avec une fenêtre qui commence en 1997.
+
+\paragraph{Limites.}
+\begin{itemize}
+\item \textbf{Fréquence.} Deux erreurs quotidiennes qui se compensent dans le mois sont indétectables ; elles relèvent des règles de la section~\ref{sec:nettoyage}.
+\item \textbf{Périmètre.} Les certificats étrangers, l'immobilier coté et les \emph{partnerships} sont absents. Pour cette raison, ou faute d'appariement, 1\,523\,626 couples titre-mois n'ont pas de référence ; c'est le cas de 13,8\,\% des observations lues par le modèle.
+\item \textbf{Actualité.} La base s'arrête en novembre 2025 et n'est publiée qu'une fois par an. Ensuite, seules les règles quotidiennes s'appliquent, comme ce serait le cas en utilisation réelle.
+\item \textbf{Couverture quotidienne.} La base mesure l'absence des sociétés radiées sans y remédier : un return mensuel ne remplace pas les 21 returns quotidiens nécessaires au modèle.
+\end{itemize}
 
 \subsection{Biais de survie}\label{sec:mortes}
 En juin de chaque année, les actions ordinaires suffisamment échangées de la base de référence sont recensées, puis celles qui cessent de coter dans les douze mois sont recherchées dans l'échantillon quotidien. Une défaillance est définie comme une disparition à moins de 35\,\% du plus haut de l'année.
@@ -205,14 +273,15 @@ Période & Référence & Présentes & Part & Référence & Présentes & Part \\ 
 \end{tabular}
 \caption{Biais de survie du fichier quotidien.}
 \end{table}
-La couverture est presque nulle avant 2008 et partielle ensuite. La mesure est fiable dans la limite de trois réserves : le seuil de 35\,\% est conventionnel, la base ne donnant pas le motif de radiation ; un titre présent mais non apparié est compté absent ; seules les actions ordinaires sont couvertes. En conséquence, tout rendement ou \emph{drawdown} simulé est optimiste, fortement avant 2014, et les rendements de cette première période ne constituent pas une preuve.
+La couverture est presque nulle avant 2008 et partielle ensuite. La mesure est fiable dans la limite de trois réserves : le seuil de 35\,\% est conventionnel, la base ne donnant pas le motif de radiation ; un titre présent mais non apparié est compté absent ; seules les actions ordinaires sont couvertes. En conséquence, tout return ou \emph{drawdown} simulé est optimiste, fortement avant 2014, et les returns de cette première période ne constituent pas une preuve.
 
 %======================================================================
 \section{Univers d'investissement}\label{sec:univers}
 \subsection{Règle de sélection}
 \vz{} À chaque date de décision $k$, à partir des seules données antérieures :
 \begin{enumerate}
-\item le titre a une cotation et un volume non nul à chacune des $1\,323$ dernières séances, soit la fenêtre $W=1\,260$ et les 63 séances nécessaires à la première normalisation du volume ;
+\item le titre a une cotation à chacune des $W=1\,260$ dernières séances ;
+\item aucun saut sans volume non confirmé ne figure dans cette fenêtre (section~\ref{sec:nettoyage}) ;
 \item il n'est pas un doublon, c'est-à-dire corrélé à plus de 0,95 avec un titre plus échangé, ou émis par la même entreprise ;
 \item il n'est pas figé par une offre publique d'achat : la médiane de $|r|$ sur 15 séances est au moins égale à 20\,\% de celle de l'année ;
 \item parmi les titres restants, les $N=500$ montants échangés médians les plus élevés sur 63 séances sont retenus.
@@ -223,9 +292,9 @@ La couverture est presque nulle avant 2008 et partielle ensuite. La mesure est f
 
 \paragraph{Sélection par rang.} Un seuil fixe en dollars change de sens avec le temps : le 500\textsuperscript{e} titre échangeait 5,1\,M\$ par jour en 2000, 47\,M\$ en 2010 et 191\,M\$ en 2026. La littérature emploie des critères relatifs : Fama et French (2008), puis Hou, Xue et Zhang (2020), isolent les \emph{microcaps} sous le 20\textsuperscript{e} percentile de capitalisation du NYSE.
 
-\paragraph{Nombre de titres.} Le rapport $N/W$ gouverne le bruit d'estimation d'une covariance. Il vaut 0,4 pour 500 titres et 1\,260 séances ; il atteindrait 2,4 avec 3\,000 titres, et la matrice empirique serait singulière. Les 500 titres les plus échangés ont en outre des coûts faibles et forment un univers comparable au S\&P 500. Un univers plus large offre un potentiel supérieur : avec des corrélations futures supposées connues, la volatilité baisse de 38\,\% pour 1\,500 titres, contre 24\,\% pour 500 \ret{E4}.
+\paragraph{Nombre de titres.} Le rapport $N/W$ gouverne le bruit d'estimation d'une covariance. Il vaut 0,4 pour 500 titres et 1\,260 séances ; il atteindrait 2,4 avec 3\,000 titres, et la matrice empirique serait singulière. Les 500 titres les plus échangés ont en outre des coûts faibles et forment un univers comparable au S\&P 500. Un univers plus large offre un potentiel supérieur : avec des corrélations futures supposées connues, la volatilité baisse de 38\,\% pour 1\,500 titres, contre 24\,\% pour 500 \ret{$E_{4}$}.
 
-\paragraph{Titres figés par une offre.} Ce critère n'est pas redondant avec la liquidité. Après l'annonce d'une offre ferme, le cours se fixe près du prix offert alors que les échanges restent élevés : 23 titres échangeant plus de 1\,M\$ par jour étaient dans ce cas en janvier 2026. Leur volatilité apparente, très faible, attirerait un critère de variance minimale sans rien indiquer de leur risque futur.
+\paragraph{Titres figés par une offre.} Ce critère n'est pas redondant avec la liquidité. Après l'annonce d'une offre ferme, le cours se fixe près du prix offert alors que les échanges restent élevés : 23 titres échangeant plus de 1\,M\$ par jour étaient dans ce cas en janvier 2026. Leur cours ne réagit plus aux facteurs communs, alors que leurs expositions sont estimées en majeure partie sur des séances antérieures à l'offre : leur ligne de la carte ne décrit plus leur risque.
 
 \subsection{Évolution du nombre de titres admissibles}
 Le réseau d'attention (section~\ref{sec:attention}) emploie un univers plus large \exi{} : cotation à 95\,\% au moins des 504 dernières séances et à chacune des 5 dernières, montant échangé médian supérieur à 1\,M\$ par jour, volatilité supérieure à 30\,\% de la médiane, absence de doublon et d'offre. Le seuil de 1\,M\$ est conventionnel. Le tableau~\ref{tab:filt} et la figure~\ref{fig:univ} en donnent l'effectif.
@@ -246,25 +315,391 @@ Janvier 2026 & 5\,490 & 5\,186 & 5\,046 & 3\,317 & 23 & 3\,271 \\
 
 %======================================================================
 \section{Construction des variables d'entrée}\label{sec:entree}
-\subsection{Rendements}\label{sec:rendement}
-\vz{} Le log-rendement quotidien est calculé de clôture à clôture, puis standardisé par titre sur la fenêtre d'estimation :
+\subsection{Returns}\label{sec:return}
+\vz{} Le log-return quotidien est calculé de clôture à clôture, puis standardisé par titre sur la fenêtre d'estimation :
 \begin{equation} r_{i,t}=\ln P_{i,t}-\ln P_{i,t-1},\qquad x_{i,t}=\frac{r_{i,t}-\bar r_i}{s_i},\qquad t=k-W,\dots,k-1, \end{equation}
 où $\bar r_i$ et $s_i$ sont la moyenne et l'écart-type de $r_{i,t}$ sur la fenêtre. Sans standardisation, les titres les plus volatils domineraient la reconstruction. La volatilité n'est pas perdue : $s_i$ est réintroduite dans la covariance (section~\ref{sec:sorties}).
 
-\paragraph{Volatilité conditionnelle.} \exi{} \ret{E5} Une alternative consiste à diviser chaque rendement par la volatilité prévue pour la séance à partir des séances précédentes, selon l'EWMA de RiskMetrics :
+\paragraph{Volatilité conditionnelle.} \exi{} \ret{$E_{5}$} Une alternative consiste à diviser chaque return par la volatilité prévue pour la séance à partir des séances précédentes, selon l'EWMA de RiskMetrics :
 \begin{equation} \hat\sigma^2_{i,t}=(1-\lambda)\,r^2_{i,t-1}+\lambda\,\hat\sigma^2_{i,t-1},\qquad \lambda=0{,}5^{1/33}\approx0{,}979 . \end{equation}
-La volatilité d'une séance n'est pas observable à partir d'un rendement quotidien unique ; elle ne peut qu'être estimée. L'estimation exclut $r_{i,t}$, dont la présence au dénominateur atténuerait précisément les mouvements extrêmes. Cette normalisation donne un poids comparable aux périodes calmes et agitées, alors que la standardisation de référence donne davantage de poids aux crises de la fenêtre.
+La volatilité d'une séance n'est pas observable à partir d'un return quotidien unique ; elle ne peut qu'être estimée. L'estimation exclut $r_{i,t}$, dont la présence au dénominateur atténuerait précisément les mouvements extrêmes. Cette normalisation donne un poids comparable aux périodes calmes et agitées, alors que la standardisation de référence donne davantage de poids aux crises de la fenêtre.
 
-\paragraph{Valeurs extrêmes.} Aucune troncature n'est appliquée. Après normalisation par l'EWMA, borner les valeurs à $\pm5$ n'en modifierait que 0,31\,\%, mais supprimerait 9,5\,\% de la somme des carrés, donc une part importante de l'information sur les crises. Une vraisemblance de Student constitue l'alternative si les extrêmes déstabilisent l'estimation \ret{E5}.
+\paragraph{Valeurs extrêmes.} Aucune troncature n'est appliquée. Après normalisation par l'EWMA, borner les valeurs à $\pm5$ n'en modifierait que 0,31\,\%, mais supprimerait 9,5\,\% de la somme des carrés, donc une part importante de l'information sur les crises. Une vraisemblance de Student constitue l'alternative si les extrêmes déstabilisent l'estimation \ret{$E_{5}$}.
 
-\subsection{Volumes}\label{sec:volume}
-\paragraph{Définition.} \vz{} Le montant échangé d'un titre dépend de sa taille, de son cours et de l'époque : il varie de $10^{6{,}9}$ à $10^{10{,}4}$ dollars par jour entre les 500 titres américains de 2026. Le volume normalisé mesure l'écart de l'activité du jour à l'activité habituelle du même actif :
+\subsection{Longueur de la fenêtre}
+\vz{} À chaque date, la carte est estimée sur les $W=1\,260$ dernières séances, soit cinq ans. Une fenêtre plus courte accroît le bruit d'estimation : à 504 séances, $N/W\approx1$. Pour une PCA à 40 facteurs, 1\,260 séances est la meilleure de neuf configurations évaluées sur 2010--2013. Une fenêtre plus longue suppose des expositions stables et élimine davantage de titres. En contrepartie, un risque resté inactif pendant cinq ans n'est plus représenté : la crise de 2008 quitte la fenêtre en 2013 \ret{$E_{8}$}. Les longueurs de 504 et 2\,520 séances sont des variantes \ret{$E_{6}$}. \ouv{} $O_{2}$.
+
+\subsection{Traitement du facteur de marché}
+\vz{} Le marché n'est ni calculé ni retiré des returns : il constitue un facteur commun que le modèle doit identifier. Il est dominant, la première composante principale portant 22 à 42\,\% de la variance standardisée des 500 titres selon la date. Son retrait préalable est une variante \ret{$E_{7}$}. L'évaluation présente les résultats avec et sans marché, car tous les modèles expliquent ce premier facteur.
+
+Pour l'évaluation des portefeuilles, le marché est la moyenne des actions pondérée par la capitalisation (série \emph{Mkt} de K.~French). La moyenne équipondérée des 500 titres les plus échangés en est proche, avec une corrélation quotidienne de 0,972 sur 1998--2026.
+
+%======================================================================
+\section{Modèle de référence : VAE cross-sectionnel}\label{sec:vae}
+\subsection{Travaux antérieurs du projet}\label{sec:passe}
+Cinq formes de VAE ont été évaluées dans le projet (tableau~\ref{tab:vaes}). Aucune ne reçoit les returns bruts de tous les titres pour reconstruire la période observée. Deux limites les distinguent du modèle de référence. Un encodeur appliqué séparément à chaque titre ne voit pas quels titres varient les mêmes jours, ce qui est la définition même d'un risque commun. Et lorsque la variable latente est l'exposition de chaque titre, le terme KL porte sur $N\times K$ quantités, pour un gain de reconstruction limité à un trimestre : les facteurs s'éteignent (\emph{posterior collapse}).
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{2.9cm}L{3.4cm}L{3.1cm}Y}
+\toprule
+Modèle & Entrée & Tâche & Résultat \\ \midrule
+VAE par titre & Fenêtre de 504 jours d'\emph{un} titre & Reconstruire la fenêtre & Essais non exploitables, non retenus comme résultat \\
+Forecast VAE & Returns d'\emph{un} titre et 10 composantes PCA & Loi jointe des 63 jours suivants & Corrélations prévues identiques à 0,998 à celles de la PCA (500 titres, 2014--2015) \\
+Cross VAE, 20 facteurs & 9 matrices de corrélation et 16 rangs, \emph{tous} les titres & Corrélations des 63 jours suivants & Erreur 0,159, contre 0,174 pour le linéaire et 0,237 pour la PCA (2016--2021, $t=-3{,}1$) ; aucun gain en portefeuille ; le même réseau sans variable latente fait aussi bien \\
+VAE à 64 facteurs sur le réseau d'attention & 18 matrices et 22 descripteurs & Vraisemblance des 63 jours suivants & Avec $\beta=1$, 2 facteurs sur 64 survivent ; dernier du classement \\
+VAE des returns quotidiens des facteurs & Idem & Idem, loi de Student & Proche du modèle linéaire \\ \midrule
+\textbf{Modèle de référence} & \textbf{Returns de tous les titres, jour par jour} & \textbf{Reconstruire la période} & \textbf{À évaluer} \\
+\bottomrule
+\end{tabularx}
+\caption{VAE évalués antérieurement dans le projet et modèle de référence.}\label{tab:vaes}
+\end{table}
+
+Dans le modèle de référence, la variable latente est la réalisation des $K$ facteurs à chaque séance : $K$ quantités reconstruisent $N=500$ valeurs. Le gain de reconstruction par facteur est grand devant son coût, et l'extinction des facteurs est moins probable.
+
+\subsection{Modèle génératif}
+Une observation est une séance $t$, décrite par $x_t\in\R^N$ avec $N=500$. Une fenêtre contient $W=1\,260$ observations.
+\begin{equation}
+z_t\sim\mathcal N(0,I_K),\qquad x_t\mid z_t\sim\mathcal N(Bz_t,\Psi),\label{eq:gen}
+\end{equation}
+avec $\Psi$ diagonale. La matrice $B$ est la carte recherchée : une ligne par titre, une colonne par facteur, à valeurs continues et signées. Le vecteur $z_t$ indique l'intensité de chaque facteur à la séance $t$, et $\psi_i$ la part de variance propre à l'entreprise. Le modèle représente la période observée ; il ne prévoit pas.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{vae.pdf}\caption{Architecture de référence. 193\,652 paramètres : 161\,152 dans l'encodeur, 32\,000 dans $B$, 500 variances spécifiques, pour 630\,000 valeurs observées par fenêtre.}\label{fig:vae}\end{figure}
+
+\subsection{Encodeur et fonction de perte}
+L'encodeur est un perceptron à une couche cachée. Il donne la loi approchée $q_\phi(z_t\mid x_t)=\mathcal N(\mu_t,\diag(\eta_t^2))$, échantillonnée par \emph{reparameterization trick}. La perte est l'opposé de l'ELBO (Kingma et Welling, 2014) :
+\begin{equation}
+\mathcal L=\frac1W\sum_t\Big[\underbrace{-\ln p(x_t\mid z_t)}_{\text{reconstruction}}\;+\;\beta\,\underbrace{\tfrac12\textstyle\sum_{k}\left(\mu_{t,k}^2+\eta_{t,k}^2-1-\ln \eta_{t,k}^2\right)}_{\KL(q_\phi\,\|\,\mathcal N(0,I))}\Big],\qquad\beta=1,\label{eq:elbo}
+\end{equation}
+\begin{equation}
+-\ln p(x_t\mid z_t)=\sum_{i=1}^{N}\left[\frac{(x_{i,t}-B_{i\cdot}z_t)^2}{2\psi_i}+\frac12\ln(2\pi\psi_i)\right].
+\end{equation}
+Les variances spécifiques sont apprises : elles pondèrent chaque titre selon la part de sa variance qui est explicable par les facteurs. Le terme KL pénalise l'information transmise ; un facteur sans utilité pour la reconstruction voit son KL tendre vers zéro.
+
+\subsection{Équivalence avec la factor analysis et étapes du modèle}\label{sec:limite}
+Avec un décodeur linéaire, le modèle~\eqref{eq:gen} est une \emph{factor analysis} des $N$ séries ; si toutes les variances spécifiques sont égales, il se réduit à la PCA probabiliste (Tipping et Bishop, 1999). En notant $\theta$ les paramètres du décodeur, l'ELBO minorant la log-vraisemblance,
+\begin{equation}\text{ELBO}(\theta,\phi)\;\le\;\ln p_\theta(x)\;\le\;\max_{\theta}\ln p_\theta(x),\end{equation}
+où le dernier terme est la vraisemblance d'une factor analysis. Sur la fenêtre d'estimation, un VAE à décodeur linéaire ne peut donc pas dépasser une factor analysis, quelle que soit la profondeur de son encodeur (voir aussi Lucas et al., 2019). Un gain ne peut provenir que d'un décodeur non linéaire ou d'un apprentissage partagé entre les dates. Le modèle est donc construit en quatre étapes (tableau~\ref{tab:echelle}). \ouv{} $O_{3}$.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{1.0cm}L{4.4cm}YL{3.4cm}}
+\toprule
+Étape & Modèle & Question & Résultat attendu \\ \midrule
+A & Encodeur et décodeur linéaires & L'implémentation est-elle correcte ? & Égal à la factor analysis \\
+B & Encodeur MLP, décodeur linéaire (figure~\ref{fig:vae}) & L'encodeur non linéaire modifie-t-il la carte ? & Au mieux égal, sur la fenêtre \\
+C & Encodeur et décodeur MLP & Existe-t-il des risques non linéaires, tels qu'un lien présent dans les seules fortes baisses ? & Incertain \\
+D & Encodeur partagé entre titres et dates, qui lit la fenêtre entière et produit $B$ & Une carte apprise sur vingt-cinq ans est-elle meilleure qu'une carte réestimée à chaque date ? & Potentiel le plus élevé ; spécification après l'étape C \\
+\bottomrule
+\end{tabularx}
+\caption{Étapes du modèle. À l'étape C, la carte est locale, $B(z)=\partial\hat x/\partial z$, moyennée sur les séances de la fenêtre, et la covariance est obtenue par simulation de $z\sim\mathcal N(0,I)$.}\label{tab:echelle}
+\end{table}
+
+\subsection{Nombre de facteurs}\label{sec:k}
+\vz{} Le nombre $K=64$ est un plafond fixé a priori. Pour 500 titres et 1\,260 séances, 12 à 18 valeurs propres de la corrélation des returns dépassent la borne de Marchenko-Pastur, maximum attendu pour un bruit pur (figure~\ref{fig:spectre}). Le plafond laisse donc une marge pour les facteurs faibles.
+
+\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{spectrum.pdf}\caption{Valeurs propres de la matrice de corrélation des returns, 500 titres, 1\,260 séances. 64 composantes portent 60 à 73\,\% de la variance, 10 composantes 39 à 57\,\%, la première 22 à 42\,\%.}\label{fig:spectre}\end{figure}
+
+Le nombre de facteurs actifs d'un VAE n'est pas un estimateur fiable du nombre de risques. À l'optimum d'une PCA probabiliste, un facteur reste actif si sa valeur propre dépasse la moyenne des valeurs propres écartées ; celles-ci étant classées par ordre décroissant, la condition est toujours remplie, y compris pour du bruit. Ce nombre est donc interprété comme un majorant. La valeur de $K$ est choisie dans $\{16,32,64,128\}$ selon la vraisemblance de séances cachées (section~\ref{sec:entrainement}), sur 2002--2009, puis fixée.
+
+\subsection{Sorties}\label{sec:sorties}
+\begin{enumerate}
+\item \textbf{Carte $B$} ($500\times64$). La vraisemblance est invariante par rotation : $BQ$ et $B$ donnent la même covariance pour toute matrice orthogonale $Q$. Les axes retenus sont les axes principaux de $BB'$, ordonnés par force $\|B_{\cdot k}\|^2$. Une rotation varimax est utilisée pour la seule interprétation.
+\item \textbf{Facteurs significatifs} $\mathcal K=\{k:\|B_{\cdot k}\|^2\ge1\}$, soit ceux qui expliquent au moins la variance d'un titre (critère de Kaiser).
+\item \textbf{Séries $z_t$}, dans les mêmes axes.
+\item \textbf{Covariance des returns}, qui réunit corrélations et volatilités :
+\begin{equation}\Sigma=S\,(BB'+\Psi)\,S,\qquad S=\diag(s_1,\dots,s_N).\label{eq:cov}\end{equation}
+\end{enumerate}
+Les volatilités et les corrélations sont estimées séparément car leurs dynamiques diffèrent : la volatilité varie en quelques semaines, la corrélation en quelques trimestres. Remplacer $S$ par une prévision de volatilité est une extension \ret{$E_{9}$}.
+
+%======================================================================
+\section{Entraînement}\label{sec:entrainement}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{3.4cm}L{4.0cm}Y}
+\toprule
+Réglage & Valeur \vz{} & Justification \\ \midrule
+Fréquence & Un modèle par date, toutes les 63 séances & Le décodeur a une ligne par titre : il est propre à un univers et à une fenêtre \\
+Initialisation & Aléatoire & Standard \\
+Optimiseur & Adam, pas de $10^{-3}$ & Valeur usuelle, non optimisée \\
+Batch & 64 séances & Valeur usuelle, non optimisée \\
+Arrêt & \emph{Early stopping}, patience de 20 époques, 500 au plus & Limite le surapprentissage, observé sur le réseau d'attention au-delà de 3\,000 pas \\
+Séances cachées & 10\,\% de la fenêtre, par blocs de 21 séances contiguës & Réduit la dépendance entre séances voisines \\
+Régularisation & Aucune autre que le terme KL & Configuration minimale \ret{$E_{10}$} \\
+Graines aléatoires & 3 & Mesure de la variabilité ; le modèle évalué est celui de la première graine, sans moyenne de modèles \\
+\bottomrule
+\end{tabularx}
+\caption{Protocole d'entraînement.}
+\end{table}
+La première décision a lieu début 2002 (section~\ref{sec:reference}). Les réglages sont choisis sur 2002--2009, soit environ 32 dates, et les modèles jugés sur 2010--2026, soit environ 66 dates. À chaque date, seules les données antérieures sont utilisées. La période 2010--2026 a déjà servi à évaluer d'autres modèles du projet et n'est donc pas vierge ; seules les données postérieures à décembre 2026 le sont.
+
+%======================================================================
+\section{Évaluation de la carte}\label{sec:eval}
+Les véritables facteurs de risque ne sont pas observables, et aucune distance à la vérité ne peut être calculée sur données réelles. La carte est évaluée par trois mesures indirectes, calculées pour tous les modèles aux mêmes dates et sur les mêmes titres, et complétées par un contrôle sur données synthétiques.
+
+\subsection{Modèles de comparaison}
+\begin{itemize}
+\item \textbf{PCA}, avec les mêmes $K$, fenêtre et entrées.
+\item \textbf{Factor analysis}, estimée par maximum de vraisemblance. C'est l'équivalent linéaire exact du VAE et le concurrent décisif : un gain obtenu sur la PCA mais non sur la factor analysis proviendrait des variances spécifiques, et non du réseau de neurones.
+\item \textbf{Réseau d'attention} et son équivalent linéaire (section~\ref{sec:attention}), à titre indicatif : ils apprennent sur plusieurs décennies et résolvent une tâche différente.
+\end{itemize}
+
+\subsection{M1 : vraisemblance hors échantillon}
+M1 est le critère principal. Il mesure si la carte estimée à la date $k$ décrit les co-mouvements des 63 séances suivantes. Soit $C$ la matrice de corrélation déduite de~\eqref{eq:cov} et $y_t$ les returns futurs, standardisés par la volatilité réalisée de chaque titre, identique pour tous les modèles :
+\begin{equation}
+\mathrm{NLL}(C)=\frac{1}{2N}\Big[\ln\det C+\frac1{63}\sum_{t=k}^{k+62}y_t'\,C^{-1}y_t\Big].\label{eq:nll}
+\end{equation}
+Il s'agit de la log-vraisemblance négative d'une loi normale de corrélation $C$, par titre et par séance, à une constante près. Le terme $y_t'C^{-1}y_t$ est élevé lorsque deux titres estimés liés divergent, ou lorsque deux titres estimés indépendants varient ensemble ; le terme $\ln\det C$ pénalise les matrices trop diffuses. Le critère est une \emph{proper scoring rule} : en espérance, il est minimal pour la vraie matrice. Seules les différences entre modèles sont interprétables.
+
+\subsection{M2 : variance expliquée sur d'autres entreprises}
+M2 mesure si les facteurs sont effectivement communs. Les 500 titres sont séparés au hasard en deux moitiés $\mathcal A$ et $\mathcal B$. Pour chacune des 126 séances suivantes, les facteurs sont déduits des seuls titres de $\mathcal A$ par régression ridge, $\hat f_t=(B_{\mathcal A}'B_{\mathcal A}+\lambda I)^{-1}B_{\mathcal A}'x_{\mathcal A,t}$, puis servent à prédire les returns de $\mathcal B$ à la même séance :
+\begin{equation}R^2_{\mathcal B}=1-\frac{\sum_t\|x_{\mathcal B,t}-B_{\mathcal B}\hat f_t\|^2}{\sum_t\|x_{\mathcal B,t}\|^2}.\end{equation}
+La mesure est donnée avec et sans le facteur de marché. Le contrôle consiste à permuter les noms des titres, ce qui doit ramener la valeur à zéro. M2 ne dépend pas du choix des axes.
+
+\subsection{M3 : stabilité}
+M3 mesure si les mêmes facteurs sont retrouvés avec une autre graine aléatoire, puis à la date suivante. Les colonnes de deux cartes sont appariées et comparées par le \emph{congruence coefficient} de Tucker, $\langle b,b'\rangle/(\|b\|\,\|b'\|)$. Un facteur est dit stable au-dessus de 0,85, seuil usuel.
+
+\subsection{Contrôle sur données synthétiques}
+Des séries sont simulées selon~\eqref{eq:gen} avec 20 facteurs connus. L'étape A doit y retrouver la solution de la factor analysis. Le nombre de facteurs significatifs estimé est comparé à 20.
+
+\subsection{Tests statistiques et règle de décision}\label{sec:decision}
+Les modèles sont comparés sur 66 dates sans recouvrement, par le $t$ de Student des différences appariées, avec correction de Newey-West. Le seuil est fixé à $|t|>3$ en raison du nombre élevé d'essais déjà menés dans le projet.
+\begin{itemize}
+\item \textbf{VAE retenu} si l'étape C ou D dépasse la factor analysis sur M1 avec $|t|>3$, dans le même sens sur 2010--2017 et 2018--2026, sans être inférieure sur M2 et M3.
+\item \textbf{VAE rejeté} si aucune des deux étapes n'y parvient après exploration de $K$, de $W$, de la vraisemblance de Student et de la volatilité EWMA. Le réseau d'attention simplifié (section~\ref{sec:simplifie}) devient alors le modèle de référence. \ouv{} $O_{4}$.
+\end{itemize}
+
+%======================================================================
+\section{Construction du portefeuille}\label{sec:portefeuille}
+\subsection{Critère d'optimisation}\label{sec:critere}
+\paragraph{Objectif.} Le portefeuille doit multiplier les paris peu corrélés et répartir le risque également entre les facteurs, marché compris. La baisse de volatilité recherchée est celle qui résulte de la diversification. Un critère de variance minimale ne convient pas : la voie la plus directe pour l'abaisser est d'acheter les titres les plus calmes, sans que les paris soient plus nombreux.
+
+\paragraph{Mesure de la diversification.} Le ratio de diversification (Choueifaty et Coignard, 2008) rapporte la volatilité moyenne des titres détenus à celle du portefeuille :
+\begin{equation} D(w)=\frac{\sum_i w_i s_i}{\sqrt{w'\Sigma w}} .\end{equation}
+Il vaut 1 si tous les titres varient ensemble et $\sqrt n$ pour $n$ titres non corrélés de même risque : $D^2$ s'interprète comme un nombre de paris indépendants. Remplacer un titre par un autre deux fois plus volatil, détenu en quantité moitié moindre et de mêmes corrélations, ne change ni le numérateur ni le dénominateur. Hors contraintes de poids, le critère dépend donc des corrélations, que décrit la carte, et non du niveau de volatilité des titres.
+
+\paragraph{Critère.} \vz{} Avec $b(w)=B'Sw$ les expositions du portefeuille et $\mathcal K$ les facteurs significatifs (section~\ref{sec:sorties}) :
+\begin{equation}
+q_k=\frac{b_k(w)^2}{\sum_{j\in\mathcal K}b_j(w)^2},\qquad
+\min_w\;-2\ln D(w)+\alpha\sum_{k\in\mathcal K}q_k\ln q_k,\qquad w_i\ge0,\;\sum_i w_i=1,\;w_i\le5\,\%.\label{eq:pf}
+\end{equation}
+Le second terme est l'opposé de l'entropie des contributions, minimal lorsqu'elles sont égales ; $\alpha=1$. Le problème n'est pas convexe ; il est résolu par descente de gradient (Adam, 500 itérations) sur des poids paramétrés par softmax, à graine fixée. Deux contrôles isolent chaque terme : $\alpha=0$, qui supprime l'équilibrage, et la variance minimale, qui remplace $-2\ln D(w)$ par $\ln(w'\Sigma w)$.
+
+\paragraph{Effet sur la composition.} Le tableau~\ref{tab:critere} compare les critères sur une même carte. La variance minimale place 81\,\% du capital dans le cinquième le plus calme des titres, et encore 73\,\% avec l'équilibrage. Le ratio de diversification ramène cette part à environ 20\,\%, soit une sélection neutre, et porte le nombre effectif de facteurs de 10 à 12.
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Critère & Rang de & Cinquième & Titres & Facteurs & Volatilité & $D(w)$ \\
+ & volatilité & le plus calme & effectifs & effectifs & prévue & \\ \midrule
+Variance minimale & 13 & 81\,\% & 27 & 3,6 & 11,0\,\% & 2,2 \\
+Variance et entropie & 21 & 73\,\% & 21 & 9,7 & 13,2\,\% & 2,2 \\
+Ratio de diversification ($\alpha=0$) & 57 & 25\,\% & 35 & 3,6 & 16,2\,\% & 3,0 \\
+\textbf{Ratio et entropie} & \textbf{61} & \textbf{20\,\%} & \textbf{21} & \textbf{12,1} & \textbf{21,3\,\%} & \textbf{2,6} \\
+\bottomrule
+\end{tabular}
+\caption{Composition selon le critère. Carte PCA à 64 facteurs, 500 titres, moyenne de cinq dates (2002, 2006, 2010, 2016, 2022). Rang de volatilité moyen pondéré par les poids, de 0 à 100, 50 étant neutre ; volatilité annuelle prévue par $\Sigma$. Aucun résultat futur n'est mesuré.}\label{tab:critere}
+\end{table}
+
+\paragraph{Contrepartie.} \ouv{} $O_{6}$. La volatilité prévue est plus élevée, 21\,\% contre 13\,\%, car elle n'est plus abaissée par le choix de titres calmes. L'équilibrage a aussi un coût : il réduit $D(w)$ de 3,0 à 2,6. Si un niveau de volatilité est visé, il peut être atteint en plaçant une part du capital en bons du Trésor, ce qui ne modifie pas la répartition entre facteurs. Les portefeuilles sont donc comparés aussi à volatilité égale.
+
+\subsection{Diversification à l'intérieur des facteurs}
+Sans contrainte par titre, l'égalisation des contributions concentre le capital : chaque facteur n'est porté que par quelques entreprises. Le tableau~\ref{tab:conc} compare deux remèdes, un plafond par titre et une pénalité $0{,}5\ln\sum_i w_i^2\psi_i s_i^2$ sur le risque spécifique.
+\begin{table}[H]\centering\small\begin{tabular}{lrrrr}\toprule
+ & Titres effectifs & Dix plus grands poids & Volatilité spécifique & Sharpe \\ \midrule
+Sans plafond ni pénalité & 7 & 94\,\% & 4,7\,\% & 0,54 \\
+Plafond de 5\,\% & 22 & 50\,\% & 2,8\,\% & 0,78 \\
+Plafond et pénalité & 70 & 26\,\% & 1,5\,\% & 0,75 \\ \bottomrule\end{tabular}
+\caption{Concentration selon la contrainte. Critère de variance et d'entropie, carte du réseau d'attention, 30 facteurs, 500 titres, 2010--2026, après coûts.}\label{tab:conc}\end{table}
+\vz{} Le plafond seul est retenu, pour sa simplicité et à Sharpe comparable ; la pénalité, qui donne un portefeuille plus diversifié, est reportée \ret{$E_{11}$}. \ouv{} $O_{5}$.
+
+\subsection{Séparation de la carte et de l'allocation}
+Les poids pourraient être appris directement par le réseau (\emph{end-to-end}). Cette approche, évaluée avec le réseau d'attention, donne un ratio de Sharpe de 0,74 contre 0,71 pour une carte suivie de l'optimisation (intervalle de la différence : $-0{,}06$ à $+0{,}12$), avec des pertes plus fortes dans les baisses. La séparation est retenue pour deux raisons : l'historique n'offre qu'environ 120 trimestres pour apprendre une politique d'allocation, contre 630\,000 returns par fenêtre pour estimer une carte ; et chaque composante peut être évaluée isolément. L'apprentissage conjoint est reporté \ret{$E_{12}$}.
+
+\subsection{Apport propre de l'équilibrage}
+Avec le réseau d'attention et un critère de variance, à part de marché égale, l'égalisation entre facteurs latents ne modifie pas le ratio de Sharpe de façon mesurable (0,76 dans les deux cas, 2010--2026). Le contrôle $\alpha=0$ est donc systématique : il isole l'effet de l'équilibrage de celui de la diversification.
+
+%======================================================================
+\section{Simulation}\label{sec:simulation}
+\subsection{Déroulement}
+\begin{enumerate}
+\item \textbf{Décision.} Les poids sont calculés à partir des clôtures jusqu'à la séance $k-1$ incluse.
+\item \textbf{Exécution.} Les ordres sont exécutés à la clôture de la séance $k$, soit une séance plus tard. Un titre sans cotation ce jour-là n'est pas acheté.
+\item \textbf{Détention.} Le premier return perçu est celui de la séance $k+1$. Les poids évoluent avec les cours, sans rééquilibrage intermédiaire.
+\item \textbf{Renouvellement} \vz{}. Une nouvelle décision est prise toutes les 63 séances ; seul l'écart entre positions détenues et visées est négocié. La sensibilité à la date de départ est mesurée par trois simulations décalées de 21 séances.
+\item \textbf{Radiation.} Un titre qui cesse de coter est liquidé à son dernier cours et le produit placé en trésorerie. S'il était en difficulté (cours inférieur à 5\,\$ et perte supérieure à 50\,\% en six mois), une perte supplémentaire de 30\,\% est appliquée (\emph{delisting return}, Shumway, 1997).
+\item \textbf{Trésorerie.} Elle est rémunérée au taux des bons du Trésor américain.
+\end{enumerate}
+
+\subsection{Coûts de transaction}\label{sec:couts}
+Le coût est proportionnel au montant négocié et couvre le demi-\emph{bid-ask spread} et le \emph{slippage} :
+\begin{equation}
+c_i=\min\Big\{1{,}5\,\%,\;\max\Big[0{,}35\,\%\Big(\frac{\widetilde D_i}{2\,\text{M\$}}\Big)^{-0{,}6},\;\frac{0{,}005\,\$}{P_i},\;0{,}02\,\%\Big]\Big\},
+\end{equation}
+où $\widetilde D_i$ est le montant échangé médian sur 63 séances et $P_i$ le cours affiché. Le deuxième terme correspond à un demi-\emph{tick}.
+\begin{figure}[H]\centering\includegraphics[width=.8\textwidth]{costs.pdf}\caption{Coût d'un ordre selon la liquidité et le cours. Il est de quelques points de base pour l'univers de référence.}\end{figure}
+Cette fonction est une hypothèse d'ordre de grandeur, non calibrée sur des exécutions réelles. L'impact des ordres importants, les impôts et les frais fixes ne sont pas comptés. Les résultats sont aussi présentés avec des coûts doublés.
+
+\subsection{Critères d'évaluation du portefeuille}
+Le portefeuille est comparé à l'équipondération des 500 titres, aux deux contrôles de la section~\ref{sec:critere}, au critère~\eqref{eq:pf} appliqué aux cartes d'une PCA et d'une factor analysis, et au S\&P 500 (ETF SPY).
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{3.4cm}YL{4.6cm}}
+\toprule
+Critère & Définition & Interprétation \\ \midrule
+Diversification réalisée & Volatilité moyenne des titres détenus, divisée par celle du portefeuille, sur les 63 séances suivantes & Critère principal, directement lié à la qualité de la carte \\
+Volatilité annualisée & $\sqrt{252}$ fois l'écart-type des returns quotidiens & Niveau de risque ; dépend aussi de la volatilité des titres choisis \\
+Maximum drawdown & Plus forte perte depuis un sommet ; perte dans les baisses de 2008, 2020 et 2022 & Risque extrême \\
+Ratio de Sharpe & Return moyen au-delà des bons du Trésor, divisé par sa volatilité & Objectif final ; intervalle à 95\,\% par \emph{block bootstrap}. Séparer deux portefeuilles distants de 0,1 demande plusieurs décennies \\
+Équilibre réalisé & $\exp(-\sum_k q_k\ln q_k)$, à la construction puis sur les 63 séances suivantes & Nombre effectif de facteurs \\
+Régularité & Return moyen des trimestres où le S\&P 500 perd plus de 5\,\%, à volatilité égale & Dépendance à l'état du marché \\
+Praticabilité & Nombre de titres, poids maximal, \emph{turnover}, coûts annuels & Faisabilité \\
+\bottomrule
+\end{tabularx}
+\caption{Critères d'évaluation du portefeuille.}
+\end{table}
+
+%======================================================================
+\section{Architecture alternative : réseau d'attention}\label{sec:attention}
+\exi{} Cette architecture est implémentée et évaluée. Elle devient le modèle de référence, sous sa forme simplifiée, si le VAE est rejeté (section~\ref{sec:decision}).
+
+\subsection{Architecture}
+\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{attention.pdf}\caption{Réseau d'attention entre titres, 22\,942 paramètres ; $n$ est le nombre de titres d'une date. Le même réseau s'applique à toutes les dates et à tout nombre de titres.}\label{fig:att}\end{figure}
+
+\begin{enumerate}
+\item \textbf{Embedding.} Chaque titre est un \emph{token}. Ses 22 descripteurs sont transformés par un MLP en un vecteur $h_i\in\R^{32}$. Tous les titres d'une date sont traités conjointement.
+\item \textbf{Attention.} Chaque titre reçoit une moyenne pondérée des représentations des autres. Les poids dépendent de la similarité des vecteurs $h$ (Vaswani et al., 2017) et d'un biais appris, fonction des 20 mesures de dépendance passée de la paire, comme dans les transformers sur graphes (Ying et al., 2021).
+\item \textbf{Lissage.} Quatre matrices d'attention $A_h$ transforment la corrélation résiduelle sur cinq ans $K_{5ans}$ en $A_hK_{5ans}A_h'$. La corrélation mesurée entre deux titres est bruitée ; sa moyenne sur des titres semblables l'est moins. Cette opération est propre au projet. Elle reçoit 74\,\% du poids du mélange final.
+\item \textbf{Mélange.} Les 18 matrices calculées, les 4 matrices lissées, une matrice de similarité et l'identité sont combinées avec des poids positifs de somme 1, ce qui garantit une matrice de corrélation valide.
+\item \textbf{Couche latente.} Les 64 premiers vecteurs propres du mélange $R$ sont conservés, avec une force apprise, ainsi qu'une fraction apprise du résidu.
+\item \textbf{Marché.} Le facteur de marché, retiré des entrées, est réintroduit par $\beta\beta'$.
+\end{enumerate}
+
+\subsection{Couche latente et relation avec la PCA}
+Une PCA décompose la corrélation empirique, $V\Lambda V'$, et conserve les $K$ premiers vecteurs propres. Le réseau applique la même décomposition à la corrélation corrigée $R$ et remplace chaque valeur propre $\lambda_k$ par une fonction apprise $g_\theta(\lambda_k)$. Les facteurs ne sont donc pas appris directement : la perte ne porte que sur la matrice $C$. C'est la principale différence avec le VAE, dont les facteurs sont des paramètres du décodeur.
+
+Le nombre de 64 facteurs est fixé a priori. À entraînement égal, 16 facteurs dégradent nettement les résultats ; 250 facteurs, ou 64 facteurs et le résidu, sont équivalents à un réseau sans couche latente.
+
+\subsection{Matrices de dépendance}
+Les entrées comprennent 18 matrices de corrélation, calculées sur les returns résiduels après retrait du marché, et deux matrices annexes. La journée est décomposée en nuit (clôture à ouverture) et séance (ouverture à clôture), les annonces de résultats ayant lieu surtout hors séance. La contribution individuelle de chaque matrice n'a pas été mesurée.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{4.3cm}rYL{2.2cm}}
+\toprule
+Matrice & Nombre & Raison & Statut \\ \midrule
+5 ans, complète & 3 & Peu bruitée, lente & Jour conservé en version simplifiée ; nuit et séance $E_{1}$ \\
+5 ans, réduite aux 10 ou 30 premières composantes & 6 & Débruitage : les dernières composantes sont surtout du bruit & $E_{13}$ \\
+1 an, complète et réduite à 10 & 6 & Liens récents ; réduite davantage car plus bruitée & $E_{13}$ \\
+63 derniers jours & 1 & Liens très récents & $E_{13}$ \\
+Avant-dernière année & 1 & Dire si un lien dure ou vient d'apparaître & $E_{13}$ \\
+10\,\% de pires jours du marché & 1 & Les corrélations montent dans les baisses & $E_{14}$ \\ \midrule
+Annexe : corrélation des $|r|$ résiduels & 1 & \emph{Volatility co-movement} & $E_{14}$ \\
+Annexe : corrélation décalée d'un jour & 1 & Titre qui réagit avec retard à un autre & $E_{13}$ \\
+\bottomrule
+\end{tabularx}
+\caption{Matrices d'entrée. Plusieurs horizons coexistent parce qu'aucune fenêtre n'est la meilleure pour tous les liens ; le réseau apprend leur pondération.}
+\end{table}
+La \emph{volatility co-movement} est la corrélation des valeurs absolues $|r|$. Elle est élevée lorsque deux titres connaissent de grands mouvements aux mêmes dates, même de sens opposés, alors que la corrélation des returns peut être nulle.
+
+\subsection{Descripteurs par titre}\label{sec:descripteurs}
+Vingt-deux descripteurs issus de la littérature sur les anomalies permettent à l'attention de rapprocher des titres semblables lorsque leur corrélation est mal mesurée. Chacun est converti en rang entre les titres d'une date, de $-1$ à $1$ ; les returns quotidiens sont bornés à $\pm60\,\%$. Remplacés par une valeur neutre sans nouvel entraînement, ils font passer l'écart de NLL avec le modèle linéaire de $-19{,}0$ à $+4{,}0$ ($\times1\,000$ ; 17 dates, 2018--2026) : le réseau entraîné en dépend. Ce test n'établit pas qu'un réseau entraîné sans eux échouerait. Ces variables définies a priori ne sont pas reprises dans le modèle de référence \ret{$E_{15}$}.
+{\small
+\begin{longtable}{L{3.1cm}L{5.6cm}L{6.6cm}}
+\toprule Descripteur & Calcul & Raison, origine \\ \midrule\endhead
+Lien avec le marché & Corrélation avec le marché, 252 j & Bêta ; redondant avec un facteur de marché appris \\
+Lien les mauvais jours & Même somme, limitée aux jours où le marché baisse & \emph{Downside beta} : certains titres ne suivent le marché qu'à la baisse \\
+Réaction retardée & Corrélation du titre au jour $t$ avec le marché en $t-1$, 252 j & \emph{Price delay} (Hou et Moskowitz, 2005) : titres peu suivis \\ \midrule
+Variances & Moyenne de $r^2$ sur 5, 21, 63 et 252 j & Semaine, mois, trimestre, année \\
+Deux rapports & Variance 21 j / 252 j ; 252 j / 504 j & Tendance de la volatilité à court et à long terme ; redondants avec les variances \\
+Part de la nuit & Variance de nuit / (nuit + séance), 63 j & Titres sensibles aux nouvelles hors séance ou étrangères \\
+Amplitude du jour & Variance estimée par high, low, open (Garman et Klass, 1980) / variance des clôtures, 63 j & Rapport, \emph{pour un même titre}, entre agitation pendant la séance et variation d'une clôture à l'autre \\ \midrule
+Return 12--1 & Cumul 252 j, sans les 21 derniers & \emph{Momentum} (Jegadeesh et Titman, 1993), d'où ces périodes \\
+Returns 1 et 3 mois & Cumul 21 et 63 j & \emph{Short-term reversal}, tendance récente \\
+Return de l'année 2 & Cumul des séances $-504$ à $-252$ & \emph{Long-term reversal} \\
+Chute depuis le sommet & Cumul moins son maximum sur 252 j & Proche du \emph{52-week high} (George et Hwang, 2004) : titres en difficulté \\ \midrule
+Plus grand mouvement & $\max|r|$, 21 j & \emph{MAX} (Bali, Cakici et Whitelaw, 2011) \\
+Asymétrie & Skewness, 252 j & Harvey et Siddique (2000) \\
+Extrêmes & Moyenne de $|r|$ / écart-type, 252 j & Mesure inverse de la kurtosis \\
+Jours immobiles & Part de returns nuls, 252 j & Illiquidité (\emph{zero-return days}) \\ \midrule
+Dollars échangés & Médiane 63 j & Substitut de la taille. \\
+Prix & Cours affiché la veille & Titres à bas prix, plus spéculatifs \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Tâche et fonction de perte}
+Le réseau est entraîné à prévoir la corrélation des 63 séances suivantes, en minimisant~\eqref{eq:nll}. Le modèle de référence sépare au contraire l'apprentissage, qui représente la période observée, et l'évaluation, qui porte sur les séances suivantes. Les deux approches partagent la même vraisemblance : en intégrant $z_t$ dans~\eqref{eq:gen}, $x_t\sim\mathcal N(0,BB'+\Psi)$, dont la log-vraisemblance négative est~\eqref{eq:nll} avec $C=BB'+\Psi$. Le réseau l'applique aux séances futures, le VAE linéaire à celles de la fenêtre.
+
+La vraisemblance gaussienne est standard pour estimer une covariance (modèles DCC, \emph{graphical lasso}) et n'exige pas de corrélation observée comme cible. Sa limite est l'épaisseur des queues de distribution des returns. Une variante robuste, donnant le même poids à chaque séance, n'a pas apporté de gain confirmé. La volatilité est prévue séparément, par une moyenne pondérée des variances passées, qu'un réseau n'améliore pas. Les returns ne sont pas prévus, conformément à l'objectif du projet.
+
+\subsection{Entraînement}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{3.5cm}L{4.1cm}Y}
+\toprule
+Réglage & Valeur & Justification \\ \midrule
+Initialisation & Modèle linéaire, 500 pas & \emph{Warm start} : même réseau sans attention, simple pondération des 18 matrices \\
+Durée & 3\,000 pas & Meilleure que 1\,000 et 9\,000 pas, ce dernier cas montrant un surapprentissage \\
+Batch & 8 dates, 384 titres par date & Limite de mémoire ; chaque date est vue environ 23 fois \\
+Optimiseur & AdamW, dropout de 10\,\%, moyenne exponentielle des poids (0,998) & Valeurs usuelles, non comparées à d'autres \\
+Période & 1997--2017 & Début imposé par les données (1995) et 504 séances d'historique ; 2018--2026 réservée à l'évaluation, aux États-Unis et en Chine \\
+Entreprises cachées & Une sur cinq & Mesure de la généralisation à des titres jamais vus \\
+Dates & 1\,044, une toutes les 5 séances & Les cibles de 63 séances se recouvrent : environ 83 sont indépendantes ($1\,044\times5/63$) \\
+\bottomrule
+\end{tabularx}
+\caption{Entraînement du réseau d'attention.}
+\end{table}
+
+\subsection{Résultats}
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Modèle & M1 : NLL $\times1\,000$ moins linéaire & M2, marché retiré & M2, secteurs et styles retirés \\ \midrule
+PCA & $+18{,}5$ & 20,9\,\% & 1,7\,\% \\
+Linéaire & 0 & 20,8\,\% & 1,2\,\% \\
+Attention, 1\,000 pas & $-10{,}5$ & 22,6\,\% & 2,4\,\% \\
+Attention, 3\,000 pas & $-16{,}9$ & 24,0\,\% & 3,3\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Résultats du réseau d'attention et de ses concurrents. M1 : 500 titres, États-Unis, 2018--2021, modèles appris jusqu'en 2017. M2 : 1\,000 titres, 28 dates, 2010--2026, modèles appris jusqu'en 2009, 60 facteurs (30 pour la PCA, son meilleur nombre).}
+\end{table}
+
+\subsection{Version simplifiée}\label{sec:simplifie}
+La version simplifiée utilise une seule matrice d'entrée (corrélation sur 1\,260 séances, marché inclus), aucun descripteur, un \emph{embedding} de chaque titre tiré de sa série de returns standardisés, un seul bloc d'attention et une initialisation aléatoire. L'univers, les mesures et les modèles de comparaison sont ceux du modèle de référence. Un élément n'est réintroduit que s'il améliore M1 au seuil de la section~\ref{sec:decision}.
+
+%======================================================================
+\section{Pistes d'exploration}\label{sec:pistes}
+Les extensions suivantes sont évaluées une par une, après validation de la configuration de référence.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{L{0.8cm}L{4.6cm}Y}
+\toprule
+$E_n$ & Piste & Résultats disponibles \\ \midrule
+$E_{1}$ & Open, high, low ; nuit et séance & Utilisé par le réseau d'attention ; apport propre non mesuré \\
+$E_{2}$ & Chine, en test puis en entraînement & Le réseau d'attention se transfère en Chine \\
+$E_{3}$ & Europe, Japon (source payante) & Aucune donnée \\
+$E_{4}$ & 1\,000 ou 1\,500 titres & Plafond théorique plus élevé ; bruit accru \\
+$E_{5}$ & Volatilité EWMA ; bornage ; vraisemblance de Student & Non mesuré ; première extension prioritaire \\
+$E_{6}$ & Fenêtre de 504 ou 2\,520 séances ; pondération décroissante & 1\,260 meilleure pour la PCA \\
+$E_{7}$ & Retrait préalable du marché & Fait par le réseau d'attention \\
+$E_{8}$ & Mémoire des risques dormants & Trois formes évaluées sans gain, sur un critère moyen qui pénalise un risque endormi ; un critère propre aux périodes de réveil reste à définir \\
+$E_{9}$ & Volatilité prévue dans $\Sigma$ & $-4\,\%$ de volatilité pour le portefeuille le moins risqué \\
+$E_{10}$ & Dropout, weight decay, $\beta$-VAE & Coût KL déterminant dans les anciens VAE \\
+$E_{11}$ & Pénalité sur le risque spécifique & 70 titres effectifs au lieu de 22, Sharpe comparable \\
+$E_{12}$ & Poids appris \emph{end-to-end} & Pas de gain mesuré \\
+$E_{13}$ & Matrices multi-horizons, débruitées, décalées & Jamais isolées \\
+$E_{14}$ & Dépendance dans les baisses ; \emph{volatility co-movement} & Jamais isolée ; l'étape C y répond en partie \\
+$E_{15}$ & Descripteurs par titre & Nécessaires au réseau d'attention tel qu'entraîné \\
+$E_{16}$ & Données horaires & Meilleure mesure des corrélations sur 120 titres, 2020--2026 ; pas d'historique avant 2017 \\
+$E_{17}$ & Obligations, or, trésorerie & Étape ultérieure, après la carte des actions \\
+$E_{18}$ & Volume normalisé comme information du modèle & Section~\ref{sec:volume} ; apport non mesuré \\
+$E_{19}$ & Cours quotidiens des sociétés radiées (CRSP ou fournisseur commercial) & Seul remède au biais de survie avant 2014 ; accès payant \\
+\bottomrule
+\end{tabularx}
+\caption{Pistes d'exploration.}
+\end{table}
+
+\subsection{Normalisation et usages du volume (piste $E_{18}$)}\label{sec:volume}
+\paragraph{Motif du report.} Le volume est lié à l'ampleur des returns et non à leur signe : sa corrélation est de 0,40 avec $|r|$, contre 0,02 avec $r$. Ce lien est un fait établi (Clark, 1973 ; Karpoff, 1987). Or la carte décrit des co-mouvements signés. Ajouté comme seconde série à reconstruire, le volume occuperait une partie des facteurs : dans une PCA conjointe à 64 composantes, les returns ne portent que 50 à 64\,\% de la variance expliquée selon la date (2005--2026). Son apport n'est donc pas acquis, et il est évalué séparément.
+
+\paragraph{Définition.} Le montant échangé dépend de la taille de l'actif et de l'époque : il varie de $10^{6{,}9}$ à $10^{10{,}4}$ dollars par jour entre les 500 titres américains de 2026. Le volume normalisé mesure l'écart de l'activité du jour à l'activité habituelle du même actif :
 \begin{equation}
 v_{i,t}=\frac{\ln D_{i,t}-m_{i,t}}{u_{i,t}},\qquad
 m_{i,t}=\frac1{63}\sum_{h=1}^{63}\ln D_{i,t-h},\qquad
 u_{i,t}^2=\frac1{63}\sum_{h=1}^{63}\left(\ln D_{i,t-h}-m_{i,t}\right)^2 .\label{eq:vol}
 \end{equation}
-La valeur $v_{i,t}=2$ signifie que l'activité dépasse de deux écarts-types son niveau du trimestre écoulé. La mesure est sans unité : elle est inchangée lorsque $D_{i,t}$ est multiplié par une constante, donc indépendante de la taille de l'actif et de l'unité de compte. Elle n'utilise que des données connues à la clôture de $t$. Elle est centrée sur la fenêtre avant d'entrer dans le modèle.
+La valeur $v_{i,t}=2$ signifie que l'activité dépasse de deux écarts-types son niveau du trimestre écoulé. La mesure est sans unité : elle est inchangée lorsque $D_{i,t}$ est multiplié par une constante, donc indépendante de la taille de l'actif et de l'unité de compte. Elle n'utilise que des données connues à la clôture de $t$.
 
 \begin{figure}[H]\centering\includegraphics[width=.95\textwidth]{volume.pdf}\caption{Montant échangé (échelle logarithmique) et volume normalisé d'Apple (AAPL) et de Coca-Cola (KO), 1\,260 séances jusqu'en décembre 2026.}\end{figure}
 
@@ -300,361 +735,28 @@ Cryptomonnaies & 19 & 5,6 -- 9,0 & 1,18 & 3,8 & 0,44 \\
 \caption{Volume normalisé~\eqref{eq:vol} par classe d'actifs, 1\,260 dernières séances de chaque classe ; actifs à historique complet, médianes ; pour le montant quotidien médian, étendue entre actifs. Les montants chinois sont en monnaie locale.}\label{tab:volclass}
 \end{table}
 
-\paragraph{Contenu informatif.} Le volume est lié à l'ampleur des rendements et non à leur signe : la corrélation avec $r$ est de 0,02, contre 0,40 avec $|r|$. Ce lien est un fait établi (Clark, 1973 ; Karpoff, 1987). Un facteur linéaire commun aux rendements signés et aux volumes ne peut donc capter qu'une part limitée de cette relation ; un décodeur non linéaire est nécessaire pour l'exploiter pleinement (section~\ref{sec:limite}).
-
-\subsection{Longueur de la fenêtre}
-\vz{} À chaque date, la carte est estimée sur les $W=1\,260$ dernières séances, soit cinq ans. Une fenêtre plus courte accroît le bruit d'estimation : à 504 séances, $N/W\approx1$. Pour une PCA à 40 facteurs, 1\,260 séances est la meilleure de neuf configurations évaluées sur 2010--2013. Une fenêtre plus longue suppose des expositions stables et élimine davantage de titres. En contrepartie, un risque resté inactif pendant cinq ans n'est plus représenté : la crise de 2008 quitte la fenêtre en 2013 \ret{E8}. Les longueurs de 504 et 2\,520 séances sont des variantes \ret{E6}. \ouv{} O2.
-
-\subsection{Traitement du facteur de marché}
-\vz{} Le marché n'est ni calculé ni retiré des rendements : il constitue un facteur commun que le modèle doit identifier. Il est dominant, la première composante principale portant 22 à 42\,\% de la variance standardisée des 500 titres selon la date. Son retrait préalable est une variante \ret{E7}. L'évaluation présente les résultats avec et sans marché, car tous les modèles expliquent ce premier facteur.
-
-Pour l'évaluation des portefeuilles, le marché est la moyenne des actions pondérée par la capitalisation (série \emph{Mkt} de K.~French). La moyenne équipondérée des 500 titres les plus échangés en est proche, avec une corrélation quotidienne de 0,972 sur 1998--2026.
-
-%======================================================================
-\section{Modèle de référence : VAE cross-sectionnel}\label{sec:vae}
-\subsection{Travaux antérieurs du projet}\label{sec:passe}
-Cinq formes de VAE ont été évaluées dans le projet (tableau~\ref{tab:vaes}). Aucune ne reçoit les rendements bruts de tous les titres pour reconstruire la période observée. Deux limites les distinguent du modèle de référence. Un encodeur appliqué séparément à chaque titre ne voit pas quels titres varient les mêmes jours, ce qui est la définition même d'un risque commun. Et lorsque la variable latente est l'exposition de chaque titre, le terme KL porte sur $N\times K$ quantités, pour un gain de reconstruction limité à un trimestre : les facteurs s'éteignent (\emph{posterior collapse}).
-
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{L{2.9cm}L{3.4cm}L{3.1cm}Y}
-\toprule
-Modèle & Entrée & Tâche & Résultat \\ \midrule
-VAE par titre & Fenêtre de 504 jours d'\emph{un} titre & Reconstruire la fenêtre & Essais non exploitables, non retenus comme résultat \\
-Forecast VAE & Rendements d'\emph{un} titre et 10 composantes PCA & Loi jointe des 63 jours suivants & Corrélations prévues identiques à 0,998 à celles de la PCA (500 titres, 2014--2015) \\
-Cross VAE, 20 facteurs & 9 matrices de corrélation et 16 rangs, \emph{tous} les titres & Corrélations des 63 jours suivants & Erreur 0,159, contre 0,174 pour le linéaire et 0,237 pour la PCA (2016--2021, $t=-3{,}1$) ; aucun gain en portefeuille ; le même réseau sans variable latente fait aussi bien \\
-VAE à 64 facteurs sur le réseau d'attention & 18 matrices et 22 descripteurs & Vraisemblance des 63 jours suivants & Avec $\beta=1$, 2 facteurs sur 64 survivent ; dernier du classement \\
-VAE des rendements quotidiens des facteurs & Idem & Idem, loi de Student & Proche du modèle linéaire \\ \midrule
-\textbf{Modèle de référence} & \textbf{Rendements et volumes de tous les titres, jour par jour} & \textbf{Reconstruire la période} & \textbf{À évaluer} \\
-\bottomrule
-\end{tabularx}
-\caption{VAE évalués antérieurement dans le projet et modèle de référence.}\label{tab:vaes}
-\end{table}
-
-Dans le modèle de référence, la variable latente est la réalisation des $K$ facteurs à chaque séance : $K$ quantités reconstruisent $2N=1\,000$ valeurs. Le gain de reconstruction par facteur est grand devant son coût, et l'extinction des facteurs est moins probable.
-
-\subsection{Modèle génératif}
-Une observation est une séance $t$, décrite par $x_t\in\R^N$ et $v_t\in\R^N$ avec $N=500$. Une fenêtre contient $W=1\,260$ observations.
-\begin{equation}
-z_t\sim\mathcal N(0,I_K),\qquad x_t\mid z_t\sim\mathcal N(Bz_t,\Psi),\qquad v_t\mid z_t\sim\mathcal N(Gz_t,\Phi),\label{eq:gen}
-\end{equation}
-avec $\Psi$ et $\Phi$ diagonales. La matrice $B$ est la carte recherchée : une ligne par titre, une colonne par facteur, à valeurs continues et signées. Le vecteur $z_t$ indique l'intensité de chaque facteur à la séance $t$, et $\psi_i$ la part de variance propre à l'entreprise. La matrice $G$ décrit la réaction des volumes aux mêmes facteurs. Le modèle représente la période observée ; il ne prévoit pas.
-
-\paragraph{Rôle du volume.} Les volumes sont à la fois lus par l'encodeur et reconstruits par le décodeur. La reconstruction est nécessaire : si le décodeur ne produisait que les rendements, la loi a posteriori optimale $p(z_t\mid x_t)$ ne dépendrait que de $x_t$, et le volume serait sans effet à l'optimum. En contrepartie, une partie des facteurs décrit la seule activité. Dans une PCA conjointe à 64 composantes, les rendements portent 50 à 64\,\% de la variance expliquée selon la date (2005--2026), les volumes le reste. L'apport du volume est donc mesuré par comparaison au même modèle sans volume (section~\ref{sec:decision}).
-
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{vae.pdf}\caption{Architecture de référence. 354\,152 paramètres : 289\,152 dans l'encodeur, 64\,000 dans $B$ et $G$, 1\,000 variances spécifiques, pour 1\,260\,000 valeurs observées par fenêtre.}\label{fig:vae}\end{figure}
-
-\subsection{Encodeur et fonction de perte}
-L'encodeur est un perceptron à une couche cachée. Il donne la loi approchée $q_\phi(z_t\mid x_t,v_t)=\mathcal N(\mu_t,\diag(\eta_t^2))$, échantillonnée par \emph{reparameterization trick}. La perte est l'opposé de l'ELBO (Kingma et Welling, 2014) :
-\begin{equation}
-\mathcal L=\frac1W\sum_t\Big[\underbrace{-\ln p(x_t\mid z_t)}_{\text{rendements}}\;\underbrace{-\ln p(v_t\mid z_t)}_{\text{volumes}}\;+\;\beta\,\underbrace{\tfrac12\textstyle\sum_{k}\left(\mu_{t,k}^2+\eta_{t,k}^2-1-\ln \eta_{t,k}^2\right)}_{\KL(q_\phi\,\|\,\mathcal N(0,I))}\Big],\qquad\beta=1,\label{eq:elbo}
-\end{equation}
-\begin{equation}
--\ln p(x_t\mid z_t)=\sum_{i=1}^{N}\left[\frac{(x_{i,t}-B_{i\cdot}z_t)^2}{2\psi_i}+\frac12\ln(2\pi\psi_i)\right],
-\end{equation}
-et de même pour $v_t$ avec $G$ et $\Phi$. Les variances spécifiques sont apprises : elles pondèrent chaque série selon la part qui en est explicable, sans réglage manuel de l'importance relative des rendements et des volumes. Le terme KL pénalise l'information transmise ; un facteur sans utilité pour la reconstruction voit son KL tendre vers zéro.
-
-\subsection{Équivalence avec la factor analysis et étapes du modèle}\label{sec:limite}
-Avec un décodeur linéaire, le modèle~\eqref{eq:gen} est une \emph{factor analysis} des $2N$ séries ; si toutes les variances spécifiques sont égales, il se réduit à la PCA probabiliste (Tipping et Bishop, 1999). En notant $y_t=(x_t,v_t)$ et $\theta$ les paramètres du décodeur, l'ELBO minorant la log-vraisemblance,
-\begin{equation}\text{ELBO}(\theta,\phi)\;\le\;\ln p_\theta(y)\;\le\;\max_{\theta}\ln p_\theta(y),\end{equation}
-où le dernier terme est la vraisemblance d'une factor analysis. Sur la fenêtre d'estimation, un VAE à décodeur linéaire ne peut donc pas dépasser une factor analysis, quelle que soit la profondeur de son encodeur (voir aussi Lucas et al., 2019). Un gain ne peut provenir que d'un décodeur non linéaire ou d'un apprentissage partagé entre les dates. Le modèle est donc construit en quatre étapes (tableau~\ref{tab:echelle}). \ouv{} O3.
-
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{L{1.0cm}L{4.4cm}YL{3.4cm}}
-\toprule
-Étape & Modèle & Question & Résultat attendu \\ \midrule
-A & Encodeur et décodeur linéaires & L'implémentation est-elle correcte ? & Égal à la factor analysis \\
-B & Encodeur MLP, décodeur linéaire (figure~\ref{fig:vae}) & L'encodeur non linéaire modifie-t-il la carte ? & Au mieux égal, sur la fenêtre \\
-C & Encodeur et décodeur MLP & Existe-t-il des risques non linéaires, tels qu'un lien présent dans les seules fortes baisses, ou entre volume et ampleur des mouvements ? & Incertain \\
-D & Encodeur partagé entre titres et dates, qui lit la fenêtre entière et produit $B$ & Une carte apprise sur vingt-cinq ans est-elle meilleure qu'une carte réestimée à chaque date ? & Potentiel le plus élevé ; spécification après l'étape C \\
-\bottomrule
-\end{tabularx}
-\caption{Étapes du modèle. À l'étape C, la carte est locale, $B(z)=\partial\hat x/\partial z$, moyennée sur les séances de la fenêtre, et la covariance est obtenue par simulation de $z\sim\mathcal N(0,I)$.}\label{tab:echelle}
-\end{table}
-
-\subsection{Nombre de facteurs}\label{sec:k}
-\vz{} Le nombre $K=64$ est un plafond fixé a priori. Pour 500 titres et 1\,260 séances, 12 à 18 valeurs propres de la corrélation des rendements dépassent la borne de Marchenko-Pastur, maximum attendu pour un bruit pur (figure~\ref{fig:spectre}). Le plafond laisse donc une marge pour les facteurs faibles et pour ceux des volumes.
-
-\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{spectrum.pdf}\caption{Valeurs propres de la matrice de corrélation des rendements, 500 titres, 1\,260 séances. 64 composantes portent 60 à 73\,\% de la variance, 10 composantes 39 à 57\,\%, la première 22 à 42\,\%.}\label{fig:spectre}\end{figure}
-
-Le nombre de facteurs actifs d'un VAE n'est pas un estimateur fiable du nombre de risques. À l'optimum d'une PCA probabiliste, un facteur reste actif si sa valeur propre dépasse la moyenne des valeurs propres écartées ; celles-ci étant classées par ordre décroissant, la condition est toujours remplie, y compris pour du bruit. Ce nombre est donc interprété comme un majorant. La valeur de $K$ est choisie dans $\{16,32,64,128\}$ selon la vraisemblance de séances cachées (section~\ref{sec:entrainement}), sur 2000--2009, puis fixée.
-
-\subsection{Sorties}\label{sec:sorties}
+\paragraph{Formes à évaluer.} Quatre usages exploitent le lien avec l'ampleur plutôt que le niveau du volume ; ils sont évalués dans cet ordre.
 \begin{enumerate}
-\item \textbf{Carte $B$} ($500\times64$). La vraisemblance est invariante par rotation : $BQ$ et $B$ donnent la même covariance pour toute matrice orthogonale $Q$. Les axes retenus sont les axes principaux de $BB'$, ordonnés par force $\|B_{\cdot k}\|^2$. Une rotation varimax est utilisée pour la seule interprétation.
-\item \textbf{Facteurs significatifs} $\mathcal K=\{k:\|B_{\cdot k}\|^2\ge1\}$, soit ceux qui expliquent au moins la variance d'un titre (critère de Kaiser). Les directions qui ne décrivent que les volumes ont une force presque nulle dans $B$ et sont ainsi écartées.
-\item \textbf{Séries $z_t$}, dans les mêmes axes.
-\item \textbf{Covariance des rendements}, qui réunit corrélations et volatilités :
-\begin{equation}\Sigma=S\,(BB'+\Psi)\,S,\qquad S=\diag(s_1,\dots,s_N).\label{eq:cov}\end{equation}
+\item \textbf{Conditionnement de la variance des facteurs.} Le volume n'est pas reconstruit ; il module l'intensité attendue des facteurs, $z_t\sim\mathcal N(0,\diag(\exp(a+A\,g_t)))$, où $g_t$ résume les volumes normalisés de la séance. Une séance agitée est alors distinguée d'une séance calme, et la carte est moins dominée par les crises.
+\item \textbf{Interaction signée}, $v_{i,t}\,x_{i,t}$ : l'hypothèse est qu'un mouvement accompagné d'une forte activité est moins souvent du bruit. Cette série est signée, donc compatible avec un décodeur linéaire.
+\item \textbf{Activité anormale commune.} La part de $v_{i,t}$ commune à toutes les actions est retirée ; une hausse d'activité partagée par un groupe de titres peut signaler l'apparition d'un risque avant qu'il ne soit visible dans les corrélations.
+\item \textbf{Reconstruction conjointe}, $v_t\mid z_t\sim\mathcal N(Gz_t,\Phi)$. La reconstruction est nécessaire dans ce cas : si le décodeur ne produisait que les returns, la loi a posteriori $p(z_t\mid x_t)$ ne dépendrait que de $x_t$ et le volume serait sans effet à l'optimum.
 \end{enumerate}
-Les volatilités et les corrélations sont estimées séparément car leurs dynamiques diffèrent : la volatilité varie en quelques semaines, la corrélation en quelques trimestres. Remplacer $S$ par une prévision de volatilité est une extension \ret{E9}.
-
-%======================================================================
-\section{Entraînement}\label{sec:entrainement}
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{L{3.4cm}L{4.0cm}Y}
-\toprule
-Réglage & Valeur \vz{} & Justification \\ \midrule
-Fréquence & Un modèle par date, toutes les 63 séances & Le décodeur a une ligne par titre : il est propre à un univers et à une fenêtre \\
-Initialisation & Aléatoire & Standard \\
-Optimiseur & Adam, pas de $10^{-3}$ & Valeur usuelle, non optimisée \\
-Batch & 64 séances & Valeur usuelle, non optimisée \\
-Arrêt & \emph{Early stopping}, patience de 20 époques, 500 au plus & Limite le surapprentissage, observé sur le réseau d'attention au-delà de 3\,000 pas \\
-Séances cachées & 10\,\% de la fenêtre, par blocs de 21 séances contiguës & Réduit la dépendance entre séances voisines \\
-Régularisation & Aucune autre que le terme KL & Configuration minimale \ret{E10} \\
-Graines aléatoires & 3 & Mesure de la variabilité ; le modèle évalué est celui de la première graine, sans moyenne de modèles \\
-\bottomrule
-\end{tabularx}
-\caption{Protocole d'entraînement.}
-\end{table}
-La première date d'estimation se situe au printemps 2000, après 1\,323 séances d'historique. Les réglages sont choisis sur 2000--2009, soit environ 39 dates, et les modèles jugés sur 2010--2026, soit environ 66 dates. À chaque date, seules les données antérieures sont utilisées. La période 2010--2026 a déjà servi à évaluer d'autres modèles du projet et n'est donc pas vierge ; seules les données postérieures à décembre 2026 le sont.
-
-%======================================================================
-\section{Évaluation de la carte}\label{sec:eval}
-Les véritables facteurs de risque ne sont pas observables, et aucune distance à la vérité ne peut être calculée sur données réelles. La carte est évaluée par trois mesures indirectes, calculées pour tous les modèles aux mêmes dates et sur les mêmes titres, et complétées par un contrôle sur données synthétiques.
-
-\subsection{Modèles de comparaison}
-\begin{itemize}
-\item \textbf{PCA}, avec les mêmes $K$, fenêtre et entrées.
-\item \textbf{Factor analysis}, estimée par maximum de vraisemblance, avec et sans volumes. C'est l'équivalent linéaire exact du VAE et le concurrent décisif : un gain obtenu sur la PCA mais non sur la factor analysis proviendrait des variances spécifiques, et non du réseau de neurones.
-\item \textbf{Réseau d'attention} et son équivalent linéaire (section~\ref{sec:attention}), à titre indicatif : ils apprennent sur plusieurs décennies et résolvent une tâche différente.
-\end{itemize}
-
-\subsection{M1 : vraisemblance hors échantillon}
-M1 est le critère principal. Il mesure si la carte estimée à la date $k$ décrit les co-mouvements des 63 séances suivantes. Soit $C$ la matrice de corrélation déduite de~\eqref{eq:cov} et $y_t$ les rendements futurs, standardisés par la volatilité réalisée de chaque titre, identique pour tous les modèles :
-\begin{equation}
-\mathrm{NLL}(C)=\frac{1}{2N}\Big[\ln\det C+\frac1{63}\sum_{t=k}^{k+62}y_t'\,C^{-1}y_t\Big].\label{eq:nll}
-\end{equation}
-Il s'agit de la log-vraisemblance négative d'une loi normale de corrélation $C$, par titre et par séance, à une constante près. Le terme $y_t'C^{-1}y_t$ est élevé lorsque deux titres estimés liés divergent, ou lorsque deux titres estimés indépendants varient ensemble ; le terme $\ln\det C$ pénalise les matrices trop diffuses. Le critère est une \emph{proper scoring rule} : en espérance, il est minimal pour la vraie matrice. Seules les différences entre modèles sont interprétables. M1 ne porte que sur les rendements, y compris pour les modèles qui lisent les volumes.
-
-\subsection{M2 : variance expliquée sur d'autres entreprises}
-M2 mesure si les facteurs sont effectivement communs. Les 500 titres sont séparés au hasard en deux moitiés $\mathcal A$ et $\mathcal B$. Pour chacune des 126 séances suivantes, les facteurs sont déduits des seuls titres de $\mathcal A$ par régression ridge, $\hat f_t=(B_{\mathcal A}'B_{\mathcal A}+\lambda I)^{-1}B_{\mathcal A}'x_{\mathcal A,t}$, puis servent à prédire les rendements de $\mathcal B$ à la même séance :
-\begin{equation}R^2_{\mathcal B}=1-\frac{\sum_t\|x_{\mathcal B,t}-B_{\mathcal B}\hat f_t\|^2}{\sum_t\|x_{\mathcal B,t}\|^2}.\end{equation}
-La mesure est donnée avec et sans le facteur de marché. Le contrôle consiste à permuter les noms des titres, ce qui doit ramener la valeur à zéro. M2 ne dépend pas du choix des axes.
-
-\subsection{M3 : stabilité}
-M3 mesure si les mêmes facteurs sont retrouvés avec une autre graine aléatoire, puis à la date suivante. Les colonnes de deux cartes sont appariées et comparées par le \emph{congruence coefficient} de Tucker, $\langle b,b'\rangle/(\|b\|\,\|b'\|)$. Un facteur est dit stable au-dessus de 0,85, seuil usuel.
-
-\subsection{Contrôle sur données synthétiques}
-Des séries sont simulées selon~\eqref{eq:gen} avec 20 facteurs connus. L'étape A doit y retrouver la solution de la factor analysis. Le nombre de facteurs significatifs estimé est comparé à 20.
-
-\subsection{Tests statistiques et règle de décision}\label{sec:decision}
-Les modèles sont comparés sur 66 dates sans recouvrement, par le $t$ de Student des différences appariées, avec correction de Newey-West. Le seuil est fixé à $|t|>3$ en raison du nombre élevé d'essais déjà menés dans le projet.
-\begin{itemize}
-\item \textbf{VAE retenu} si l'étape C ou D dépasse la factor analysis sur M1 avec $|t|>3$, dans le même sens sur 2010--2017 et 2018--2026, sans être inférieure sur M2 et M3.
-\item \textbf{VAE rejeté} si aucune des deux étapes n'y parvient après exploration de $K$, de $W$, de la vraisemblance de Student et de la volatilité EWMA. Le réseau d'attention simplifié (section~\ref{sec:simplifie}) devient alors le modèle de référence. \ouv{} O4.
-\item \textbf{Volume conservé} si le modèle avec volume dépasse le même modèle sans volume sur M1, au même seuil. À défaut, la version sans volume, plus simple, est retenue.
-\end{itemize}
-
-%======================================================================
-\section{Construction du portefeuille}\label{sec:portefeuille}
-\subsection{Critère d'optimisation}
-Le portefeuille associe une variance totale faible et des contributions égales des facteurs, marché compris. Avec $b(w)=B'Sw$ les expositions du portefeuille et $\mathcal K$ les facteurs significatifs (section~\ref{sec:sorties}) :
-\begin{equation}
-q_k=\frac{b_k(w)^2}{\sum_{j\in\mathcal K}b_j(w)^2},\qquad
-\min_w\;\ln\!\left(w'\Sigma w\right)+\alpha\sum_{k\in\mathcal K}q_k\ln q_k,\qquad w_i\ge0,\;\sum_i w_i=1,\;w_i\le5\,\%.\label{eq:pf}
-\end{equation}
-Le second terme est l'opposé de l'entropie des contributions, minimal lorsqu'elles sont égales. \vz{} $\alpha=1$ ; la valeur $\alpha=0$ donne le portefeuille de variance minimale et sert de contrôle. Le problème n'est pas convexe ; il est résolu par descente de gradient (Adam, 300 itérations) sur des poids paramétrés par softmax, à graine fixée.
-
-\subsection{Diversification à l'intérieur des facteurs}
-Sans contrainte par titre, l'égalisation des contributions concentre le capital : chaque facteur n'est porté que par quelques entreprises. Le tableau~\ref{tab:conc} compare deux remèdes, un plafond par titre et une pénalité $0{,}5\ln\sum_i w_i^2\psi_i s_i^2$ sur le risque spécifique.
-\begin{table}[H]\centering\small\begin{tabular}{lrrrr}\toprule
- & Titres effectifs & Dix plus grands poids & Volatilité spécifique & Sharpe \\ \midrule
-Sans plafond ni pénalité & 7 & 94\,\% & 4,7\,\% & 0,54 \\
-Plafond de 5\,\% & 22 & 50\,\% & 2,8\,\% & 0,78 \\
-Plafond et pénalité & 70 & 26\,\% & 1,5\,\% & 0,75 \\ \bottomrule\end{tabular}
-\caption{Concentration selon la contrainte. Carte du réseau d'attention, 30 facteurs, 500 titres, 2010--2026, après coûts.}\label{tab:conc}\end{table}
-\vz{} Le plafond seul est retenu, pour sa simplicité et à Sharpe comparable ; la pénalité, qui donne un portefeuille plus diversifié, est reportée \ret{E11}. \ouv{} O5.
-
-\subsection{Séparation de la carte et de l'allocation}
-Les poids pourraient être appris directement par le réseau (\emph{end-to-end}). Cette approche, évaluée avec le réseau d'attention, donne un ratio de Sharpe de 0,74 contre 0,71 pour une carte suivie de l'optimisation (intervalle de la différence : $-0{,}06$ à $+0{,}12$), avec des pertes plus fortes dans les baisses. La séparation est retenue pour deux raisons : l'historique n'offre qu'environ 120 trimestres pour apprendre une politique d'allocation, contre 630\,000 rendements par fenêtre pour estimer une carte ; et chaque composante peut être évaluée isolément. L'apprentissage conjoint est reporté \ret{E12}.
-
-\subsection{Apport propre de l'équilibrage}
-Avec le réseau d'attention, à part de marché égale, l'égalisation entre facteurs latents ne modifie pas le ratio de Sharpe de façon mesurable (0,76 dans les deux cas, 2010--2026). Le contrôle $\alpha=0$ est donc systématique : il isole l'effet de l'équilibrage de celui de la faible variance.
-
-%======================================================================
-\section{Simulation}\label{sec:simulation}
-\subsection{Déroulement}
-\begin{enumerate}
-\item \textbf{Décision.} Les poids sont calculés à partir des clôtures jusqu'à la séance $k-1$ incluse.
-\item \textbf{Exécution.} Les ordres sont exécutés à la clôture de la séance $k$, soit une séance plus tard. Un titre sans cotation ce jour-là n'est pas acheté.
-\item \textbf{Détention.} Le premier rendement perçu est celui de la séance $k+1$. Les poids évoluent avec les cours, sans rééquilibrage intermédiaire.
-\item \textbf{Renouvellement} \vz{}. Une nouvelle décision est prise toutes les 63 séances ; seul l'écart entre positions détenues et visées est négocié. La sensibilité à la date de départ est mesurée par trois simulations décalées de 21 séances.
-\item \textbf{Radiation.} Un titre qui cesse de coter est liquidé à son dernier cours et le produit placé en trésorerie. S'il était en difficulté (cours inférieur à 5\,\$ et perte supérieure à 50\,\% en six mois), une perte supplémentaire de 30\,\% est appliquée (\emph{delisting return}, Shumway, 1997).
-\item \textbf{Trésorerie.} Elle est rémunérée au taux des bons du Trésor américain.
-\end{enumerate}
-
-\subsection{Coûts de transaction}\label{sec:couts}
-Le coût est proportionnel au montant négocié et couvre le demi-\emph{bid-ask spread} et le \emph{slippage} :
-\begin{equation}
-c_i=\min\Big\{1{,}5\,\%,\;\max\Big[0{,}35\,\%\Big(\frac{\widetilde D_i}{2\,\text{M\$}}\Big)^{-0{,}6},\;\frac{0{,}005\,\$}{P_i},\;0{,}02\,\%\Big]\Big\},
-\end{equation}
-où $\widetilde D_i$ est le montant échangé médian sur 63 séances et $P_i$ le cours affiché. Le deuxième terme correspond à un demi-\emph{tick}.
-\begin{figure}[H]\centering\includegraphics[width=.8\textwidth]{costs.pdf}\caption{Coût d'un ordre selon la liquidité et le cours. Il est de quelques points de base pour l'univers de référence.}\end{figure}
-Cette fonction est une hypothèse d'ordre de grandeur, non calibrée sur des exécutions réelles. L'impact des ordres importants, les impôts et les frais fixes ne sont pas comptés. Les résultats sont aussi présentés avec des coûts doublés.
-
-\subsection{Critères d'évaluation du portefeuille}
-Le portefeuille est comparé à l'équipondération des 500 titres, au critère~\eqref{eq:pf} avec $\alpha=0$, au même critère appliqué aux cartes d'une PCA et d'une factor analysis, et au S\&P 500 (ETF SPY).
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{L{3.4cm}YL{4.6cm}}
-\toprule
-Critère & Définition & Interprétation \\ \midrule
-Volatilité annualisée & $\sqrt{252}$ fois l'écart-type des rendements quotidiens & Critère principal, directement lié à la qualité de la carte \\
-Maximum drawdown & Plus forte perte depuis un sommet ; perte dans les baisses de 2008, 2020 et 2022 & Risque extrême \\
-Ratio de Sharpe & Rendement moyen au-delà des bons du Trésor, divisé par sa volatilité & Objectif final ; intervalle à 95\,\% par \emph{block bootstrap}. Séparer deux portefeuilles distants de 0,1 demande plusieurs décennies \\
-Équilibre réalisé & $\exp(-\sum_k q_k\ln q_k)$, à la construction puis sur les 63 séances suivantes & Nombre effectif de facteurs \\
-Régularité & Rendement moyen des trimestres où le S\&P 500 perd plus de 5\,\%, à volatilité égale & Dépendance à l'état du marché \\
-Praticabilité & Nombre de titres, poids maximal, \emph{turnover}, coûts annuels & Faisabilité \\
-\bottomrule
-\end{tabularx}
-\caption{Critères d'évaluation du portefeuille.}
-\end{table}
-
-%======================================================================
-\section{Architecture alternative : réseau d'attention}\label{sec:attention}
-\exi{} Cette architecture est implémentée et évaluée. Elle devient le modèle de référence, sous sa forme simplifiée, si le VAE est rejeté (section~\ref{sec:decision}).
-
-\subsection{Architecture}
-\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{attention.pdf}\caption{Réseau d'attention entre titres, 22\,942 paramètres ; $n$ est le nombre de titres d'une date. Le même réseau s'applique à toutes les dates et à tout nombre de titres.}\label{fig:att}\end{figure}
-
-\begin{enumerate}
-\item \textbf{Embedding.} Chaque titre est un \emph{token}. Ses 22 descripteurs sont transformés par un MLP en un vecteur $h_i\in\R^{32}$. Tous les titres d'une date sont traités conjointement.
-\item \textbf{Attention.} Chaque titre reçoit une moyenne pondérée des représentations des autres. Les poids dépendent de la similarité des vecteurs $h$ (Vaswani et al., 2017) et d'un biais appris, fonction des 20 mesures de dépendance passée de la paire, comme dans les transformers sur graphes (Ying et al., 2021).
-\item \textbf{Lissage.} Quatre matrices d'attention $A_h$ transforment la corrélation résiduelle sur cinq ans $K_{5ans}$ en $A_hK_{5ans}A_h'$. La corrélation mesurée entre deux titres est bruitée ; sa moyenne sur des titres semblables l'est moins. Cette opération est propre au projet. Elle reçoit 74\,\% du poids du mélange final.
-\item \textbf{Mélange.} Les 18 matrices calculées, les 4 matrices lissées, une matrice de similarité et l'identité sont combinées avec des poids positifs de somme 1, ce qui garantit une matrice de corrélation valide.
-\item \textbf{Couche latente.} Les 64 premiers vecteurs propres du mélange $R$ sont conservés, avec une force apprise, ainsi qu'une fraction apprise du résidu.
-\item \textbf{Marché.} Le facteur de marché, retiré des entrées, est réintroduit par $\beta\beta'$.
-\end{enumerate}
-
-\subsection{Couche latente et relation avec la PCA}
-Une PCA décompose la corrélation empirique, $V\Lambda V'$, et conserve les $K$ premiers vecteurs propres. Le réseau applique la même décomposition à la corrélation corrigée $R$ et remplace chaque valeur propre $\lambda_k$ par une fonction apprise $g_\theta(\lambda_k)$. Les facteurs ne sont donc pas appris directement : la perte ne porte que sur la matrice $C$. C'est la principale différence avec le VAE, dont les facteurs sont des paramètres du décodeur.
-
-Le nombre de 64 facteurs est fixé a priori. À entraînement égal, 16 facteurs dégradent nettement les résultats ; 250 facteurs, ou 64 facteurs et le résidu, sont équivalents à un réseau sans couche latente.
-
-\subsection{Matrices de dépendance}
-Les entrées comprennent 18 matrices de corrélation, calculées sur les rendements résiduels après retrait du marché, et deux matrices annexes. La journée est décomposée en nuit (clôture à ouverture) et séance (ouverture à clôture), les annonces de résultats ayant lieu surtout hors séance. La contribution individuelle de chaque matrice n'a pas été mesurée.
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{L{4.3cm}rYL{2.2cm}}
-\toprule
-Matrice & Nombre & Raison & Statut \\ \midrule
-5 ans, complète & 3 & Peu bruitée, lente & Jour conservé en version simplifiée ; nuit et séance E1 \\
-5 ans, réduite aux 10 ou 30 premières composantes & 6 & Débruitage : les dernières composantes sont surtout du bruit & E13 \\
-1 an, complète et réduite à 10 & 6 & Liens récents ; réduite davantage car plus bruitée & E13 \\
-63 derniers jours & 1 & Liens très récents & E13 \\
-Avant-dernière année & 1 & Dire si un lien dure ou vient d'apparaître & E13 \\
-10\,\% de pires jours du marché & 1 & Les corrélations montent dans les baisses & E14 \\ \midrule
-Annexe : corrélation des $|r|$ résiduels & 1 & \emph{Volatility co-movement} & E14 \\
-Annexe : corrélation décalée d'un jour & 1 & Titre qui réagit avec retard à un autre & E13 \\
-\bottomrule
-\end{tabularx}
-\caption{Matrices d'entrée. Plusieurs horizons coexistent parce qu'aucune fenêtre n'est la meilleure pour tous les liens ; le réseau apprend leur pondération.}
-\end{table}
-La \emph{volatility co-movement} est la corrélation des valeurs absolues $|r|$. Elle est élevée lorsque deux titres connaissent de grands mouvements aux mêmes dates, même de sens opposés, alors que la corrélation des rendements peut être nulle.
-
-\subsection{Descripteurs par titre}\label{sec:descripteurs}
-Vingt-deux descripteurs issus de la littérature sur les anomalies permettent à l'attention de rapprocher des titres semblables lorsque leur corrélation est mal mesurée. Chacun est converti en rang entre les titres d'une date, de $-1$ à $1$ ; les rendements quotidiens sont bornés à $\pm60\,\%$. Remplacés par une valeur neutre sans nouvel entraînement, ils font passer l'écart de NLL avec le modèle linéaire de $-19{,}0$ à $+4{,}0$ ($\times1\,000$ ; 17 dates, 2018--2026) : le réseau entraîné en dépend. Ce test n'établit pas qu'un réseau entraîné sans eux échouerait. Ces variables définies a priori ne sont pas reprises dans le modèle de référence \ret{E15}.
-{\small
-\begin{longtable}{L{3.1cm}L{5.6cm}L{6.6cm}}
-\toprule Descripteur & Calcul & Raison, origine \\ \midrule\endhead
-Lien avec le marché & Corrélation avec le marché, 252 j & Bêta ; redondant avec un facteur de marché appris \\
-Lien les mauvais jours & Même somme, limitée aux jours où le marché baisse & \emph{Downside beta} : certains titres ne suivent le marché qu'à la baisse \\
-Réaction retardée & Corrélation du titre au jour $t$ avec le marché en $t-1$, 252 j & \emph{Price delay} (Hou et Moskowitz, 2005) : titres peu suivis \\ \midrule
-Variances & Moyenne de $r^2$ sur 5, 21, 63 et 252 j & Semaine, mois, trimestre, année \\
-Deux rapports & Variance 21 j / 252 j ; 252 j / 504 j & Tendance de la volatilité à court et à long terme ; redondants avec les variances \\
-Part de la nuit & Variance de nuit / (nuit + séance), 63 j & Titres sensibles aux nouvelles hors séance ou étrangères \\
-Amplitude du jour & Variance estimée par high, low, open (Garman et Klass, 1980) / variance des clôtures, 63 j & Rapport, \emph{pour un même titre}, entre agitation pendant la séance et variation d'une clôture à l'autre \\ \midrule
-Rendement 12--1 & Cumul 252 j, sans les 21 derniers & \emph{Momentum} (Jegadeesh et Titman, 1993), d'où ces périodes \\
-Rendements 1 et 3 mois & Cumul 21 et 63 j & \emph{Short-term reversal}, tendance récente \\
-Rendement de l'année 2 & Cumul des séances $-504$ à $-252$ & \emph{Long-term reversal} \\
-Chute depuis le sommet & Cumul moins son maximum sur 252 j & Proche du \emph{52-week high} (George et Hwang, 2004) : titres en difficulté \\ \midrule
-Plus grand mouvement & $\max|r|$, 21 j & \emph{MAX} (Bali, Cakici et Whitelaw, 2011) \\
-Asymétrie & Skewness, 252 j & Harvey et Siddique (2000) \\
-Extrêmes & Moyenne de $|r|$ / écart-type, 252 j & Mesure inverse de la kurtosis \\
-Jours immobiles & Part de rendements nuls, 252 j & Illiquidité (\emph{zero-return days}) \\ \midrule
-Dollars échangés & Médiane 63 j & Substitut de la taille. \\
-Prix & Cours affiché la veille & Titres à bas prix, plus spéculatifs \\
-\bottomrule
-\end{longtable}}
-
-\subsection{Tâche et fonction de perte}
-Le réseau est entraîné à prévoir la corrélation des 63 séances suivantes, en minimisant~\eqref{eq:nll}. Le modèle de référence sépare au contraire l'apprentissage, qui représente la période observée, et l'évaluation, qui porte sur les séances suivantes. Les deux approches partagent la même vraisemblance : en intégrant $z_t$ dans~\eqref{eq:gen}, $x_t\sim\mathcal N(0,BB'+\Psi)$, dont la log-vraisemblance négative est~\eqref{eq:nll} avec $C=BB'+\Psi$. Le réseau l'applique aux séances futures, le VAE linéaire à celles de la fenêtre.
-
-La vraisemblance gaussienne est standard pour estimer une covariance (modèles DCC, \emph{graphical lasso}) et n'exige pas de corrélation observée comme cible. Sa limite est l'épaisseur des queues de distribution des rendements. Une variante robuste, donnant le même poids à chaque séance, n'a pas apporté de gain confirmé. La volatilité est prévue séparément, par une moyenne pondérée des variances passées, qu'un réseau n'améliore pas. Les rendements ne sont pas prévus, conformément à l'objectif du projet.
-
-\subsection{Entraînement}
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{L{3.5cm}L{4.1cm}Y}
-\toprule
-Réglage & Valeur & Justification \\ \midrule
-Initialisation & Modèle linéaire, 500 pas & \emph{Warm start} : même réseau sans attention, simple pondération des 18 matrices \\
-Durée & 3\,000 pas & Meilleure que 1\,000 et 9\,000 pas, ce dernier cas montrant un surapprentissage \\
-Batch & 8 dates, 384 titres par date & Limite de mémoire ; chaque date est vue environ 23 fois \\
-Optimiseur & AdamW, dropout de 10\,\%, moyenne exponentielle des poids (0,998) & Valeurs usuelles, non comparées à d'autres \\
-Période & 1997--2017 & Début imposé par les données (1995) et 504 séances d'historique ; 2018--2026 réservée à l'évaluation, aux États-Unis et en Chine \\
-Entreprises cachées & Une sur cinq & Mesure de la généralisation à des titres jamais vus \\
-Dates & 1\,044, une toutes les 5 séances & Les cibles de 63 séances se recouvrent : environ 83 sont indépendantes ($1\,044\times5/63$) \\
-\bottomrule
-\end{tabularx}
-\caption{Entraînement du réseau d'attention.}
-\end{table}
-
-\subsection{Résultats}
-\begin{table}[H]\centering\small
-\begin{tabular}{lrrr}
-\toprule
-Modèle & M1 : NLL $\times1\,000$ moins linéaire & M2, marché retiré & M2, secteurs et styles retirés \\ \midrule
-PCA & $+18{,}5$ & 20,9\,\% & 1,7\,\% \\
-Linéaire & 0 & 20,8\,\% & 1,2\,\% \\
-Attention, 1\,000 pas & $-10{,}5$ & 22,6\,\% & 2,4\,\% \\
-Attention, 3\,000 pas & $-16{,}9$ & 24,0\,\% & 3,3\,\% \\
-\bottomrule
-\end{tabular}
-\caption{Résultats du réseau d'attention et de ses concurrents. M1 : 500 titres, États-Unis, 2018--2021, modèles appris jusqu'en 2017. M2 : 1\,000 titres, 28 dates, 2010--2026, modèles appris jusqu'en 2009, 60 facteurs (30 pour la PCA, son meilleur nombre).}
-\end{table}
-
-\subsection{Version simplifiée}\label{sec:simplifie}
-La version simplifiée utilise une seule matrice d'entrée (corrélation sur 1\,260 séances, marché inclus), aucun descripteur, un \emph{embedding} de chaque titre tiré de ses séries de rendements et de volumes normalisés, un seul bloc d'attention et une initialisation aléatoire. L'univers, les mesures et les modèles de comparaison sont ceux du modèle de référence. Un élément n'est réintroduit que s'il améliore M1 au seuil de la section~\ref{sec:decision}.
-
-%======================================================================
-\section{Pistes d'exploration}\label{sec:pistes}
-Les extensions suivantes sont évaluées une par une, après validation de la configuration de référence.
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{L{0.8cm}L{4.6cm}Y}
-\toprule
- & Piste & Résultats disponibles \\ \midrule
-E1 & Open, high, low ; nuit et séance & Utilisé par le réseau d'attention ; apport propre non mesuré \\
-E2 & Chine, en test puis en entraînement & Le réseau d'attention se transfère en Chine \\
-E3 & Europe, Japon (source payante) & Aucune donnée \\
-E4 & 1\,000 ou 1\,500 titres & Plafond théorique plus élevé ; bruit accru \\
-E5 & Volatilité EWMA ; bornage ; vraisemblance de Student & Non mesuré ; première extension prioritaire \\
-E6 & Fenêtre de 504 ou 2\,520 séances ; pondération décroissante & 1\,260 meilleure pour la PCA \\
-E7 & Retrait préalable du marché & Fait par le réseau d'attention \\
-E8 & Mémoire des risques dormants & Trois formes évaluées sans gain, sur un critère moyen qui pénalise un risque endormi ; un critère propre aux périodes de réveil reste à définir \\
-E9 & Volatilité prévue dans $\Sigma$ & $-4\,\%$ de volatilité pour le portefeuille le moins risqué \\
-E10 & Dropout, weight decay, $\beta$-VAE & Coût KL déterminant dans les anciens VAE \\
-E11 & Pénalité sur le risque spécifique & 70 titres effectifs au lieu de 22, Sharpe comparable \\
-E12 & Poids appris \emph{end-to-end} & Pas de gain mesuré \\
-E13 & Matrices multi-horizons, débruitées, décalées & Jamais isolées \\
-E14 & Dépendance dans les baisses ; \emph{volatility co-movement} & Jamais isolée ; l'étape C y répond en partie \\
-E15 & Descripteurs par titre & Nécessaires au réseau d'attention tel qu'entraîné \\
-E16 & Données horaires & Meilleure mesure des corrélations sur 120 titres, 2020--2026 ; pas d'historique avant 2017 \\
-E17 & Obligations, or, trésorerie & Étape ultérieure, après la carte des actions ; le volume normalisé est déjà comparable entre ces classes \\
-E18 & Volume non reconstruit, utilisé pour conditionner la variance des facteurs, $p(z_t\mid v_t)$ & Non mesuré ; motivé par la relation entre volume et volatilité \\
-\bottomrule
-\end{tabularx}
-\caption{Pistes d'exploration.}
-\end{table}
+\paragraph{Critère.} Chaque forme est comparée au même modèle sans volume, sur M1 et au seuil de la section~\ref{sec:decision}. Elle n'est conservée que si elle le dépasse.
 
 %======================================================================
 \section{Points ouverts}\label{sec:ouvert}
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{L{0.7cm}YL{5.8cm}}
 \toprule
- & Point & Valeur par défaut \\ \midrule
-O1 & Collecte des 798 actions chinoises manquantes et des titres OTC & Aucune collecte supplémentaire \\
-O2 & Longueur de la fenêtre d'estimation & 1\,260 séances \\
-O3 & Étapes A à D, avec la factor analysis comme concurrent décisif & Telles que définies au tableau~\ref{tab:echelle} \\
-O4 & Règle de rejet du VAE & Section~\ref{sec:decision} \\
-O5 & Plafond de 5\,\% seul (22 titres effectifs) ou avec pénalité sur le risque spécifique (70) & Plafond seul \\
+$O_n$ & Point & Valeur par défaut \\ \midrule
+$O_{1}$ & Collecte des 798 actions chinoises manquantes et des titres OTC & Aucune collecte supplémentaire \\
+$O_{2}$ & Longueur de la fenêtre d'estimation & 1\,260 séances \\
+$O_{3}$ & Étapes A à D, avec la factor analysis comme concurrent décisif & Telles que définies au tableau~\ref{tab:echelle} \\
+$O_{4}$ & Règle de rejet du VAE & Section~\ref{sec:decision} \\
+$O_{5}$ & Plafond de 5\,\% seul (22 titres effectifs) ou avec pénalité sur le risque spécifique (70) & Plafond seul \\
+$O_{6}$ & Niveau de volatilité du portefeuille : libre, ou ramené à une cible par une part en bons du Trésor & Libre, avec comparaison à volatilité égale \\
+$O_{7}$ & Acquisition de cours quotidiens incluant les sociétés radiées & Tiingo et base mensuelle \\
 \bottomrule
 \end{tabularx}
 \caption{Points à arrêter avant l'implémentation.}
@@ -674,7 +776,8 @@ La nature des 176 titres est établie par l'annuaire Nasdaq Trader pour ceux enc
 \small
 \begin{itemize}
 \item Bali, Cakici, Whitelaw (2011), \emph{Maxing out}, J.~Financial Economics.
-\item Chen, Zimmermann, \emph{Open Source Cross-Sectional Asset Pricing} ; \url{https://www.openassetpricing.com}.
+\item Chen, Zimmermann (2022), \emph{Open Source Cross-Sectional Asset Pricing}, Critical Finance Review 11(2), 207--264 ; \url{https://www.openassetpricing.com}.
+\item Choueifaty, Coignard (2008), \emph{Toward Maximum Diversification}, J.~Portfolio Management.
 \item Fama, French (2008), \emph{Dissecting anomalies}, J.~Finance. Hou, Xue, Zhang (2020), \emph{Replicating anomalies}, Review of Financial Studies.
 \item Garman, Klass (1980), J.~Business. George, Hwang (2004), J.~Finance. Harvey, Siddique (2000), J.~Finance. Hou, Moskowitz (2005), Review of Financial Studies. Jegadeesh, Titman (1993), J.~Finance.
 \item Clark (1973), \emph{A subordinated stochastic process model with finite variance for speculative prices}, Econometrica. Karpoff (1987), \emph{The relation between price changes and trading volume: a survey}, J.~Financial and Quantitative Analysis. Lo, Wang (2000), \emph{Trading volume: definitions, data analysis, and implications of portfolio theory}, Review of Financial Studies.

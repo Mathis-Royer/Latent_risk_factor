@@ -46,11 +46,11 @@ def legend(ax: plt.Axes, x: float, y: float) -> None:
 def overview() -> None:
     """The six stages."""
     fig, ax = canvas(6.5, 1.75, 13, 3.4)
-    steps = (("1. Données", "clôture ajustée\nvolume\n(quotidien)", DATA),
+    steps = (("1. Données", "clôture\najustée\n(quotidienne)", DATA),
              ("2. Univers", "500 titres\nsans trou\n1 260 séances", FIXED),
-             ("3. Entrée", "rendements, volumes\nstandardisés\n1 260 × 1 000", FIXED),
+             ("3. Entrée", "returns\nstandardisés\n1 260 × 500", FIXED),
              ("4. Modèle", "VAE\nK = 64\nELBO", LEARNED), ("5. Risque", "carte B\nΣ = S(BB′+Ψ)S", RESULT),
-             ("6. Portefeuille", "variance, entropie\nachat seul, 5 %\n63 séances", FIXED))
+             ("6. Portefeuille", "diversification,\nentropie\nachat seul, 5 %\n63 séances", FIXED))
     for i, (title, text, colour) in enumerate(steps):
         x = 1.05 + 2.18 * i
         box(ax, x, 1.75, 1.85, 1.9, text, colour, 6.6)
@@ -62,16 +62,15 @@ def overview() -> None:
 
 
 def vae() -> None:
-    """One observation is one day of 500 stocks, returns and volumes."""
+    """One observation is one day of 500 stocks."""
     fig, ax = canvas(6.5, 3.5, 13, 7)
-    box(ax, 1.1, 4.2, 1.7, 2.6, "$x_t$ : 500\nrendements\n\n$v_t$ : 500\nvolumes\n\n(une séance)", DATA)
-    box(ax, 3.7, 4.2, 1.8, 2.0, "Linear\n1 000 → 256\nGELU", LEARNED)
+    box(ax, 1.1, 4.2, 1.7, 2.6, "$x_t$\n500 returns\nstandardisés\n\n(une séance)", DATA)
+    box(ax, 3.7, 4.2, 1.8, 2.0, "Linear\n500 → 256\nGELU", LEARNED)
     box(ax, 6.2, 5.3, 2.0, 1.0, "Linear 256 → 64\n$\\mu_t$", LEARNED)
     box(ax, 6.2, 3.1, 2.0, 1.0, "Linear 256 → 64\n$\\log\\,\\eta_t^2$", LEARNED)
     box(ax, 8.6, 4.2, 1.7, 1.5, "$z_t=\\mu_t+\\eta_t\\odot\\epsilon$\n\n(64)", FIXED)
     box(ax, 11.65, 4.2, 2.6, 2.6, "Décodeur linéaire\n"
-        "$\\hat x_t = B z_t$,  $\\hat v_t = G z_t$\n\n$B$ : 500 × 64 (carte)\n$G$ : "
-        "500 × 64\n\n$\\Psi, \\Phi$ : 1 000 variances", LEARNED)
+        "$\\hat x_t = B z_t$\n\n$B$ : 500 × 64 (carte)\n\n$\\Psi$ : 500 variances", LEARNED)
     arrow(ax, (1.95, 4.2), (2.8, 4.2))
     arrow(ax, (4.6, 4.5), (5.2, 5.2))
     arrow(ax, (4.6, 3.9), (5.2, 3.2))
@@ -80,8 +79,8 @@ def vae() -> None:
     arrow(ax, (9.45, 4.2), (10.35, 4.2))
     ax.text(8.6, 6.05, "$\\epsilon\\sim\\mathcal{N}(0,I)$", ha="center", fontsize=8)
     arrow(ax, (8.6, 5.9), (8.6, 4.95))
-    box(ax, 6.2, 1.2, 4.3, 0.95, "KL$\\,[\\,q(z_t|x_t,v_t)\\;\\|\\;\\mathcal{N}(0,I)\\,]$", FIXED)
-    box(ax, 11.5, 1.2, 2.3, 0.95, "$-\\log p(x_t,v_t|z_t)$", FIXED)
+    box(ax, 6.2, 1.2, 4.3, 0.95, "KL$\\,[\\,q(z_t|x_t)\\;\\|\\;\\mathcal{N}(0,I)\\,]$", FIXED)
+    box(ax, 11.5, 1.2, 2.3, 0.95, "$-\\log p(x_t|z_t)$", FIXED)
     arrow(ax, (6.2, 2.6), (6.2, 1.68))
     arrow(ax, (11.5, 2.9), (11.5, 1.68))
     ax.text(8.0, 0.35, "fonction de perte = − ELBO = somme des deux termes, sur 1 260 séances", fontsize=7.5,

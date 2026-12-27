@@ -65,6 +65,18 @@ Built by `scripts/build_world.py` from the raw files. Prices stay as quoted; onl
 | Sectors come from a public list (FinanceDatabase) of **today**: 70 % of American and 87 % of Chinese listings have one | Never an input of a model; only to read results |
 | Hourly prices start in 2017 at the earliest, here for 120 large stocks alive today | Kept apart in `data/tiingo_world/hourly/` |
 
+## Cleaning rules found too strong on 27 December 2026
+Measured by `docs/pipeline/checks.py`. `market.npz` still follows the old rules, so that past studies stay comparable; the panel of the pipeline
+document (section 2.4) will follow the new ones.
+
+| Finding | New rule |
+|---|---|
+| Of 520 return trips of one day beyond 50 %, 396 come with at least twice the usual volume: real moves (Sirius, October 2002), wrongly erased | Merged only when the volume is usual and no split is near |
+| "Jump without volume" set to zero: when the reference can judge, zero is right 9 times of 63 | Kept, and the stock leaves the universe while the day is in the window |
+| A monthly gap put on one day: the right day is found 8 % of the time for 1 point, 77 % for 10 points | Repaired from 10 points only |
+| 4,338 of the 6,107 doubtful months are in 1996: prices dated a few days late | First decision in 2002 |
+| ABM and ACBCQ: request refused during the download | To ask again with the next download |
+
 ## What the monthly file does not know
 - **Returns are deduced from published signals**: exact for 98.6 % of the 3.7 million stock-months (`route` 1 and 2). The last
   month of a dead company is approximate (`route` 3): its takeover premium is missed when the price ends above its yearly high.

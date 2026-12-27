@@ -1,0 +1,33 @@
+catalogue columns ['ticker', 'exchange', 'assetType', 'priceCurrency', 'startDate', 'endDate'] lines 16627
+shares of the large exchanges: 16627 first quoted before 1995: 1532 of them gone before 1995: 0 1995-2007: 4 2008-2013: 365 2014-2025: 7634
+division ou distribution mal comptée: 79, verdict of the month (0 no reference, 1 agrees, 2 repaired, 3 doubtful) {0: 43, 1: 4, 2: 27, 3: 5}
+faute de frappe annulée le lendemain: 1082, verdict of the month (0 no reference, 1 agrees, 2 repaired, 3 doubtful) {0: 776, 1: 284, 2: 20, 3: 2}
+règle automatique corrigée par la base mensuelle: 11, verdict of the month (0 no reference, 1 agrees, 2 repaired, 3 doubtful) {1: 6, 2: 5}
+réparé par la base mensuelle: 14271, verdict of the month (0 no reference, 1 agrees, 2 repaired, 3 doubtful) {1: 6, 2: 14265}
+saut sans volume: 3671, verdict of the month (0 no reference, 1 agrees, 2 repaired, 3 doubtful) {0: 3613, 1: 24, 2: 25, 3: 9}
+à la main: 2, verdict of the month (0 no reference, 1 agrees, 2 repaired, 3 doubtful) {0: 2}
+extreme moves confirmed by the reference: 9801; volume under its usual level 1.7 %, under twice 3.6 %, median 34.0 times; prices doubled: 1296, volume under its usual level 1.2 %
+decisions from 2000-01-01: days and stocks read by the model 6052780; corrected 2628 = 0.043 %; median change 1.47 points, beyond 5 points 442
+  by reason {'réparé par la base mensuelle': 2565, 'division ou distribution mal comptée': 17, 'saut sans volume': 10, 'faute de frappe annulée le lendemain': 35, 'règle automatique corrigée par la base mensuelle': 1}
+  share of the days in months (none, agrees, repaired, doubtful), %: [13.88, 84.38, 0.9, 0.84]
+  doubtful months, all: 6107
+  doubtful months, 1996: 4338
+decisions from 2002-01-01: days and stocks read by the model 5617565; corrected 1682 = 0.030 %; median change 1.32 points, beyond 5 points 254
+  by reason {'réparé par la base mensuelle': 1632, 'division ou distribution mal comptée': 9, 'saut sans volume': 7, 'faute de frappe annulée le lendemain': 33, 'règle automatique corrigée par la base mensuelle': 1}
+  share of the days in months (none, agrees, repaired, doubtful), %: [13.75, 85.6, 0.62, 0.03]
+  doubtful months, all: 6107
+  doubtful months, 1996: 4338
+events by nature: {'jump without volume': (2188, 362), 'jump without volume, model': (2, 2), 'return trip, strong volume': (396, 283), 'return trip, strong volume, model': (10, 10), 'return trip, usual volume': (124, 96), 'return trip, usual volume, model': (1, 1), 'split': (132, 111), 'split, model': (18, 14)} (events, stocks)
+monthly gaps: 10 points or more 1032, model 82; less 13239, model 1550
+error of 0.01 (log) put on one day, 3998 months: day found 8 %, left as doubtful 0 %, largest daily error left, 95th centile 1.0 points
+error of 0.03 (log) put on one day, 4000 months: day found 22 %, left as doubtful 0 %, largest daily error left, 95th centile 3.0 points
+error of 0.05 (log) put on one day, 4000 months: day found 46 %, left as doubtful 0 %, largest daily error left, 95th centile 5.0 points
+error of 0.07 (log) put on one day, 3996 months: day found 63 %, left as doubtful 0 %, largest daily error left, 95th centile 7.0 points
+error of 0.10 (log) put on one day, 3995 months: day found 77 %, left as doubtful 0 %, largest daily error left, 95th centile 10.0 points
+error of 0.20 (log) put on one day, 4000 months: day found 95 %, left as doubtful 1 %, largest daily error left, 95th centile 0.0 points
+error of 0.30 (log) put on one day, 3996 months: day found 98 %, left as doubtful 0 %, largest daily error left, 95th centile 0.0 points
+criterion | mean rank of volatility of what is held (50 = neutral) | % in the calmest fifth | stocks that count | risks that count | % market | volatility a year, expected | diversification ratio
+variance | 12.8 | 81.2 | 26.6 | 3.6 | 69.5 | 11.0 | 2.2
+variance, balance | 20.9 | 72.6 | 21.3 | 9.7 | 43.9 | 13.2 | 2.2
+ratio | 56.7 | 24.7 | 35.2 | 3.6 | 75.5 | 16.2 | 3.0
+ratio, balance | 61.4 | 19.9 | 21.2 | 12.1 | 44.7 | 21.3 | 2.6
