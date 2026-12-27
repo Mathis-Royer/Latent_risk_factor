@@ -50,7 +50,7 @@ def links() -> None:
 
 
 def weights(C: np.ndarray, vol: np.ndarray, force: float, with_market: bool,
-            chance: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+            chance: int | None = None, cap: float = 0.05) -> tuple[np.ndarray, np.ndarray]:
     """Money in each asset, and the shares of the risks (market first).
 
     chance: above 0, latent axes turned at random; below 0, latent risks given to the wrong stocks.
@@ -70,8 +70,8 @@ def weights(C: np.ndarray, vol: np.ndarray, force: float, with_market: bool,
 
     def money() -> torch.Tensor:
         w = torch.softmax(score, 0)
-        for _ in range(6):
-            w = w.clamp(max=0.05)
+        for _ in range(6 if cap == 0.05 else 25):
+            w = w.clamp(max=cap)
             w = w / w.sum()
         return w
     steps = 300

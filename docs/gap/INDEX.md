@@ -248,8 +248,24 @@ Among those with fifteen years at least to grow: of 9,638 companies that entered
 **Replaying past quarters on the portfolio of today adds a little to the forecast of its worst loss. That long memory or strong episodes are the reason is not shown**: the lead over two years is +0.03 (t = 1.2), that of the five strongest episodes +0.01 (t = 1.0). The idea of the owner, that strong sleeping risks deserve a longer memory, is neither supported nor refuted here. It is put to a direct
 test in training (G22, queued). [stress.txt](stress.txt)
 
+## G23. More stocks in the balanced portfolio
+Remark of the owner: rather the risk of the market than too few stocks. The rule of G19 (a = 1) with a lower limit per stock; network links, 2010-2026, 500 most traded American stocks of the day, after costs:
+| At most per stock | Held | That count | Volatility of the companies themselves, a year | Return | Volatility | Sharpe | 6 quarters of loss | Variance shared with the index | Trades a year |
+|---|---|---|---|---|---|---|---|---|---|
+| 5 % | 66 | 20 | 3.0 % | 11.0 % | 12.7 % | 0.77 | -2.1 | 42 % | 3.2 |
+| **2 %** | **91** | **52** | **1.9 %** | **11.2 %** | **12.9 %** | **0.77** | **-3.5** | **52 %** | **2.2** |
+| 1 % | 121 | 98 | 1.5 % | 10.8 % | 13.2 % | 0.73 | -4.6 | 61 % | 1.7 |
+| 0.5 % | 209 | 191 | 1.2 % | 11.2 % | 14.1 % | 0.72 | -5.8 | 78 % | 1.5 |
+| Network that starts from the index | 362 | 55 | 2.3 % | 12.9 % | 13.4 % | 0.86 | -7.0 | 96 % | 2.1 |
+
+*That count*: 1 / sum of squared weights. Quarters: mean gain above bills in points, at 10 % of volatility; the index -7.5.
+- **The owner is right about 5 %**: 66 stocks are only 20 that count. At 2 % the risk of the companies falls by a third, trades by a third, the worst case of one company from about 6 to 2 % of the money, and return and Sharpe ratio do not move. The price is 1.4 points more lost in falls.
+- **Beyond, more stocks are not more bets.** From 52 to 191 that count, the risk of the companies falls by 0.7 point only, while the losses in falls come back near those of the index.
+- *The rule written before is not met*: it asked for two points better than the index in falls in both periods. In 2005-2013 (linear links) no limit does it, not even 5 % (-3.6 against -4.7). **2 % is thus a choice of prudence, not a proven result.**
+- *Limits*: four limits tried on years already seen; the risk of the companies is the one forecast when built, and the file lacks most companies that died before 2014, which flatters short lists. [many.txt](many.txt)
+
 ## Limits
 - Company values are missing for 8 to 21 % of the stocks at the dates sampled: they get no weight wherever stocks are weighted by value.
-- Some 240 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Some 250 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.

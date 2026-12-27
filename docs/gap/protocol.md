@@ -80,3 +80,8 @@ market: its +19 % says nothing against the owner's aim. The aim of the charter s
 | G22 | Strong episodes taught more often: half of the steps drawn from the tenth of dates when links outside the market changed most, two draws, against the four draws of the reference | Better in falls, a little worse outside | Not better in falls |
 
 Steadiness: spread of the return between the three kinds of quarters (stocks fall by more than 5 %, rise by more than 5 %, between), all portfolios brought to 10 % of volatility; worst year; share of years above bills.
+
+# More stocks in the balanced portfolio (G23), written before the run
+Remark of the owner (27 December 2026): rather keep the risk of the market, which cannot be avoided, than hold too few stocks. Test, `many.py`: the rule of G19 (a = 1, market among the risks) with at most 5, 2, 1 and 0.5 % per stock, and the small total risk alone (a = 0) under the same limits. Same stocks, accounts and periods.
+Measured: stocks held, number that count (1 / sum of squared weights), volatility a year that comes from the companies themselves (what the 31 risks do not explain, when built), Sharpe ratio, quarters of loss, variance shared with the index.
+*Expected*: the risk of the companies falls quickly until 100 stocks, little after; the variance shared with the index rises; the losses in falls grow. *Decision*: keep the lowest limit whose losses in falls stay at least two points better than the index, both at 10 % of volatility, in the two periods 2005-2013 and 2014-2026.

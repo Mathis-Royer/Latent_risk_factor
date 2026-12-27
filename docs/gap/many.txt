@@ -1,0 +1,72 @@
+
+linear, 2005-2026 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 13 quarters when stocks lose 5 % | 37 when they gain 5 % | between | variance shared with the index | stocks held | that count | volatility of the companies themselves, a year | largest weight | traded a year
+S&P 500 | 10.9 | 18.9 | 0.55 | +0.00 +0.00 | 55 | -37 | -5.3 | +4.4 | +0.6 | 100 % | 
+balanced, at most 5 % | 8.2 | 13.1 | 0.54 | -0.39 +0.31 | 36 | -22 | -2.7 | +2.9 | +1.1 | 45 % | 46 | 17 | 3.4 % | 6.1 % | 2.7
+balanced, at most 2 % | 8.4 | 13.6 | 0.53 | -0.32 +0.28 | 39 | -25 | -3.5 | +3.1 | +1.3 | 57 % | 81 | 50 | 2.1 % | 2.0 % | 1.9
+balanced, at most 1 % | 8.5 | 14.4 | 0.51 | -0.25 +0.19 | 44 | -27 | -4.2 | +3.3 | +1.2 | 69 % | 110 | 96 | 1.6 % | 1.0 % | 1.6
+balanced, at most 0.5 % | 9.0 | 15.7 | 0.51 | -0.19 +0.12 | 50 | -34 | -4.9 | +3.8 | +1.0 | 84 % | 209 | 192 | 1.3 % | 0.5 % | 1.4
+small total risk, at most 5 % | 8.3 | 12.5 | 0.56 | -0.28 +0.29 | 35 | -21 | -3.4 | +3.4 | +1.1 | 60 % | 63 | 22 | 2.9 % | 5.5 % | 3.0
+small total risk, at most 2 % | 8.9 | 13.2 | 0.58 | -0.22 +0.28 | 38 | -24 | -4.1 | +3.6 | +1.3 | 69 % | 90 | 53 | 2.0 % | 2.0 % | 2.3
+small total risk, at most 1 % | 8.8 | 14.0 | 0.54 | -0.21 +0.20 | 43 | -27 | -4.6 | +3.6 | +1.2 | 76 % | 136 | 99 | 1.6 % | 1.0 % | 2.0
+small total risk, at most 0.5 % | 8.8 | 15.5 | 0.51 | -0.19 +0.12 | 49 | -33 | -4.9 | +3.8 | +0.9 | 86 % | 211 | 192 | 1.3 % | 0.5 % | 1.6
+network that starts from the index | 10.5 | 14.6 | 0.63 | +0.01 +0.18 | 45 | -29 | -5.0 | +4.6 | +0.9 | 95 % | 358 | 53 | 2.4 % | 6.5 % | 2.1
+
+linear, 2005-2013 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 8 quarters when stocks lose 5 % | 14 when they gain 5 % | between | variance shared with the index | stocks held | that count | volatility of the companies themselves, a year | largest weight | traded a year
+S&P 500 | 7.0 | 21.1 | 0.35 | +0.00 +0.00 | 55 | -37 | -4.7 | +4.1 | +0.5 | 100 % | 
+balanced, at most 5 % | 7.1 | 13.0 | 0.47 | -0.31 +0.52 | 36 | -22 | -3.6 | +3.8 | +1.2 | 68 % | 40 | 17 | 3.4 % | 6.1 % | 2.5
+balanced, at most 2 % | 7.6 | 13.8 | 0.48 | -0.21 +0.50 | 39 | -25 | -4.2 | +3.9 | +1.4 | 79 % | 77 | 50 | 2.1 % | 2.0 % | 1.6
+balanced, at most 1 % | 7.5 | 15.4 | 0.44 | -0.15 +0.37 | 44 | -27 | -4.5 | +4.0 | +1.2 | 86 % | 108 | 96 | 1.6 % | 1.0 % | 1.6
+balanced, at most 0.5 % | 8.1 | 17.8 | 0.44 | -0.07 +0.28 | 50 | -34 | -4.6 | +4.1 | +1.1 | 94 % | 210 | 192 | 1.3 % | 0.5 % | 1.5
+small total risk, at most 5 % | 8.0 | 12.7 | 0.54 | -0.23 +0.57 | 35 | -21 | -3.2 | +4.1 | +1.0 | 73 % | 57 | 22 | 2.9 % | 5.5 % | 2.7
+small total risk, at most 2 % | 8.2 | 13.7 | 0.53 | -0.12 +0.51 | 38 | -24 | -4.0 | +4.1 | +1.2 | 82 % | 85 | 53 | 2.0 % | 2.0 % | 2.0
+small total risk, at most 1 % | 7.7 | 15.1 | 0.46 | -0.11 +0.36 | 43 | -27 | -4.4 | +4.0 | +1.2 | 89 % | 129 | 99 | 1.6 % | 1.0 % | 1.8
+small total risk, at most 0.5 % | 8.0 | 17.5 | 0.44 | -0.07 +0.28 | 49 | -33 | -4.6 | +4.1 | +1.1 | 94 % | 209 | 192 | 1.3 % | 0.5 % | 1.5
+network that starts from the index | 8.4 | 16.0 | 0.48 | +0.01 +0.28 | 45 | -29 | -4.5 | +4.6 | +0.8 | 94 % | 345 | 53 | 2.4 % | 6.5 % | 1.9
+
+linear, 2014-2026 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 5 quarters when stocks lose 5 % | 22 when they gain 5 % | between | variance shared with the index | stocks held | that count | volatility of the companies themselves, a year | largest weight | traded a year
+S&P 500 | 13.7 | 17.1 | 0.72 | +0.00 +0.00 | 34 | -18 | -5.8 | +4.8 | +0.7 | 100 % | 
+balanced, at most 5 % | 9.1 | 13.1 | 0.58 | -0.67 +0.28 | 26 | -5 | -1.2 | +2.5 | +1.1 | 30 % | 50 | 17 | 3.4 % | 6.1 % | 2.9
+balanced, at most 2 % | 9.1 | 13.4 | 0.57 | -0.64 +0.28 | 31 | -0 | -2.3 | +2.5 | +1.2 | 41 % | 83 | 50 | 2.1 % | 2.0 % | 2.0
+balanced, at most 1 % | 9.2 | 13.6 | 0.57 | -0.52 +0.21 | 33 | -3 | -3.4 | +2.8 | +1.2 | 54 % | 111 | 96 | 1.6 % | 1.0 % | 1.6
+balanced, at most 0.5 % | 9.6 | 14.0 | 0.59 | -0.39 +0.14 | 34 | -6 | -4.8 | +3.5 | +0.9 | 75 % | 208 | 192 | 1.3 % | 0.5 % | 1.4
+small total risk, at most 5 % | 8.6 | 12.4 | 0.57 | -0.52 +0.25 | 32 | -1 | -3.5 | +2.9 | +1.2 | 50 % | 68 | 22 | 2.9 % | 5.5 % | 3.2
+small total risk, at most 2 % | 9.4 | 12.8 | 0.61 | -0.45 +0.28 | 33 | -2 | -4.2 | +3.1 | +1.3 | 57 % | 93 | 53 | 2.0 % | 2.0 % | 2.6
+small total risk, at most 1 % | 9.6 | 13.1 | 0.62 | -0.41 +0.26 | 33 | -3 | -4.6 | +3.3 | +1.2 | 65 % | 141 | 99 | 1.6 % | 1.0 % | 2.1
+small total risk, at most 0.5 % | 9.4 | 13.9 | 0.58 | -0.39 +0.12 | 35 | -5 | -5.0 | +3.6 | +0.8 | 78 % | 211 | 192 | 1.3 % | 0.5 % | 1.6
+network that starts from the index | 12.0 | 13.5 | 0.77 | -0.07 +0.15 | 27 | -13 | -5.6 | +4.7 | +1.0 | 96 % | 367 | 53 | 2.4 % | 6.5 % | 2.2
+
+risks64linkslong, 2010-2026 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 6 quarters when stocks lose 5 % | 32 when they gain 5 % | between | variance shared with the index | stocks held | that count | volatility of the companies themselves, a year | largest weight | traded a year
+S&P 500 | 14.2 | 17.1 | 0.78 | +0.00 +0.00 | 34 | -18 | -7.5 | +4.9 | +0.6 | 100 % | 
+balanced, at most 5 % | 11.0 | 12.7 | 0.77 | -0.39 +0.40 | 30 | -3 | -2.1 | +3.1 | +1.5 | 42 % | 66 | 20 | 3.0 % | 5.7 % | 3.2
+balanced, at most 2 % | 11.2 | 12.9 | 0.77 | -0.37 +0.39 | 32 | -1 | -3.5 | +3.2 | +1.6 | 52 % | 91 | 52 | 1.9 % | 2.0 % | 2.2
+balanced, at most 1 % | 10.8 | 13.2 | 0.73 | -0.35 +0.29 | 32 | -1 | -4.6 | +3.3 | +1.5 | 61 % | 121 | 98 | 1.5 % | 1.0 % | 1.7
+balanced, at most 0.5 % | 11.2 | 14.1 | 0.72 | -0.29 +0.17 | 34 | -5 | -5.8 | +3.9 | +1.0 | 78 % | 209 | 191 | 1.2 % | 0.5 % | 1.5
+small total risk, at most 5 % | 9.3 | 12.2 | 0.67 | -0.43 +0.27 | 34 | -5 | -3.7 | +3.2 | +1.1 | 59 % | 70 | 25 | 2.5 % | 5.1 % | 3.1
+small total risk, at most 2 % | 9.9 | 12.6 | 0.69 | -0.37 +0.25 | 35 | -4 | -4.5 | +3.4 | +1.2 | 65 % | 94 | 54 | 1.9 % | 2.0 % | 2.5
+small total risk, at most 1 % | 10.3 | 13.1 | 0.70 | -0.34 +0.24 | 37 | -2 | -5.5 | +3.6 | +1.2 | 72 % | 139 | 101 | 1.5 % | 1.0 % | 2.1
+small total risk, at most 0.5 % | 10.5 | 14.0 | 0.68 | -0.32 +0.13 | 36 | -4 | -6.6 | +3.9 | +1.0 | 82 % | 212 | 193 | 1.1 % | 0.5 % | 1.6
+network that starts from the index | 12.9 | 13.4 | 0.86 | -0.02 +0.20 | 27 | -13 | -7.0 | +5.0 | +0.8 | 96 % | 362 | 55 | 2.3 % | 6.4 % | 2.1
+
+risks64linkslong, 2010-2013 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 2 quarters when stocks lose 5 % | 9 when they gain 5 % | between | variance shared with the index | stocks held | that count | volatility of the companies themselves, a year | largest weight | traded a year
+S&P 500 | 15.8 | 16.8 | 0.96 | +0.00 +0.00 | 19 | 2 | -8.5 | +5.2 | +0.5 | 100 % | 
+balanced, at most 5 % | 12.5 | 10.8 | 1.14 | -0.71 +0.95 | 10 | 8 | -3.6 | +4.1 | +2.8 | 70 % | 53 | 20 | 3.0 % | 5.7 % | 2.6
+balanced, at most 2 % | 13.5 | 11.3 | 1.18 | -0.40 +0.85 | 12 | 11 | -5.7 | +4.6 | +2.7 | 79 % | 80 | 52 | 1.9 % | 2.0 % | 1.6
+balanced, at most 1 % | 13.6 | 12.2 | 1.11 | -0.28 +0.66 | 14 | 9 | -7.1 | +4.8 | +2.5 | 87 % | 106 | 98 | 1.5 % | 1.0 % | 1.3
+balanced, at most 0.5 % | 16.6 | 13.6 | 1.20 | +0.02 +0.48 | 15 | 9 | -7.2 | +5.4 | +1.9 | 95 % | 207 | 191 | 1.2 % | 0.5 % | 1.3
+small total risk, at most 5 % | 13.3 | 10.2 | 1.27 | -0.46 +0.91 | 9 | 9 | -2.2 | +4.6 | +1.8 | 74 % | 59 | 25 | 2.5 % | 5.1 % | 2.3
+small total risk, at most 2 % | 13.4 | 10.8 | 1.22 | -0.37 +0.74 | 10 | 10 | -4.1 | +4.6 | +2.1 | 81 % | 84 | 54 | 1.9 % | 2.0 % | 1.8
+small total risk, at most 1 % | 13.5 | 11.7 | 1.14 | -0.27 +0.53 | 12 | 10 | -5.2 | +4.7 | +1.7 | 88 % | 122 | 101 | 1.5 % | 1.0 % | 1.6
+small total risk, at most 0.5 % | 15.6 | 13.7 | 1.13 | -0.06 +0.41 | 15 | 8 | -7.0 | +5.1 | +1.8 | 95 % | 207 | 193 | 1.1 % | 0.5 % | 1.4
+network that starts from the index | 15.7 | 13.1 | 1.18 | +0.03 +0.39 | 13 | 10 | -7.2 | +5.6 | +0.9 | 97 % | 344 | 55 | 2.3 % | 6.4 % | 1.8
+
+risks64linkslong, 2014-2026 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 4 quarters when stocks lose 5 % | 22 when they gain 5 % | between | variance shared with the index | stocks held | that count | volatility of the companies themselves, a year | largest weight | traded a year
+S&P 500 | 13.7 | 17.1 | 0.72 | +0.00 +0.00 | 34 | -18 | -7.0 | +4.8 | +0.6 | 100 % | 
+balanced, at most 5 % | 10.6 | 13.2 | 0.68 | -0.50 +0.38 | 30 | -3 | -1.5 | +2.8 | +1.2 | 37 % | 70 | 20 | 3.0 % | 5.7 % | 3.4
+balanced, at most 2 % | 10.4 | 13.3 | 0.67 | -0.50 +0.37 | 32 | -1 | -2.6 | +2.7 | +1.5 | 46 % | 95 | 52 | 1.9 % | 2.0 % | 2.4
+balanced, at most 1 % | 10.0 | 13.6 | 0.63 | -0.46 +0.26 | 32 | -1 | -3.6 | +2.8 | +1.4 | 55 % | 126 | 98 | 1.5 % | 1.0 % | 1.8
+balanced, at most 0.5 % | 9.6 | 14.2 | 0.58 | -0.44 +0.13 | 34 | -5 | -5.2 | +3.3 | +0.9 | 73 % | 209 | 191 | 1.2 % | 0.5 % | 1.5
+small total risk, at most 5 % | 8.1 | 12.7 | 0.52 | -0.56 +0.19 | 34 | -5 | -4.5 | +2.8 | +1.0 | 56 % | 73 | 25 | 2.5 % | 5.1 % | 3.3
+small total risk, at most 2 % | 8.8 | 13.2 | 0.56 | -0.49 +0.22 | 35 | -4 | -4.8 | +2.9 | +1.1 | 62 % | 97 | 54 | 1.9 % | 2.0 % | 2.7
+small total risk, at most 1 % | 9.4 | 13.5 | 0.59 | -0.43 +0.23 | 37 | -2 | -5.8 | +3.2 | +1.1 | 69 % | 144 | 101 | 1.5 % | 1.0 % | 2.3
+small total risk, at most 0.5 % | 9.0 | 14.2 | 0.54 | -0.43 +0.10 | 36 | -4 | -6.4 | +3.4 | +0.8 | 78 % | 213 | 193 | 1.1 % | 0.5 % | 1.7
+network that starts from the index | 12.0 | 13.5 | 0.77 | -0.07 +0.15 | 27 | -13 | -6.9 | +4.8 | +0.8 | 96 % | 367 | 55 | 2.3 % | 6.4 % | 2.2

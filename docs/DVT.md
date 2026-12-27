@@ -262,6 +262,9 @@ spreads what is left, the second keeps it small. *Latent* means every common ris
 
 Worst year -3 % (index -18 %), return 11.0 % for 12.7 % of volatility (14.2 and 17.1 %), Sharpe ratio 0.77 against 0.78. **Two thirds of the calm come from the small total risk; balance adds the rest, since 2014 only** (nothing in 2005-2013, with the links of the linear model). The map counts, at the edge of proof: given the latent risks of other stocks, the same rule loses 0.18 of Sharpe ratio (95 %: -0.02 to +0.34). *Not explained*: least movement falls by 58 % in 2008 in the first test above (random lists, no costs) and by 35 % here (500 most traded), so that the two tests cannot be compared.
 
+**How many stocks?** ([G23](gap/INDEX.md), same accounts.) With 5 % at most per stock, the balanced portfolio holds 66 stocks but 20 that count. **Kept for what follows: 2 %**, some 90 stocks, 52 that count: the volatility that comes from the companies themselves falls from 3.0 to 1.9 % a year, return and Sharpe ratio do not move (11.2 %, 0.77), and quarters of loss cost 3.5 points instead of 2.1
+(index 7.5). Beyond, more stocks are not more bets: with 191 that count, the risk of the companies is still 1.2 %, 78 % of the variance is that of the index, and falls cost 5.8. A choice of prudence, not a proof: in 2005-2013 no limit gave the two points that the protocol asked for.
+
 A sale can follow a change of volatility or of links, never the price alone.
 
 **What the eve of a great fall told.** Eight falls, 2000-2025, 1,000 most traded American stocks ([falls.py](latent/falls.py)). The map of the eve held 25 % of the differences between stocks during the fall, beyond their market link and
@@ -494,6 +497,7 @@ From the most general to the most particular.
 | | Question | What we know | Next | Cost |
 |---|---|---|---|---|
 | 1 | **Does balance with the market among the risks hold?** | Loses 5 points less than the index in falls (2010-2026, equal volatility), two thirds of it by the small total risk. Against the same rule with the latent risks of other stocks: +0.18 of Sharpe ratio (-0.02 to +0.34) | Three draws of the network; learned as if lived since 2005; the network that starts from the index taught this aim, so that the two halves of the project meet at last | Nights |
+| 1a | **What is a steady result, in figures?** | The charter asks for it, but section 8 decides on volatility, falls and the Sharpe ratio: no measure of steadiness was fixed before the tests | Proposed: loss in the quarters when stocks lose 5 %, at equal volatility, and variance shared with the index; the Sharpe ratio must not be lower than that of the same mix made of the index by more than a margin set by the owner | Decision |
 | 1b | **Is the network that starts from the index better than buying calm stocks?** | On paper, no: the calmest fifth has the same Sharpe ratio (0.78 against 0.77, 2005-2026), and the return of the market with a fifth less volatility since 1963. In the same account after costs, yes: 0.65 against 0.56, not proven ([G11](gap/INDEX.md)) | Find what makes the gap (neither the limit nor the costs: the speed of renewal, or the stocks chosen from); the real funds of calm stocks (USMV, SPLV), after costs | Free |
 | 2 | **Which shares for stage 2?** | Falls cut by a third to a half, Sharpe ratio unchanged over 72 years; bonds fail when rates rise; options and trend do no better than fewer stocks | A choice of the owner, not a measurement: how much fall is acceptable? A second and a third market in place of part of the bonds | Free |
 | 3 | **How far can the network go?** | A quarter more real risks than PCA in America, a third in China; three times more steps counted more than any variant of attention | America and China together; regression with shrinkage as a stronger rival (section 10) | Nights |
@@ -592,8 +596,9 @@ real orders. Interactive Brokers fits best for several markets.
 
 ## 12. What may be wrong, and references
 **Threats to what is written here**
-- *Same years seen many times*: about 790 trials are registered, most on 2003-2026.
+- *Same years seen many times*: about 800 trials are registered, most on 2003-2026.
 - *Missing companies*: nearly none of those that died before 2008, 59 % of the failures since 2014. Falls are underestimated.
+- *Short lists look safer than they are*: with few stocks, a failure weighs more, and these failures are the ones missing.
 - *Few crises*: seven falls since 2008. No statement on rare risks can be statistically strong; invented markets help to reject a model, not to prove one.
 - *Invented markets* are ours: neat blocks, one market, known tails.
 - *The market removed* is the mean of the stocks: whatever moves all of them is called market, perhaps wrongly.

@@ -121,7 +121,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | rule | same money; same risk per stock; least movement; even on the map; neutral on the map; most bets; the index less its risks; a network that starts from the index | network that starts from the index | free | family, how the map is drawn, number of risks shown, most in a stock, direction, stocks to choose from | **measure again**: how the map is drawn changed | Those that ignore company value lag the index by 3 to 6 points a year; starting from it keeps the return with 81 to 86 % of the volatility |
 | market in the balance | apart; one risk among the others; capped | one risk among the others, with a small total risk | free | rule, direction | measured | Apart, 98 % of the risk stays in the market; counted without a small total risk: 18 stocks, deeper fall |
 | stocks to choose from | 200; 500; 1,500; all | 1,000 | free | rule | measured | Links are worth more with more stocks |
-| most in a stock | none; 5 %; 1 %; tied to volume | 5 % | free | rule, stocks to choose from | **measure again**: rule, stocks to choose from changed | 5 % costs little, 1 % kills the gain |
+| most in a stock | none; 5 %; 2 %; 1 %; tied to volume | 5 % | free | rule, stocks to choose from | **measure again**: rule, stocks to choose from changed | 5 % costs little, 1 % kills the gain; for the balanced portfolio 2 % is kept (G23) |
 | least in a stock | none; 0.1 % | none | free | costs | to do |  |
 | most in a group | none; 20 % per industry | none | free | rule | to do | What the map must do by itself |
 | number of stocks held | free; 30; 100 | free | free | rule | later | A result, not an aim |
