@@ -308,8 +308,24 @@ American stocks and Treasury bills, daily, 1937-2026, 16 falls beyond 20 %.
 - **No rule replaces the present one** (no interval above zero). A floor of 50 % costs nothing and catches a little more of the rebounds: a choice of prudence. What works without any forecast is to keep fixed shares of risk among classes: when stocks fall more than the rest, bringing the shares back buys them low.
 - *Limits*: one market; 16 falls; peaks and troughs are named afterwards; bills only, no bonds or gold here. [timing.txt](timing.txt)
 
+## G26. A curiosity: sell each rise, buy each fall
+500 most traded American stocks, chosen again each year, 1998-2026; money out of a stock is in Treasury bills.
+| | Time in stocks | Return, free | At 0.05 % per trade | Sharpe, at 0.05 % | 100 dollars become, at 0.05 % |
+|---|---|---|---|---|---|
+| **Held** | 100 % | **9.9 %** | **9.9 %** | 0.45 | **1,526** |
+| Sold after each day of rise, bought after each day of fall | 49 % | 8.8 % | 2.0 % | 0.06 | 180 |
+| Sold after +5 %, bought after -5 % | 43 % | 9.0 % | 8.2 % | 0.51 | 971 |
+| Sold after +10 %, bought after -10 % | 46 % | 8.0 % | 7.7 % | 0.47 | 849 |
+| Sold after +20 %, bought after -20 % | 63 % | 6.9 % | 6.7 % | 0.37 | 662 |
+| Half stock, half bills, brought back each day | 50 % | 6.8 % | 6.7 % | 0.46 | 652 |
+| The opposite: bought after a rise, sold after a fall | 51 % | 5.5 % | -0.9 % | -0.21 | 77 |
+
+- **No rule earns more than holding.** The 5 % of stocks that rose most gained 119 % in the year when held, 43 % when sold at each +5 %: the great winners are sold too early.
+- **Yet something is there**: prices take back part of their moves. Out half of the time, "+5 / -5 %" earns 8.2 % where a fixed share of 43 % would earn 5.5 %; the opposite rule earns less than its fixed share. For the risk taken it was better in 1998-2012 (0.48 against 0.34), worse since 2013 (0.56 against 0.61).
+- *Limits*: the best of six rules on years already seen; companies that died are mostly missing before 2013, and buying what falls is what they would have hurt most; no tax, though each sale is taxed; closing prices exaggerate daily returns to the mean. A curiosity: the charter forbids selling on the price alone. [zigzag.txt](zigzag.txt)
+
 ## Limits
 - Company values are missing for 8 to 21 % of the stocks at the dates sampled: they get no weight wherever stocks are weighted by value.
-- Some 260 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Some 270 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.

@@ -72,3 +72,5 @@ date,study,question,trials,years looked at,where
 2026-12-27,gap,"risks shared by few companies: no limit, companies counted as risks, room by breadth",3,2005-2026,docs/gap/breadth.py
 2026-12-27,gap,"speed of the share of stocks: slow, usual, fast, fast to come back, floor, VIX",6,1937-2026,docs/gap/timing.py
 2026-12-27,gap,"price on the risk of the companies in place of the limit per stock",3,2005-2026,docs/gap/breadth.py
+2026-12-27,gap,"curiosity: sell what rises, buy what falls, 6 rules at 3 costs",6,1997-2026,docs/gap/zigzag.py
+2026-12-27,gap,"one network for risks and weights: two forms, three draws, and two more draws of the map alone",8,1997-2026,docs/gap/one.py

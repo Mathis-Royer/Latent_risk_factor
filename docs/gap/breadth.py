@@ -34,65 +34,78 @@ def count(x: np.ndarray) -> np.ndarray:
     return np.abs(x).sum(0) ** 2 / (x ** 2).sum(0)
 
 
+def pieces(C: np.ndarray, vol: np.ndarray) -> tuple[np.ndarray, ...]:
+    """Links with the market, exposures to the latent risks, part proper to each stock (volatility), all of size one."""
+    beta = C.sum(1) / C.sum() ** 0.5
+    size, axes = np.linalg.eigh(C - np.outer(beta, beta))
+    b = axes[:, -RISKS:] * size[-RISKS:].clip(1e-4) ** 0.5
+    b = b @ turn(b, 40)
+    return beta, b, (1 - beta ** 2 - (b ** 2).sum(1)).clip(0.01) ** 0.5
+
+
+def solve(C: np.ndarray, vol: np.ndarray, plan: tuple, known: tuple | None = None) -> np.ndarray:
+    """Weights given by one rule: limit per stock, companies counted as risks, room by breadth, price."""
+    cap, companies, room, price = plan
+    beta, b, own = known or pieces(C, vol)
+    S = torch.tensor(C * np.outer(vol, vol) * YEAR, dtype=torch.float32)
+    B = torch.tensor(np.column_stack([beta, b]) * vol[:, None] * YEAR ** 0.5, dtype=torch.float32)
+    D = torch.tensor((own * vol) ** 2 * YEAR, dtype=torch.float32)
+    aim = torch.ones(RISKS + 1)
+    if room:
+        broad = (b ** 2).sum(0) ** 2 / (b ** 4).sum(0)
+        aim[1:] = torch.tensor(broad / broad.mean())
+    aim = aim / aim.sum()
+    noise = torch.randn(len(vol), generator=torch.Generator().manual_seed(0))
+    score = (torch.tensor(-np.log(vol), dtype=torch.float32) + 0.1 * noise).requires_grad_()
+    opt = torch.optim.Adam([score], 0.1)
+
+    def money() -> torch.Tensor:
+        w = torch.softmax(score, 0)
+        for _ in range(0 if cap == 1 else 25):
+            w = w.clamp(max=cap)
+            w = w / w.sum()
+        return w
+    for i in range(300):
+        opt.param_groups[0]["lr"] = 0.1 * (1 - i / 300) + 0.002
+        w = money()
+        q = (B.T @ w) ** 2
+        if companies:
+            q = torch.cat([q, w ** 2 * D])
+        q = q / q.sum() + 1e-12
+        loss = (w @ S @ w).log() + (q * (q.log() - (0 if companies else aim.log()))).sum()
+        loss = (loss + price * (w ** 2 * D).sum().log()) / (1 + price)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    with torch.no_grad():
+        return money().double().numpy()
+
+
 def one(job: tuple) -> tuple[dict, dict, np.ndarray]:
     """Portfolios of one date; what they hold; for each latent risk: companies that carry it, size announced, seen."""
     torch.set_num_threads(1)
     model, k, vol, after = job
     C = np.load(f"{LINKS}/{model}/{k}.npy")[:SIZE, :SIZE].astype(np.float64)
     C = C + np.diag(1 - np.diag(C))
-    beta = C.sum(1) / C.sum() ** 0.5
-    size, axes = np.linalg.eigh(C - np.outer(beta, beta))
-    b = axes[:, -RISKS:] * size[-RISKS:].clip(1e-4) ** 0.5
-    b = b @ turn(b, 40)
+    beta, b, own = pieces(C, vol)
     broad = (b ** 2).sum(0) ** 2 / (b ** 4).sum(0)
-    own = (1 - beta ** 2 - (b ** 2).sum(1)).clip(0.01) ** 0.5
     # Does the risk last? Agitation of its own basket, beyond unrelated stocks, announced and over the next 60 days.
     u, z = b / np.linalg.norm(b, axis=0), after / after.std(0).clip(1e-6)
     z = z - np.outer(z @ beta / (beta @ beta), beta)
     left = 1 - beta ** 2
     said = np.einsum("ik,ij,jk->k", u, C - np.outer(beta, beta), u) - (u ** 2 * left[:, None]).sum(0)
     seen = ((z @ u) ** 2).mean(0) - (u ** 2 * (z ** 2).mean(0)[:, None]).sum(0)
-    S = torch.tensor(C * np.outer(vol, vol) * YEAR, dtype=torch.float32)
-    B = torch.tensor(np.column_stack([beta, b]) * vol[:, None] * YEAR ** 0.5, dtype=torch.float32)
-    D = torch.tensor((own * vol) ** 2 * YEAR, dtype=torch.float32)
     made, what = {}, {}
-    for name, (cap, companies, room, price) in PLANS.items():
-        aim = torch.ones(RISKS + 1)
-        if room:
-            aim[1:] = torch.tensor(broad / broad.mean())
-        aim = aim / aim.sum()
-        noise = torch.randn(SIZE, generator=torch.Generator().manual_seed(0))
-        score = (torch.tensor(-np.log(vol), dtype=torch.float32) + 0.1 * noise).requires_grad_()
-        opt = torch.optim.Adam([score], 0.1)
-
-        def money() -> torch.Tensor:
-            w = torch.softmax(score, 0)
-            for _ in range(0 if cap == 1 else 25):
-                w = w.clamp(max=cap)
-                w = w / w.sum()
-            return w
-        for i in range(300):
-            opt.param_groups[0]["lr"] = 0.1 * (1 - i / 300) + 0.002
-            w = money()
-            q = (B.T @ w) ** 2
-            if companies:
-                q = torch.cat([q, w ** 2 * D])
-            q = q / q.sum() + 1e-12
-            loss = (w @ S @ w).log() + (q * (q.log() - (0 if companies else aim.log()))).sum()
-            loss = (loss + price * (w ** 2 * D).sum().log()) / (1 + price)
-            opt.zero_grad()
-            loss.backward()
-            opt.step()
-        with torch.no_grad():
-            w = money()
-            x, c = w.double().numpy(), ((B.T @ w) ** 2).numpy()
+    for name, plan in PLANS.items():
+        x = solve(C, vol, plan, (beta, b, own))
+        c = ((np.column_stack([beta, b]) * vol[:, None]).T @ x) ** 2
         parts = x[:, None] * vol[:, None] * b
         few = np.argsort(broad)[:6]
         made[name] = x
-        what[name] = (1 / (x ** 2).sum(), x.max(), (x ** 2 * D.numpy()).sum() ** 0.5, c[0] / c.sum(),
+        what[name] = (1 / (x ** 2).sum(), x.max(), ((x * own * vol) ** 2).sum() ** 0.5 * YEAR ** 0.5, c[0] / c.sum(),
                       np.median(count(parts)), np.median(count(parts[:, few])),
                       c[1:][few].sum() / c[1:].sum(), np.sort(x)[-10:].sum(),
-                      x[x > 0.95 * cap].sum())
+                      x[x > 0.95 * plan[0]].sum())
     return made, what, np.stack([broad, said, seen])
 
 
