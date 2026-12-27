@@ -1,0 +1,96 @@
+
+linear, 2005-01-03 to 2026-09-30 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 13 quarters when stocks lose 5 % | 37 when they gain 5 % | between | stocks held | traded a year | bets | share of the market
+S&P 500 | 10.9 | 18.9 | 0.55 | +0.00 +0.00 | 55 | -37 | -5.3 | +4.4 | +0.6 | 
+least movement | 8.3 | 12.5 | 0.56 | -0.28 +0.29 | 35 | -21 | -3.4 | +3.4 | +1.1 | 63 | 3.0 | 2 | 79 %
+balanced, market among the risks, a = 0.3 | 8.4 | 12.6 | 0.56 | -0.32 +0.34 | 34 | -20 | -3.0 | +3.1 | +1.3 | 57 | 2.9 | 3 | 72 %
+balanced, market among the risks, a = 1 | 8.2 | 13.1 | 0.54 | -0.39 +0.31 | 36 | -22 | -2.7 | +2.9 | +1.1 | 46 | 2.7 | 4 | 66 %
+the same, axes turned at random | 8.1 | 14.7 | 0.48 | -0.47 +0.30 | 38 | -23 | -2.3 | +2.4 | +1.3 | 46 | 2.6 | 7 | 54 %
+balanced, market apart, a = 1 | 10.0 | 17.6 | 0.53 | -0.11 +0.09 | 53 | -35 | -5.5 | +4.4 | +0.7 | 514 | 4.9 | 1 | 99 %
+network that starts from the index | 10.5 | 14.6 | 0.63 | +0.01 +0.18 | 45 | -29 | -5.0 | +4.6 | +0.9 | 358 | 2.1
+S&P 500, with bonds and gold 3 to 1 | 10.0 | 9.9 | 0.83 | +0.04 +0.50 | 23 | -16 | -2.9 | +4.9 | +1.0 | 
+least movement, with bonds and gold 3 to 1 | 8.1 | 8.3 | 0.76 | -0.21 +0.62 | 18 | -6 | -1.1 | +3.4 | +1.5 | 
+balanced, market among the risks, a = 0.3, with bonds and gold 3 to 1 | 8.2 | 8.5 | 0.76 | -0.25 +0.62 | 17 | -6 | -0.6 | +3.1 | +1.6 | 
+balanced, market among the risks, a = 1, with bonds and gold 3 to 1 | 8.1 | 8.8 | 0.73 | -0.32 +0.61 | 17 | -6 | -0.3 | +2.9 | +1.5 | 
+the same, axes turned at random, with bonds and gold 3 to 1 | 7.9 | 9.6 | 0.65 | -0.43 +0.56 | 19 | -7 | -0.1 | +2.3 | +1.5 | 
+balanced, market apart, a = 1, with bonds and gold 3 to 1 | 9.4 | 9.7 | 0.79 | -0.02 +0.50 | 23 | -14 | -3.1 | +4.7 | +1.1 | 
+network that starts from the index, with bonds and gold 3 to 1 | 9.8 | 8.7 | 0.91 | +0.10 +0.62 | 19 | -13 | -2.6 | +5.0 | +1.3 | 
+
+linear, 2005-01-03 to 2013-12-31 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 8 quarters when stocks lose 5 % | 15 when they gain 5 % | between | stocks held | traded a year | bets | share of the market
+S&P 500 | 7.0 | 21.1 | 0.35 | +0.00 +0.00 | 55 | -37 | -4.7 | +4.1 | +0.5 | 
+least movement | 8.0 | 12.7 | 0.54 | -0.23 +0.57 | 35 | -21 | -3.2 | +4.1 | +1.0 | 57 | 2.7 | 2 | 79 %
+balanced, market among the risks, a = 0.3 | 8.1 | 12.7 | 0.55 | -0.25 +0.60 | 34 | -20 | -3.1 | +3.9 | +1.3 | 50 | 2.5 | 3 | 72 %
+balanced, market among the risks, a = 1 | 7.1 | 13.0 | 0.47 | -0.31 +0.52 | 36 | -22 | -3.6 | +3.8 | +1.2 | 40 | 2.5 | 4 | 66 %
+the same, axes turned at random | 7.5 | 13.3 | 0.49 | -0.32 +0.55 | 38 | -23 | -3.4 | +3.3 | +1.7 | 36 | 2.3 | 7 | 54 %
+balanced, market apart, a = 1 | 8.7 | 20.1 | 0.44 | -0.01 +0.20 | 53 | -35 | -4.9 | +4.4 | +0.9 | 514 | 5.0 | 1 | 99 %
+network that starts from the index | 8.4 | 16.0 | 0.48 | +0.01 +0.28 | 45 | -29 | -4.5 | +4.6 | +0.8 | 345 | 1.9
+S&P 500, with bonds and gold 3 to 1 | 9.3 | 9.9 | 0.79 | +0.09 +0.76 | 22 | -9 | -1.9 | +4.6 | +1.3 | 
+least movement, with bonds and gold 3 to 1 | 8.5 | 7.9 | 0.88 | -0.11 +1.09 | 17 | -5 | -0.5 | +4.0 | +1.8 | 
+balanced, market among the risks, a = 0.3, with bonds and gold 3 to 1 | 8.7 | 7.8 | 0.90 | -0.11 +1.12 | 16 | -4 | -0.3 | +3.9 | +2.2 | 
+balanced, market among the risks, a = 1, with bonds and gold 3 to 1 | 8.4 | 7.9 | 0.86 | -0.15 +1.08 | 17 | -5 | -0.7 | +3.7 | +2.2 | 
+the same, axes turned at random, with bonds and gold 3 to 1 | 8.4 | 8.1 | 0.84 | -0.20 +1.10 | 18 | -6 | -0.5 | +3.2 | +2.6 | 
+balanced, market apart, a = 1, with bonds and gold 3 to 1 | 10.1 | 10.0 | 0.85 | +0.15 +0.82 | 23 | -8 | -2.0 | +4.7 | +1.7 | 
+network that starts from the index, with bonds and gold 3 to 1 | 9.6 | 8.7 | 0.92 | +0.16 +0.92 | 19 | -7 | -1.6 | +4.9 | +1.6 | 
+
+linear, 2014-01-02 to 2026-09-30 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 5 quarters when stocks lose 5 % | 23 when they gain 5 % | between | stocks held | traded a year | bets | share of the market
+S&P 500 | 13.7 | 17.1 | 0.72 | +0.00 +0.00 | 34 | -18 | -5.8 | +4.8 | +0.7 | 
+least movement | 8.6 | 12.4 | 0.57 | -0.52 +0.25 | 32 | -1 | -3.5 | +2.9 | +1.2 | 68 | 3.2 | 2 | 79 %
+balanced, market among the risks, a = 0.3 | 8.7 | 12.6 | 0.57 | -0.61 +0.29 | 30 | -4 | -2.8 | +2.6 | +1.2 | 61 | 3.1 | 3 | 72 %
+balanced, market among the risks, a = 1 | 9.1 | 13.1 | 0.58 | -0.67 +0.28 | 26 | -5 | -1.2 | +2.5 | +1.1 | 50 | 2.9 | 4 | 66 %
+the same, axes turned at random | 8.5 | 15.6 | 0.48 | -0.80 +0.24 | 34 | -8 | -1.2 | +1.9 | +1.1 | 52 | 2.8 | 7 | 54 %
+balanced, market apart, a = 1 | 11.0 | 15.6 | 0.62 | -0.25 +0.06 | 36 | -12 | -6.1 | +4.4 | +0.5 | 513 | 4.9 | 1 | 99 %
+network that starts from the index | 12.0 | 13.5 | 0.77 | -0.07 +0.15 | 27 | -13 | -5.6 | +4.7 | +1.0 | 367 | 2.2
+S&P 500, with bonds and gold 3 to 1 | 10.5 | 9.9 | 0.86 | -0.17 +0.40 | 23 | -16 | -4.6 | +5.1 | +0.9 | 
+least movement, with bonds and gold 3 to 1 | 7.8 | 8.7 | 0.69 | -0.58 +0.43 | 18 | -6 | -1.9 | +3.0 | +1.3 | 
+balanced, market among the risks, a = 0.3, with bonds and gold 3 to 1 | 7.9 | 9.0 | 0.67 | -0.66 +0.47 | 17 | -6 | -1.1 | +2.8 | +1.3 | 
+balanced, market among the risks, a = 1, with bonds and gold 3 to 1 | 8.0 | 9.4 | 0.66 | -0.75 +0.48 | 16 | -6 | +0.2 | +2.6 | +1.1 | 
+the same, axes turned at random, with bonds and gold 3 to 1 | 7.5 | 10.6 | 0.55 | -0.87 +0.39 | 19 | -7 | +0.4 | +2.0 | +1.0 | 
+balanced, market apart, a = 1, with bonds and gold 3 to 1 | 9.0 | 9.5 | 0.75 | -0.32 +0.32 | 21 | -14 | -4.9 | +4.7 | +0.7 | 
+network that starts from the index, with bonds and gold 3 to 1 | 9.9 | 8.6 | 0.91 | -0.13 +0.47 | 18 | -13 | -4.3 | +5.1 | +1.1 | 
+
+risks64linkslong, 2010-01-04 to 2026-09-30 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 6 quarters when stocks lose 5 % | 32 when they gain 5 % | between | stocks held | traded a year | bets | share of the market
+S&P 500 | 14.2 | 17.1 | 0.78 | +0.00 +0.00 | 34 | -18 | -7.5 | +4.9 | +0.6 | 
+least movement | 9.3 | 12.2 | 0.67 | -0.43 +0.27 | 34 | -5 | -3.7 | +3.2 | +1.1 | 70 | 3.1 | 3 | 70 %
+balanced, market among the risks, a = 0.3 | 9.7 | 12.3 | 0.70 | -0.45 +0.33 | 33 | -2 | -3.4 | +3.1 | +1.4 | 68 | 3.0 | 5 | 58 %
+balanced, market among the risks, a = 1 | 11.0 | 12.7 | 0.77 | -0.39 +0.40 | 30 | -3 | -2.1 | +3.1 | +1.5 | 66 | 3.2 | 6 | 48 %
+the same, axes turned at random | 10.1 | 13.7 | 0.67 | -0.53 +0.32 | 34 | -5 | -1.4 | +2.5 | +1.4 | 66 | 3.3 | 12 | 35 %
+balanced, market apart, a = 1 | 11.4 | 15.8 | 0.67 | -0.25 +0.03 | 37 | -9 | -7.4 | +4.4 | +0.5 | 511 | 4.9 | 1 | 98 %
+network that starts from the index | 12.9 | 13.4 | 0.86 | -0.02 +0.20 | 27 | -13 | -7.0 | +5.0 | +0.8 | 362 | 2.1
+S&P 500, with bonds and gold 3 to 1 | 11.0 | 9.7 | 0.97 | -0.09 +0.47 | 23 | -16 | -3.6 | +4.9 | +1.0 | 
+least movement, with bonds and gold 3 to 1 | 8.2 | 8.5 | 0.80 | -0.46 +0.48 | 19 | -6 | +0.4 | +2.9 | +1.4 | 
+balanced, market among the risks, a = 0.3, with bonds and gold 3 to 1 | 8.3 | 8.8 | 0.79 | -0.49 +0.48 | 18 | -5 | +0.5 | +2.6 | +1.5 | 
+balanced, market among the risks, a = 1, with bonds and gold 3 to 1 | 9.0 | 9.0 | 0.84 | -0.46 +0.54 | 17 | -7 | +1.4 | +2.6 | +1.7 | 
+the same, axes turned at random, with bonds and gold 3 to 1 | 8.5 | 9.5 | 0.75 | -0.57 +0.48 | 17 | -6 | +2.4 | +2.1 | +1.5 | 
+balanced, market apart, a = 1, with bonds and gold 3 to 1 | 9.5 | 9.3 | 0.87 | -0.24 +0.38 | 19 | -11 | -3.0 | +4.3 | +0.9 | 
+network that starts from the index, with bonds and gold 3 to 1 | 10.4 | 8.4 | 1.05 | -0.06 +0.57 | 18 | -13 | -2.9 | +4.9 | +1.2 | 
+
+risks64linkslong, 2010-01-04 to 2013-12-31 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 2 quarters when stocks lose 5 % | 10 when they gain 5 % | between | stocks held | traded a year | bets | share of the market
+S&P 500 | 15.8 | 16.8 | 0.96 | +0.00 +0.00 | 19 | 2 | -8.5 | +5.2 | +0.5 | 
+least movement | 13.3 | 10.2 | 1.27 | -0.46 +0.91 | 9 | 9 | -2.2 | +4.6 | +1.8 | 59 | 2.3 | 3 | 70 %
+balanced, market among the risks, a = 0.3 | 12.2 | 10.4 | 1.16 | -0.60 +0.85 | 10 | 10 | -2.8 | +4.5 | +1.6 | 57 | 2.4 | 5 | 58 %
+balanced, market among the risks, a = 1 | 12.5 | 10.8 | 1.14 | -0.71 +0.95 | 10 | 8 | -3.6 | +4.1 | +2.8 | 53 | 2.6 | 6 | 48 %
+the same, axes turned at random | 13.2 | 10.7 | 1.21 | -0.61 +0.98 | 9 | 5 | -1.9 | +4.1 | +2.7 | 46 | 2.4 | 12 | 35 %
+balanced, market apart, a = 1 | 16.3 | 16.3 | 1.00 | -0.11 +0.22 | 19 | -2 | -8.3 | +5.1 | +1.3 | 515 | 4.7 | 1 | 98 %
+network that starts from the index | 15.7 | 13.1 | 1.18 | +0.03 +0.39 | 13 | 10 | -7.2 | +5.6 | +0.9 | 344 | 1.8
+S&P 500, with bonds and gold 3 to 1 | 12.5 | 8.9 | 1.37 | -0.32 +0.96 | 6 | 10 | -1.3 | +5.3 | +1.1 | 
+least movement, with bonds and gold 3 to 1 | 10.9 | 7.2 | 1.48 | -0.88 +1.72 | 10 | 4 | +5.7 | +3.8 | +2.2 | 
+balanced, market among the risks, a = 0.3, with bonds and gold 3 to 1 | 9.7 | 7.3 | 1.31 | -1.07 +1.54 | 10 | 1 | +4.6 | +3.6 | +2.0 | 
+balanced, market among the risks, a = 1, with bonds and gold 3 to 1 | 9.7 | 7.3 | 1.31 | -1.01 +1.58 | 10 | 2 | +3.4 | +3.3 | +3.3 | 
+the same, axes turned at random, with bonds and gold 3 to 1 | 10.4 | 7.3 | 1.39 | -0.96 +1.64 | 10 | 3 | +5.2 | +3.4 | +3.1 | 
+balanced, market apart, a = 1, with bonds and gold 3 to 1 | 12.9 | 8.9 | 1.41 | -0.30 +1.01 | 6 | 9 | -0.9 | +5.2 | +1.9 | 
+network that starts from the index, with bonds and gold 3 to 1 | 12.6 | 7.7 | 1.58 | -0.23 +1.27 | 6 | 9 | +0.5 | +5.5 | +1.4 | 
+
+risks64linkslong, 2014-01-02 to 2026-09-30 | return | volatility | Sharpe | less that of the index, 95 % | largest fall | worst year | at 10 % of volatility: 4 quarters when stocks lose 5 % | 23 when they gain 5 % | between | stocks held | traded a year | bets | share of the market
+S&P 500 | 13.7 | 17.1 | 0.72 | +0.00 +0.00 | 34 | -18 | -7.0 | +4.8 | +0.6 | 
+least movement | 8.1 | 12.7 | 0.52 | -0.56 +0.19 | 34 | -5 | -4.5 | +2.8 | +1.0 | 73 | 3.3 | 3 | 70 %
+balanced, market among the risks, a = 0.3 | 9.0 | 12.8 | 0.58 | -0.56 +0.30 | 33 | -2 | -3.8 | +2.6 | +1.3 | 72 | 3.2 | 5 | 58 %
+balanced, market among the risks, a = 1 | 10.6 | 13.2 | 0.68 | -0.50 +0.38 | 30 | -3 | -1.5 | +2.8 | +1.2 | 70 | 3.4 | 6 | 48 %
+the same, axes turned at random | 9.2 | 14.5 | 0.55 | -0.68 +0.28 | 34 | -5 | -1.3 | +2.1 | +1.2 | 72 | 3.6 | 12 | 35 %
+balanced, market apart, a = 1 | 9.9 | 15.6 | 0.56 | -0.36 +0.01 | 37 | -9 | -6.9 | +4.0 | +0.4 | 510 | 5.0 | 1 | 98 %
+network that starts from the index | 12.0 | 13.5 | 0.77 | -0.07 +0.15 | 27 | -13 | -6.9 | +4.8 | +0.8 | 367 | 2.2
+S&P 500, with bonds and gold 3 to 1 | 10.5 | 9.9 | 0.86 | -0.17 +0.40 | 23 | -16 | -4.7 | +4.7 | +1.0 | 
+least movement, with bonds and gold 3 to 1 | 7.4 | 8.9 | 0.63 | -0.60 +0.34 | 19 | -6 | -1.7 | +2.6 | +1.2 | 
+balanced, market among the risks, a = 0.3, with bonds and gold 3 to 1 | 7.9 | 9.2 | 0.67 | -0.61 +0.43 | 18 | -5 | -1.0 | +2.4 | +1.5 | 
+balanced, market among the risks, a = 1, with bonds and gold 3 to 1 | 8.8 | 9.5 | 0.73 | -0.59 +0.50 | 17 | -7 | +0.7 | +2.5 | +1.4 | 
+the same, axes turned at random, with bonds and gold 3 to 1 | 7.9 | 10.1 | 0.62 | -0.78 +0.44 | 17 | -6 | +1.4 | +1.8 | +1.3 | 
+balanced, market apart, a = 1, with bonds and gold 3 to 1 | 8.5 | 9.5 | 0.71 | -0.39 +0.29 | 19 | -11 | -4.1 | +4.0 | +0.8 | 
+network that starts from the index, with bonds and gold 3 to 1 | 9.8 | 8.6 | 0.90 | -0.15 +0.46 | 18 | -13 | -4.5 | +4.7 | +1.1 | 

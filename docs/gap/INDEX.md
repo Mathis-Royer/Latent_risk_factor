@@ -10,7 +10,7 @@ renewed every 60 days, costs and failures counted. "Fall" is the largest one. In
 3. **Bonds and gold cut the falls by a third to a half. They do not raise the Sharpe ratio over 1954-2025**: 0.54 against 0.52. The better figures since 2006 owe much to falling rates, then to gold.
 4. **Links help to hold the index with few stocks**, by little once in an account: with some 62 stocks, 2.2 to 2.3 % of distance a year, against 2.5 % with 54 stocks chosen by sectors. PCA is enough for that.
 5. **Neither puts, nor calls sold, nor a trend rule beat simply holding fewer stocks** (1986-2026, real prices of options).
-6. **Giving the same weight to every latent risk raises the risk outside the market by a sixth.** Lowering their sum does help, by 5 % with 30 stocks, 1 % with 300.
+6. **Balancing the risks, the market being one of them, gives the steadiest result**: with bonds and gold, a gain on average when stocks fall, rise or stay (2010-2026), for 2 points of return a year less than the same mix with the index. Six quarters of loss only: not proven.
 
 ## G1. Where the gap came from (2014-2026)
 | Weights | Return | Volatility | Sharpe |
@@ -191,14 +191,51 @@ Lists of stocks drawn at random among the 500 most traded, 2010-2026, 35 dates, 
 | Same weight for each of 30 risks: 64 risks and weak links | | **+19 %** | |
 
 - **The map is useful outside the market, but little, and less and less as stocks are added** (we expected a quarter). Many stocks held evenly have nearly no latent risk without any map.
-- **Giving every risk the same weight increases the risk outside the market by a sixth**: to make a small risk weigh as much as a large one, one must bet on it (140 stocks that count instead of 449 out of 500). The aim should be the least latent risk, not the most even one.
+- **Evenness alone, without any care for the total, increases the risk outside the market by a sixth.** This is only half of the owner's aim, which also asks for a small total risk and counts the market: the whole aim is tested in G19, and this line says nothing against it.
 - The best network does no better than the linear model here. A first version of this test was void (see the script). [outside.txt](outside.txt)
 
 ## G17, G18. Running, and memory by resemblance
 G17 (learning again every year, half year, quarter, month) waits for the graphics chip. G18: [resemblance.py](../latent/resemblance.py), reported in the [DVT](../DVT.md), section 2.
 
+## G19. The complete aim of the owner: equal shares of risk and a small total risk, market included
+The founding text asks for two things at once. The earlier tests of evenness kept only the first, and left the market apart: they had not tested the owner's idea. Here: least *log(variance) - a x entropy of the shares*, 500 most traded American stocks of the day, usual accounts after costs, map of the network with 64 risks and weak links.
+| 2010-2026 | Return | Volatility | Sharpe | Fall | Worst year | 6 quarters when stocks lose 5 % | 32 when they gain 5 % | Others | Bets | Market, % of risk |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S&P 500 | 14.2 % | 17.1 % | 0.78 | 34 % | -18 % | -7.5 | +4.9 | +0.6 | | |
+| Balanced, market apart | 11.4 % | 15.8 % | 0.67 | 37 % | -9 % | -7.4 | +4.4 | +0.5 | 1 | 98 % |
+| Least movement | 9.3 % | 12.2 % | 0.67 | 34 % | -5 % | -3.7 | +3.2 | +1.1 | 3 | 70 % |
+| **Balanced, market among the risks** (a = 1) | **11.0 %** | **12.7 %** | **0.77** | 30 % | **-3 %** | **-2.1** | +3.1 | +1.5 | **6** | **48 %** |
+| The same, axes turned at random | 10.1 % | 13.7 % | 0.67 | 34 % | -5 % | -1.4 | +2.5 | +1.4 | | |
+| Network that starts from the index | 12.9 % | 13.4 % | 0.86 | 27 % | -13 % | -7.0 | +5.0 | +0.8 | | |
+| *With bonds and gold, 3 to 1*: S&P 500 | 11.0 % | 9.7 % | 0.97 | 23 % | -16 % | -3.6 | +4.9 | +1.0 | | |
+| **Balanced, market among the risks** | 9.0 % | 9.0 % | 0.84 | **17 %** | **-7 %** | **+1.4** | **+2.6** | **+1.7** | | |
+| Network that starts from the index | 10.4 % | 8.4 % | 1.05 | 18 % | -13 % | -2.9 | +4.9 | +1.2 | | |
+
+*The three columns of quarters: mean gain above bills in points, every portfolio brought to 10 % of volatility.*
+- **It does what the owner asks: a result that depends less on the state of the market.** With bonds and gold it gains on average in the three kinds of quarters. The price: 2 points of return a year against the same mix made of the index, and a lower Sharpe ratio, not proven either way.
+- **What does it is the market counted among the risks**, as the owner says: apart, it keeps 98 % of the risk and nothing is balanced. Axes turned at random give the same calm in falls; the true map brings less volatility (12.7 against 13.7 %) and a better Sharpe ratio (0.77 against 0.67), not proven.
+- *Since 2005, with the links of the linear model*, 13 quarters of loss: the same calm (-2.7 against -5.3), Sharpe ratio 0.54 against 0.55, 0.58 since 2014 (the network: 0.68).
+- *On mixed assets* ([balance.txt](balance.txt), 2008-2026: 400 stocks, bonds, gold, raw materials, currencies), balancing latent risks without a name raises the bets from 3 to 10 and halves the loss of 2022 (-4 % against -8 %), but earns nothing above bills (Sharpe ratio 0.0): it gives as much room to
+  currencies and raw materials, which paid nothing, as to stocks. **Between classes, balance by class (3 to 1); inside stocks, by latent risks.**
+- *Limits*: six quarters of loss since 2010; a = 1 is one of three values tried, the others lie between it and least movement; the network learned before 2010. Trades three times the capital a year, against 2.1 for the network of the index. [balance_stocks.txt](balance_stocks.txt)
+
+## G20. How large were the giants on the day they were listed?
+Objection of the owner: giants are necessarily small when listed. Of the 48 companies listed after 1966 that reached the 20 largest, **63 % were already in the largest tenth in their first month**, 31 % between the middle and that tenth, 6 % below the middle. Of 14,125 companies that entered below the middle, 3 became giants (0.02 %);
+of 581 that entered in the largest tenth, 27 (4.6 %). They had been small before, but in private hands, out of our reach. *Limits*: mergers and spin-offs count as new companies; companies of the Nasdaq enter the file in 1973, some long after their listing. He is right on one point: many were not in the S&P 500 yet.
+
+## G21. Strong sleeping risks
+200 lists of 40 stocks, 97 dates, 2003-2025. Past quarters are replayed on the list through what its stocks look like today; does the worst replay announce the worst 63 days of the next year, beyond the market?
+| | Rank link | Once the forecast volatility is known |
+|---|---|---|
+| Forecast volatility (links of today) | +0.43 | |
+| Worst replay, two years | +0.37 | +0.06 (t = 2.6) |
+| Worst replay, all the past | +0.38 | **+0.09 (t = 4.2)** |
+| The same without its five strongest episodes | +0.39 | +0.08 (t = 3.9) |
+
+**First sign in favour of a memory, for the size of the worst loss and not for the links.** But the lead of the long memory over two years is not proven (+0.03, t = 1.2), nor that of the strongest episodes (+0.01, t = 1.0). Next: teach strong episodes more often (G22, queued), and use the replay as a ceiling per episode in the portfolio. [stress.txt](stress.txt)
+
 ## Limits
 - Company values are missing for 8 to 21 % of the stocks at the dates sampled: they get no weight wherever stocks are weighted by value.
-- Some 210 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
+- Some 240 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.

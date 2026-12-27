@@ -66,3 +66,17 @@ Written on 27 December 2026, 11 am, before the runs. Same accounts, costs and da
 | G18 `../latent/resemblance.py` | A memory tied to **resemblance** and not to names: what moved together among agitated, small, falling stocks in past falls, applied to the stocks that look like them today | A small gain in falls over recent links alone | No more than recent links described in the same way |
 
 The charter forbids a rule that sells on the price alone. A trend rule is shown in G12 to know what this refusal costs, not to be adopted.
+
+# The complete aim of the owner (G19 to G22)
+
+Written on 27 December 2026, 11 am, before the runs. **Correction of G16.** The founding text ([strategy_philosophy.md](../strategy_philosophy.md), principle 7) asks for two things at once: *equal shares of risk, the market being one of the risks, and a small total risk*. `even`, used in G16 and in the first tests, kept only the first half, without the
+market: its +19 % says nothing against the owner's aim. The aim of the charter stays.
+
+| | Question | Expected | Refuted if |
+|---|---|---|---|
+| G19 `balance.py` | The complete formula, least `log variance - a x entropy of the shares of risk`, market included, on stocks alone, then on stocks, bonds, gold, raw materials and currencies. a = 0 is the least movement; a very large is `even` | With several classes of assets, a middle value gives more independent bets than a = 0 and a steadier result than stocks: Sharpe ratio at least that of 3 to 1, smaller gaps between good and bad markets. With stocks alone, little: they all carry the market | No value of a does better than a = 0 and than 3 to 1 in steadiness |
+| G20 `small.py` | Objection of the owner: giants were small when they were listed. How large on the first day, and how long before the largest tenth? | Many listed below the middle in the old days, fewer since 1995; ten years or less to the largest tenth | |
+| G21 `stress.py` | The owner: a sleeping risk that is strong must stay longer in memory than a weak one. Strong past episodes replayed on a portfolio of today: do they announce its worst quarter better than its forecast volatility? | A small gain, for the worst quarters only | No gain once the volatility forecast is known |
+| G22 | Strong episodes taught more often: half of the steps drawn from the tenth of dates when links outside the market changed most, two draws, against the four draws of the reference | Better in falls, a little worse outside | Not better in falls |
+
+Steadiness: spread of the return between the three kinds of quarters (stocks fall by more than 5 %, rise by more than 5 %, between), all portfolios brought to 10 % of volatility; worst year; share of years above bills.

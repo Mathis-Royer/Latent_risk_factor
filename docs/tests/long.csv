@@ -9,4 +9,5 @@ Which form of network (first trainings)?,"3,000 steps count more than any archit
 Where does the gap with the S&P 500 come from and can it be closed?,"From the size of companies. A network starting from the index: 13.7 %, volatility 14.6 %, Sharpe 0.85, against 14.2, 17.1, 0.78 (2010-2026); not proven",up to date,[gap](gap/INDEX.md)
 Do options or trend protect better than holding fewer stocks?,"No, 1986-2026: put bought -1.2 points a year at equal volatility, call sold -2 to -3",up to date,[gap](gap/INDEX.md)
 Can tomorrow's giants be held while small?,"92 % of the 20 largest were in the largest tenth ten years before; never selling is what pays",up to date (monthly file unchanged),[gap](gap/INDEX.md)
-Does a map lower the risk left once the market is out?,"By 5 % with 30 stocks, 4 % with 100, 1 % with 300; the same weight for each risk raises it by 19 %",up to date,[gap](gap/INDEX.md)
+Does a map lower the risk left once the market is out?,"By 5 % with 30 stocks, 4 % with 100, 1 % with 300",up to date,[gap](gap/INDEX.md)
+Does balancing the risks make the result steadier?,"Yes with the market among the risks (2010-2026, six quarters of loss, not proven); no when it is left apart",up to date,[gap](gap/INDEX.md)

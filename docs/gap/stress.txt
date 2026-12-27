@@ -1,0 +1,7 @@
+97 dates, 2003-01-09 to 2025-12-01, 200 lists of 40 stocks | link with the worst 63 days of the next year (t) | once the forecast volatility is known (t)
+forecast volatility | +0.425 (+14.3) | +0.000 (+0.0)
+worst replay, all the past | +0.381 (+15.2) | +0.092 (+4.2)
+worst replay, two years | +0.368 (+13.9) | +0.061 (+2.6)
+worst replay, strongest left out | +0.387 (+15.7) | +0.082 (+3.9)
+all the past less two years, once the volatility is known: +0.030 (+1.2)
+all the past less the past without its five strongest episodes, once the volatility is known: +0.009 (+1.0)

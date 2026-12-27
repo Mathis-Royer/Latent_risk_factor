@@ -3,7 +3,8 @@
 Agreed with the owner on 26 December 2026. It comes before every other document. Reasons and method: [DVT.md](DVT.md).
 
 ## Aim, in this order
-1. **Balance the common risks of stocks, known or latent, and limit the losses in falls.**
+1. **Balance the common risks of stocks, known or latent, and limit the losses in falls.** The market is one of these risks. The bets of the portfolio must depend on one
+   another as little as possible, for a steady result whatever the state of the market.
 2. **For the risk taken, the best return**: the best Sharpe ratio.
 3. **Beat the S&P 500 if possible.** Always measured, never required.
 
