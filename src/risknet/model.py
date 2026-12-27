@@ -109,11 +109,15 @@ def main_directions(K: torch.Tensor, rank: int, rounds: int = 12) -> tuple[torch
     size = min(rank + 10 + rank // 2, n)  # spare directions: they make the last ones converge
     g = torch.Generator().manual_seed(0)
     Q = torch.randn(1, n, size, generator=g).to(K.device).expand(len(K), -1, -1)
-    for _ in range(rounds):
-        Y = K @ Q + 0.1 * Q  # the shift changes no direction; it keeps Y of full rank when history is short
+    eye = torch.eye(size, device=K.device)
+    for i in range(rounds + 1):
+        # The shift changes no direction; it keeps Y of full rank when history is short. Last round: Q alone, again.
+        Y = K @ Q + 0.1 * Q if i < rounds else Q
         # Columns of length one: when a few risks dominate, the weak ones would drown in the rounding of float32.
         Y = Y / Y.pow(2).sum(1, keepdim=True).sqrt()
-        low = torch.linalg.cholesky(Y.transpose(1, 2) @ Y + 1e-6 * torch.eye(size, device=K.device))
+        # A larger margin than rounding while the columns still look alike: Q spans the same space, and the last
+        # round makes it orthogonal.
+        low = torch.linalg.cholesky(Y.transpose(1, 2) @ Y + (3e-4 if i < rounds else 1e-6) * eye)
         Q = torch.linalg.solve_triangular(low, Y.transpose(1, 2), upper=False).transpose(1, 2)
     small = Q.transpose(1, 2) @ K @ Q
     lam, u = torch.linalg.eigh(((small + small.transpose(1, 2)) / 2).to(home))
