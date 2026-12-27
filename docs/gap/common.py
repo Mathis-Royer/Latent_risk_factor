@@ -28,6 +28,8 @@ class World:
             self.value, self.months = z["value"], z["months"]
         self.dates, self.ret = self.market.dates, self.market.ret
         self.bill = bill_rate(BILLS, self.dates)
+        if not os.path.exists("data/world.duckdb"):  # rented machine: trainings need no fund
+            return
         with duckdb.connect("data/world.duckdb", read_only=True) as db:
             t = db.execute("""select symbol, date, ret from price join asset using (id)
                            where kind = 'fund' and symbol in ('SPY','VFINX','VUSTX','GLD')""").df()

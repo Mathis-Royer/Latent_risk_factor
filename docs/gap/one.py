@@ -1,6 +1,7 @@
 """G27. One network for the risks and for the weights, against a map followed by a formula.
 
     python docs/gap/one.py             # eight trainings, then weights: results/gap/one_<form>_s<draw>/<row>.npy
+    python docs/gap/one.py draw 1      # the trainings of one draw only (scripts/modal_campaign.py)
     python docs/gap/one.py judge       # accounts; writes docs/gap/one.txt
     python docs/gap/one.py try         # three steps on the processor, to check that everything runs
 
@@ -32,6 +33,7 @@ from src.risknet.train import Recipe, fit, load  # noqa: E402
 PILOT, SIZE, RISKS, TURNS, MOST = "results/risknet/pilot", 500, 30, 8, 0.05
 PRICE, SHARE, STEPS, DATES, STOCKS = 0.5, 0.05, 1000, 8, 384
 FORMS = {"free": 0.0, "near": 2.0}  # pull towards the index
+CONTROL = "links"  # the same steps without any portfolio in the loss
 BEFORE = "2010-01-01"
 
 
@@ -124,7 +126,8 @@ def aim(w: torch.Tensor, ahead: torch.Tensor, risks: torch.Tensor, own: torch.Te
     return size.log() + (q * q.log()).sum(1) + PRICE * (w ** 2 * own.detach()).sum(1).log()
 
 
-def learn(market: Market, world: World, body: nn.Module, pull: float, seed: int, steps: int, path: str) -> One:
+def learn(market: Market, world: World, body: nn.Module, pull: float, seed: int, steps: int, path: str,
+          share: float = SHARE) -> One:
     """Links and weights together, from a network that already draws the map."""
     grid = market.grid("1997-01-01", BEFORE)
     torch.manual_seed(seed)
@@ -149,7 +152,7 @@ def learn(market: Market, world: World, body: nn.Module, pull: float, seed: int,
         C, w, risks, own = model(b, vol, index)
         links, whole = gaussian_loss(C, b.y).mean(), aim(w, ahead, risks, own, index, pull).mean()
         opt.zero_grad()
-        (links + SHARE * whole).backward()
+        (links + share * whole).backward()
         nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         if not torch.isfinite(links + whole):
@@ -178,7 +181,8 @@ def write(market: Market, world: World, model: One, name: str, rows: list[int]) 
         lost.append(base)
         x = w[0].cpu().numpy().astype(np.float64)
         x[x < 5e-4] = 0
-        np.savez(f"{LINKS}/{name}/{k}.npz", w=x / x.sum(), shares=shares(w, risks)[0].cpu().numpy(), surprise=base)
+        kept = {"C": C[0].half().cpu().numpy()} if CONTROL in name else {"w": x / x.sum()}
+        np.savez(f"{LINKS}/{name}/{k}.npz", shares=shares(w, risks)[0].cpu().numpy(), surprise=base, **kept)
     print(f"{name}: surprise {np.mean(lost):.4f} on {len(lost)} dates", flush=True)
 
 
@@ -212,20 +216,20 @@ def judge() -> None:
     rows = [k for k in world.rows("2009-10-01") if os.path.exists(f"{LINKS}/one_free_s0/{k}.npz")]
     plans: dict = {}
     seen: dict = {}
-    jobs = [(f"{LINKS}/risks64linkslong_s{s}/{k}.npz", k, world.move(k, world.stocks(k)[:SIZE])) for s in range(3)
-            for k in rows]
+    maps = {"two pieces": "risks64linkslong", "two pieces, links taught again": f"one_{CONTROL}"}
+    jobs = [(f"{LINKS}/{m}_s{s}/{k}.npz", k, world.move(k, world.stocks(k)[:SIZE])) for m in maps.values()
+            for s in range(3) for k in rows]
     with ProcessPoolExecutor(4) as pool:
         made = list(pool.map(formula, jobs, chunksize=4))
-    for s in range(3):
-        plans[f"two pieces, draw {s}"] = made[s * len(rows):(s + 1) * len(rows)]
-        seen[f"two pieces, draw {s}"] = [float(np.load(f"{LINKS}/risks64linkslong_s{s}/{k}.npz")["surprise"])
-                                         for k in rows]
+    for j, (n, s) in enumerate((n, s) for n in maps for s in range(3)):
+        plans[f"{n}, draw {s}"] = made[j * len(rows):(j + 1) * len(rows)]
+        seen[f"{n}, draw {s}"] = [float(np.load(f"{LINKS}/{maps[n]}_s{s}/{k}.npz")["surprise"]) for k in rows]
     for f in FORMS:
         for s in range(3):
             files = [np.load(f"{LINKS}/one_{f}_s{s}/{k}.npz") for k in rows]
             plans[f"one network, {f}, draw {s}"] = [z["w"] for z in files]
             seen[f"one network, {f}, draw {s}"] = [float(z["surprise"]) for z in files]
-    for n in ("two pieces", *(f"one network, {f}" for f in FORMS)):
+    for n in (*maps, *(f"one network, {f}" for f in FORMS)):
         plans[f"{n}, mean of the draws"] = [np.mean([plans[f"{n}, draw {s}"][i] for s in range(3)], 0)
                                             for i in range(len(rows))]
     old = [np.mean([np.load(f"{LINKS}/direct_index_s{s}/{k}.npy") for s in range(3)], 0) for k in rows]
@@ -277,7 +281,8 @@ def main() -> None:
     if sys.argv[-1] == "judge":
         return judge()
     trial = sys.argv[-1] == "try"
-    device = "mps" if torch.backends.mps.is_available() and not trial else "cpu"
+    device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    device = "cpu" if trial else device
     market, world = Market("data/panels/market.npz", device), World()
     rows = world.rows("2009-06-01")
     if trial:
@@ -288,7 +293,7 @@ def main() -> None:
                       f"{folder}/try.pt")
         print("pace", model.pace.exp().detach().numpy())
         return
-    for seed in range(3):
+    for seed in [int(sys.argv[2])] if sys.argv[1:2] == ["draw"] else range(3):
         path = f"{PILOT}/cross2010_risks64linkslong_s{seed}"
         if not os.path.exists(f"{path}/model.pt"):
             c = torch.load(f"{PILOT}/cross2010_risks64linkslong_s0/model.pt", map_location="cpu", weights_only=True)
@@ -299,12 +304,14 @@ def main() -> None:
             print(f"map, draw {seed}: {(time.time() - t) / 60:.0f} minutes", flush=True)
         if not os.path.exists(f"{LINKS}/risks64linkslong_s{seed}/{rows[-1]}.npz"):
             keep(market, world, seed, rows)
-        for form, pull in FORMS.items():
+        for form, pull in (FORMS | {CONTROL: 0.0}).items():
             name = f"one_{form}_s{seed}"
             if os.path.exists(f"{LINKS}/{name}/{rows[-1]}.npz"):
                 continue
             body = load(f"{path}/model.pt", device)
-            write(market, world, learn(market, world, body, pull, seed, STEPS, f"{LINKS}/{name}.pt"), name, rows)
+            share = 0.0 if form == CONTROL else SHARE
+            made = learn(market, world, body, pull, seed, STEPS, f"{LINKS}/{name}.pt", share)
+            write(market, world, made, name, rows)
             if device == "mps":
                 torch.mps.empty_cache()
 

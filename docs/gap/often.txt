@@ -1,0 +1,27 @@
+
+2005 to 2027 | return | volatility | Sharpe | less that of every four years, 95 % | fall | traded a year | Sharpe of the three draws
+S&P 500 | 10.9 | 18.9 | 0.55 | -0.18 -0.01 | 55 | 
+frozen | 10.4 | 15.3 | 0.61 | -0.08 +0.03 | 45 | 1.9 | 0.58 0.64 0.60
+every four years | 10.5 | 14.6 | 0.63 | +0.00 +0.00 | 45 | 2.1 | 0.63 0.65 0.62
+every year | 10.4 | 14.7 | 0.63 | -0.03 +0.01 | 45 | 2.1 | 0.61 0.64 0.62
+every half year | 10.3 | 14.6 | 0.62 | -0.04 +0.02 | 45 | 2.1 | 0.61 0.64 0.62
+every quarter | 10.2 | 14.7 | 0.62 | -0.04 +0.00 | 45 | 2.0 | 0.60 0.64 0.61
+every month | 10.3 | 14.6 | 0.62 | -0.04 +0.01 | 45 | 2.1 | 0.60 0.65 0.61
+
+2005 to 2014 | return | volatility | Sharpe | less that of every four years, 95 % | fall | traded a year | Sharpe of the three draws
+S&P 500 | 7.0 | 21.1 | 0.35 | -0.28 -0.00 | 55 | 
+frozen | 8.4 | 16.0 | 0.48 | -0.03 +0.03 | 45 | 2.0 | 0.47 0.49 0.48
+every four years | 8.4 | 16.0 | 0.48 | +0.00 +0.00 | 45 | 1.9 | 0.49 0.49 0.47
+every year | 8.1 | 16.0 | 0.47 | -0.04 +0.00 | 45 | 1.9 | 0.45 0.48 0.47
+every half year | 8.0 | 16.1 | 0.46 | -0.05 -0.00 | 45 | 1.9 | 0.45 0.48 0.44
+every quarter | 8.0 | 16.0 | 0.46 | -0.05 +0.00 | 45 | 1.9 | 0.45 0.48 0.44
+every month | 8.1 | 16.0 | 0.47 | -0.04 +0.01 | 45 | 1.9 | 0.46 0.48 0.45
+
+2014 to 2027 | return | volatility | Sharpe | less that of every four years, 95 % | fall | traded a year | Sharpe of the three draws
+S&P 500 | 13.7 | 17.1 | 0.72 | -0.15 +0.07 | 34 | 
+frozen | 11.9 | 14.8 | 0.71 | -0.14 +0.04 | 34 | 1.9 | 0.67 0.75 0.70
+every four years | 12.0 | 13.5 | 0.76 | +0.00 +0.00 | 27 | 2.2 | 0.76 0.79 0.75
+every year | 12.1 | 13.6 | 0.76 | -0.04 +0.04 | 28 | 2.2 | 0.75 0.78 0.75
+every half year | 12.1 | 13.6 | 0.77 | -0.04 +0.05 | 28 | 2.2 | 0.74 0.77 0.77
+every quarter | 11.9 | 13.6 | 0.75 | -0.05 +0.03 | 28 | 2.2 | 0.71 0.77 0.76
+every month | 11.9 | 13.6 | 0.76 | -0.05 +0.03 | 28 | 2.2 | 0.72 0.79 0.75

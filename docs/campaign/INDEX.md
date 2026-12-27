@@ -40,8 +40,17 @@ Effects of the four choices, four runs less four ([result.txt](result.txt)); luc
 On an invented market never seen ([quarters.txt](quarters.txt)), against the reference: -0.17 on all dates, -0.06 when sleeping groups wake (at least -1 was asked). **Could it be passed?** The information exists ([ceiling.txt](ceiling.txt)): for whoever knows the true groups, remembering those of the last five years as well as those of the last quarter brings the surprise from 178.6 to 175.1 on these dates, a gain of 3.5. The network took none of it: 188.9 with and without reading. Whether a network, which must guess the groups, could learn it is not shown.
 Its four heads give weight to 6 or 7 quarters of 20, hardly different from a plain average, and for the mean link of a group a plain average of five years is already right (0.233 between stocks of a sleeping group, against 0.238 once awake; 36 groups). *What the exam does not say*: 1,500 steps only, one design; a larger one, or a longer training, was not tried.
 
+## Does a network remember a crisis?
+Learned on 1997-2009, one draw each, judged on 2010-2026, 121 dates of which 22 in six falls ([memory.txt](memory.txt)):
+| | In falls | Outside falls | Difference |
+|---|---|---|---|
+| Learned on everything, three draws | -12.1 to -14.9 | -14.0 to -14.9 | -1.0 to +2.7 |
+| Without the days of 2007-2009 | **-10.6** | -16.2 | **+5.6** |
+| Without as many calm days | -13.5 | -13.4 | -0.1 |
+
+**Probably yes, as expected**: the network that never saw the crisis does worse in later falls and better outside. It is the first measured support for the owner's idea that a strong episode deserves to be kept, here in what the network learns, not in a register. *Limits*: one draw of each, six falls; two more draws are needed before it is called shown.
+
 ## Limits
-- *Memory in the weights* (last study of the protocol) has not run yet: no result.
 - Three figures come from checks whose scripts were not kept: weights of the heads, links of the 36 groups, laptop against rented GPU.
 - China 2018-2026 holds about 30 dates; its scores are the least steady.
 - The networks compared here were trained on rented GPUs. The same draw trained on the laptop differs as much as another draw does (America -17.5 against -18.2, on eight dates): the whole series was therefore done on one machine.

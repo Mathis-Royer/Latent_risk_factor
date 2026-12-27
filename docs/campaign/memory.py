@@ -27,7 +27,7 @@ FALLS = (("2011-06", "2011-11"), ("2015-07", "2016-02"), ("2018-09", "2019-01"),
 
 def main() -> None:
     """Train, judge every 63 days on 500 stocks."""
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     market = Market("data/panels/market.npz", device)
     grid = market.grid("1997-01-01", "2010-01-01")
     start = torch.load(f"{PILOT}/cross2010_linear_s0/model.pt", map_location=device, weights_only=True)["model"]

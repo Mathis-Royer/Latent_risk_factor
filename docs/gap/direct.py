@@ -26,7 +26,7 @@ from docs.gap.common import LINKS, World  # noqa: E402
 from docs.pilot.direct import Direct, money  # noqa: E402
 from src.risknet.data import Market  # noqa: E402
 
-DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
+DEVICE = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 DATES, STOCKS, TOP = 8, 384, 1000
 FIRST = [(f"{aim}_s{s}", aim, s, 2010, 2, 1000) for s in range(3) for aim in ("index", "volatility")]
 # Name, aim, draw, first year not learned, pull towards the index, steps.
@@ -57,11 +57,11 @@ def aim_index(market: Market, world: World, model: Direct, grid: np.ndarray, rng
     return 0.5 * (mine.var(1) + pull * (mine - (ahead * index[:, None]).sum(2)).var(1)).log().mean()
 
 
-def often(market: Market, world: World) -> None:
+def often(market: Market, world: World, draws: list[int]) -> None:
     """Same number of steps a year (156) whatever the rhythm: only the freshness of what is learned changes."""
     rows = world.rows("2004-06-01")
     for months in (12, 6, 3, 1):
-        for seed in range(3):
+        for seed in draws:
             name = f"{LINKS}/direct_often{months}_s{seed}"
             if os.path.exists(f"{name}/{rows[-1]}.npy"):
                 continue
@@ -133,9 +133,9 @@ def train(market: Market, world: World, job: tuple, path: str) -> None:
 def main() -> None:
     """Train what is missing, then write the weights at each date of decision."""
     market, world = Market("data/panels/market.npz", DEVICE), World()
-    if sys.argv[-1] == "often":
+    if "often" in sys.argv:
         with torch.enable_grad():
-            return often(market, world)
+            return often(market, world, [int(x) for x in sys.argv[2:]] or [0, 1, 2])
     jobs = {"second": SECOND, "walk": WALK}.get(sys.argv[-1], FIRST)
     for job in jobs:
         name, aim, before = f"direct_{job[0]}", job[1], job[3]

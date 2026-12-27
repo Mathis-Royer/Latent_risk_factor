@@ -194,8 +194,19 @@ Lists of stocks drawn at random among the 500 most traded, 2010-2026, 35 dates, 
 - **Evenness alone, without any care for the total, increases the risk outside the market by a sixth.** This is only half of the owner's aim, which also asks for a small total risk and counts the market: the whole aim is tested in G19, and this line says nothing against it.
 - The best network does no better than the linear model here. A first version of this test was void (see the script). [outside.txt](outside.txt)
 
-## G17, G18. Running, and memory by resemblance
-G17 (learning again every year, half year, quarter, month) waits for the graphics chip. G18: [resemblance.py](../latent/resemblance.py), reported in the [DVT](../DVT.md), section 2.
+## G17. How often should the network learn again?
+Network that starts from the index, three draws averaged, same number of steps a year for all rhythms from yearly to monthly, 1,000 most traded American stocks, after costs, 2005-2026:
+| Learned again | Return | Volatility | Sharpe | Less that of every four years, 95 % | Fall | Sharpe since 2014 |
+|---|---|---|---|---|---|---|
+| Never | 10.4 % | 15.3 % | 0.61 | -0.08 to +0.03 | 45 % | 0.71 |
+| **Every four or five years, in full** | 10.5 % | 14.6 % | 0.63 | | 45 % | 0.76 |
+| Every year | 10.4 % | 14.7 % | 0.63 | -0.03 to +0.01 | 45 % | 0.76 |
+| Every half year, quarter, month | 10.2 to 10.3 % | 14.6 to 14.7 % | 0.62 | -0.04 to +0.02 | 45 % | 0.75 to 0.77 |
+
+**Learning more often than every four years brings nothing**, as expected: a quarter more is one example added to a hundred. S&P 500 on the same years: 10.9 %, 18.9 %, 0.55, 55 %. [often.txt](often.txt)
+
+## G18. Memory by resemblance
+[resemblance.py](../latent/resemblance.py), reported in the [DVT](../DVT.md), section 2.
 
 ## G19. The complete aim of the owner: equal shares of risk and a small total risk, market included
 The founding text asks for two things at once. The earlier tests of evenness kept only the first, and left the market apart: they had not tested the owner's idea. Here: least *log(variance) - a x entropy of the shares*, 500 most traded American stocks of the day, usual accounts after costs, map of the network with 64 risks and weak links.
@@ -323,6 +334,23 @@ American stocks and Treasury bills, daily, 1937-2026, 16 falls beyond 20 %.
 - **No rule earns more than holding.** The 5 % of stocks that rose most gained 119 % in the year when held, 43 % when sold at each +5 %: the great winners are sold too early.
 - **Yet something is there**: prices take back part of their moves. Out half of the time, "+5 / -5 %" earns 8.2 % where a fixed share of 43 % would earn 5.5 %; the opposite rule earns less than its fixed share. For the risk taken it was better in 1998-2012 (0.48 against 0.34), worse since 2013 (0.56 against 0.61).
 - *Limits*: the best of six rules on years already seen; companies that died are mostly missing before 2013, and buying what falls is what they would have hurt most; no tax, though each sale is taxed; closing prices exaggerate daily returns to the mean. A curiosity: the charter forbids selling on the price alone. [zigzag.txt](zigzag.txt)
+
+## G27. One network for the risks and the weights
+500 most traded American stocks, learned before 2010, 2010-2026, after costs, three draws averaged ([one.txt](one.txt)):
+| | Return | Volatility | Sharpe | Three draws | 6 quarters of loss | Stocks held | That count | Variance shared with the index | Surprise of links, x 1,000 |
+|---|---|---|---|---|---|---|---|---|---|
+| S&P 500 | 14.2 % | 17.1 % | 0.78 | | -7.5 | | | | |
+| **Two pieces: map, then formula** | 10.5 % | 13.1 % | 0.71 | 0.75, 0.69, 0.69 | **-3.1** | 146 | 69 | 54 % | 148 to 155 |
+| One network, free | 10.8 % | 13.0 % | 0.74 | 0.74, 0.75, 0.73 | -4.4 | 253 | 106 | 65 % | 137 to 139 |
+| One network, held near the index | 12.3 % | 15.5 % | 0.73 | 0.71, 0.73, 0.74 | -7.3 | 469 | 263 | 91 % | 140 to 142 |
+| Control: two pieces, links taught again | 10.7 % | 13.2 % | 0.72 | 0.74, 0.73, 0.70 | -3.4 | 153 | 70 | 54 % | 137 to 139 |
+| Network that starts from the index (G5) | 13.7 % | 14.6 % | 0.85 | | -7.1 | 365 | 71 | 96 % | |
+
+- **The two pieces stay, by the rule written before**: the single network loses more in falls (-4.4 against -3.1) and its Sharpe ratio is not higher in all three draws. Difference: -0.06 to +0.12.
+- It spreads the money better by itself (253 stocks instead of 146) and its draws agree more; it reached nearly what the formula computes, no more.
+- **Its better links owe nothing to the portfolio.** The control, the same 1,000 steps without any portfolio in the loss, gives the same links (138 against 137). What counts is 1,000 more steps on the 500 stocks that are judged. *Useful*: teach the map again on the stocks to be held.
+- **Better links, same portfolio, once more**: an error lower by a tenth moves the Sharpe ratio by 0.01.
+- *Limits*: draw 0 of the map was trained on the laptop, the others on Modal; six quarters of loss; years already seen many times.
 
 ## Limits
 - Company values are missing for 8 to 21 % of the stocks at the dates sampled: they get no weight wherever stocks are weighted by value.

@@ -40,7 +40,7 @@ Run only with the agreement of the owner. A question is never closed by a quick 
 | Balanced stocks over 1973-2025 against the index? | 10.3 % a year, volatility 12.5 %, Sharpe 0.51, largest fall 39 %; index 10.7, 15.5, 0.46, 51 | up to date (monthly file unchanged) | [balance](balance/INDEX.md) |
 | Can returns be forecast? | Not from prices alone after costs; accounts add 1.4 % a year, probability 52 % once trials are counted | closed | [signal](signal/INDEX.md) |
 | Does learning first on invented markets help? | Lower loss, but these models also learned for longer | **to run again** with equal lengths | archive tag |
-| How often should a model be trained again? | Quick test only: rules learned before 2010 lose little (transfer.py) | **running** (G17) | [gap](gap/INDEX.md) |
+| How often should a model be trained again? | Every four years is enough: every year, half year, quarter or month gives the same Sharpe ratio (0.62 to 0.63, 2005-2026) | up to date | [gap](gap/INDEX.md) |
 | Which form of network (first trainings)? | 3,000 steps count more than any architecture; 64 or 250 risks give the map without loss; VAE last; mean of three draws best | up to date | [pilot](pilot/INDEX.md) |
 | Where does the gap with the S&P 500 come from and can it be closed? | From the size of companies. A network starting from the index: 13.7 %, volatility 14.6 %, Sharpe 0.85, against 14.2, 17.1, 0.78 (2010-2026); not proven | up to date | [gap](gap/INDEX.md) |
 | Do options or trend protect better than holding fewer stocks? | No, 1986-2026: put bought -1.2 points a year at equal volatility, call sold -2 to -3 | up to date | [gap](gap/INDEX.md) |
@@ -51,6 +51,8 @@ Run only with the agreement of the owner. A question is never closed by a quick 
 | Does selling each rise and buying each fall earn more than holding? | No: 9.9 % a year held, 2.0 to 8.2 % otherwise at 0.05 % per trade (1998-2026) | up to date | [gap](gap/INDEX.md) |
 | Does a change of training or of form beat the reference network? | None of seven is confirmed (2018-2021, America and China); China added helps in China only | up to date | [campaign](campaign/INDEX.md) |
 | Does a transformer that also reads time help? | No: exam on invented markets failed, -0.06, where knowing the true groups gives 3.5 | up to date | [campaign](campaign/INDEX.md) |
+| Is one network for risks and weights better than a map followed by a formula? | No: 0.74 against 0.71 (-0.06 to +0.12), more lost in falls (2010-2026, three draws) | up to date | [gap](gap/INDEX.md) |
+| Does a network remember a crisis it was taught? | Probably: without 2007-2009 it does worse in later falls (-10.6 against -12.1 to -14.9); one draw | **two more draws needed** | [campaign](campaign/INDEX.md) |
 
 ## Every choice of method that may change the final model
 

@@ -77,3 +77,4 @@ date,study,question,trials,years looked at,where
 2026-12-27,campaign,"transformer that also reads time: exam on invented markets (two draws, and two of the reference), then three draws on real ones if passed",7,1997-2026,docs/campaign/quarters.py
 2026-12-27,campaign,"768 stocks at each step, three draws, on Modal",3,1997-2026,docs/campaign/protocol.md
 2026-12-27,campaign,"check of the choices adopted: China added alone (three draws), and with equal days (three new draws), on Modal",6,1997-2026,docs/campaign/protocol.md
+2026-12-27,gap,"single network: control with links only, 1,000 more steps on the 500 most traded stocks, three draws",3,1997-2026,docs/gap/protocol.md
