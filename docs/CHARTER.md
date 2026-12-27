@@ -18,7 +18,8 @@ Agreed with the owner on 26 December 2026. It comes before every other document.
 
 ## Data
 - **As many assets, markets and years as possible, provided the data are complete, of quality and comparable** (DVT, section 6).
-- The models read prices and what is computed from prices. Volumes serve for costs and to leave out stocks that hardly trade.
+- The models read prices, volumes and what is computed from them. A volume enters a model only in a form that can be compared between assets of any
+  kind; in dollars it serves for costs and to choose the stocks.
   Accounts, sectors and countries serve to understand the risks found, afterwards.
 - **Every kind of asset may be used to learn** if it passes the rule of entry. All data live in one file, `data/world.duckdb`, where
   raw prices are kept next to the cleaned returns, so that any cleaning can be undone.
