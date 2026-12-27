@@ -434,7 +434,7 @@ What is learned in America holds in China, in the same order of models. Of the l
 years had less than half of this lead, in both markets (0.008 and 0.004).
 
 **How often to train again?** *Known*: on 2022-2026, a network that learned before 2010 keeps 98 % of the gain of one that learned before 2022, in America as in
-China. For the network that gives weights, learning again every four or five years beats never (Sharpe ratio 0.77 against 0.71 in 2014-2026, three draws of three). *Expected*: training more often than yearly brings little. *Running*: every year, half year, quarter, month, at an equal number of steps (G17). A week adds nothing to learn: the target lasts 63 days.
+China. For the network that gives weights, learning again every four or five years beats never (Sharpe ratio 0.77 against 0.71 in 2014-2026, three draws of three). Every year, half year, quarter or month does no better than every four years: 0.62 to 0.63 in 2005-2026 ([G17](gap/INDEX.md)).
 
 **Quick tests and long tests.** Quick: no training, about a minute, run at once, to find errors, causes and leads. Long: all the stocks, all the
 periods, three draws, run together, and the only ones that decide.
