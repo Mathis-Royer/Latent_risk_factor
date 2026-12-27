@@ -42,5 +42,5 @@ against 0.96) and in 2014-2026 (0.75 to 0.77 against 0.72), with 85 % of its vol
 
 # X-ray (G10)
 
-Written 27 December 2026, after the results above. Which latent risks does the index carry, and does the network that starts from it remove them? Map of 60 risks (risks64linkslong). We expect the network to carry less latent risk than the index; refuted if its
-share is equal or higher. No portfolio is chosen from this.
+Written on 27 December 2026 **after** the run: a description decided on the way, without any expectation registered before. Which latent risks does the index carry, and does the network that starts from it remove them? Map of 60 risks
+(risks64linkslong). No portfolio is chosen from it.

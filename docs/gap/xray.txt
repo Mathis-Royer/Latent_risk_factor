@@ -23,7 +23,7 @@ index | 31 % | 5 % | 65 %
 network | 39 % | 5 % | 75 %
 
 2026-08-20: heaviest latent risks of the index
-share of variance, index, % | network, % | stocks that carry it most | weight in the index of its 20 stocks, % | in the network, %
+share of variance, index, % | network, % | stocks that carry it most | weight in the index of its 20 stocks, % | in the network
 2.9 | 3.9 | Lam Research Corp, Advanced Energy Industries Inc, MKS Instruments Inc, Applied Materials Inc, Onto Innovation Inc, Teradyne Inc | 3.1 | 2.3
 1.1 | 2.2 | Amazon.com Inc, Meta Platforms Inc - Class A, Alphabet Inc - Class A, Roku Inc - Class A, Affirm Holdings Inc - Class A, DoorDash Inc - Class A | 16.3 | 23.6
 0.5 | 0.8 | Interactive Brokers Group Inc - Class A, Frontline Plc, LPL Financial Holdings Inc, Charles Schwab Corp, Bank Of New York Mellon Corp, Credicorp Ltd | 8.2 | 6.2
@@ -36,4 +36,4 @@ share of variance, index, % | network, % | stocks that carry it most | weight in
 0.1 | 0.2 | Apple Inc, Tradeweb Markets Inc Cls A, Cboe Global Markets Inc, Ferrari N.V., CME Group Inc - Class A, American Tower Corp | 7.1 | 6.0
 0.1 | 0.1 | SharonAI Holdings Inc - Class A, Elanco Animal Health Inc, Apple Inc, Warner Bros. Discovery Inc - Class A, Sirius XM Holdings Inc, Hasbro Inc | 10.9 | 12.4
 0.1 | 0.0 | Sherwin-Williams Company, Home Depot Inc, Pool Corporation, RPM International Inc, Ecolab Inc, RockTenn Company | 1.5 | 0.8
-KEY Latent risks hold 4 % of the variance of the index and 8 % of that of the network; risks that weigh 11 and 11
+KEY Latent risks hold 4 % of the variance of the index and 8 % of the network; risks that weigh 11 and 11

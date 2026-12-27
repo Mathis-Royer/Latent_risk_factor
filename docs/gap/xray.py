@@ -44,7 +44,8 @@ def main() -> None:
             x = w * vol
             total, market = x @ C @ x, (beta @ x) ** 2
             each = ((b * own[:, None]).T @ x) ** 2
-            kept[name].append((100 * market / total, 100 * each.sum() / total, 100 * np.sort(each)[-5:].sum() / each.sum(),
+            five = np.sort(each)[-5:].sum() / each.sum()
+            kept[name].append((100 * market / total, 100 * each.sum() / total, 100 * five,
                                each.sum() ** 2 / (each ** 2).sum(), 1e2 * (252 * total) ** 0.5))
             last[name] = (w, 100 * each / total, b, s)
             if k + AFTER < len(m.dates):
@@ -72,7 +73,7 @@ def main() -> None:
     w, share, b, s = last["index"]
     other = last["network"][1]
     print(f"\n{m.dates[rows[-1]]}: heaviest latent risks of the index\nshare of variance, index, % | network, % | "
-          "stocks that carry it most | weight in the index of its 20 stocks, % | in the network, %")
+          "stocks that carry it most | weight in the index of its 20 stocks, % | in the network")
     for r in np.argsort(-share)[:12]:
         side = 1 if (w * b[:, r]).sum() > 0 else -1
         top = np.argsort(-side * b[:, r])[:20]
@@ -81,7 +82,7 @@ def main() -> None:
               f"{100 * last['network'][0][top].sum():.1f}")
     a, n = (np.mean([v[3] for v in kept[q]]) for q in ("index", "network"))
     print(f"KEY Latent risks hold {np.mean([v[1] for v in kept['index']]):.0f} % of the variance of the index and "
-          f"{np.mean([v[1] for v in kept['network']]):.0f} % of that of the network; risks that weigh {a:.0f} and {n:.0f}")
+          f"{np.mean([v[1] for v in kept['network']]):.0f} % of the network; risks that weigh {a:.0f} and {n:.0f}")
 
 
 if __name__ == "__main__":
