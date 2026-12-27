@@ -36,3 +36,6 @@ against 0.96) and in 2014-2026 (0.75 to 0.77 against 0.72), with 85 % of its vol
 | index2005, three draws, learned on 1997-2004 only | Does it hold in 2005-2013, with the fall of 2008, for a network that has never seen it? | Sharpe ratio of the mean of the draws not above that of the index in 2005-2013 |
 | index_pull1, index_pull4 | Does the gain depend on the one value of the pull that was tried? | Only the value 2 beats the index |
 | index_long, 3,000 steps | Is it better, as for the links? | Nothing changes: 1,000 steps are kept |
+
+**As if lived** (`direct.py walk`, written at 3.20 am after the second series: it held in 2005-2013, 0.48 against 0.35, and was equal in 2014-2026, 0.71 against 0.72). The same network learned again on all the past before 2005,
+2010, 2014, 2018 and 2022, three draws, each used until the next one. No setting is changed. Expected: a Sharpe ratio above that of the index over 2005-2026, and above that of the networks frozen in 2005 after 2014. Refuted if learning again brings nothing.

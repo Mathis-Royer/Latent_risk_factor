@@ -2,6 +2,7 @@
 of the index.
 
     python docs/gap/direct.py                 # results/gap/direct_<aim>_s<draw>/<row>.npy
+    python docs/gap/direct.py walk            # as if lived: learned again before 2014, 2018, 2022, then put end to end
     python docs/gap/direct.py second          # index only: learned before 2005 (three draws); other pulls; longer
 
 volatility: least volatility of the next 63 days, as in the pilot (draw 0 is that of the pilot, with its
@@ -31,6 +32,8 @@ FIRST = [(f"{aim}_s{s}", aim, s, 2010, 2, 1000) for s in range(3) for aim in ("i
 SECOND = [*((f"index2005_s{s}", "index", s, 2005, 2, 1000) for s in range(3)),
           ("index_pull1_s0", "index", 0, 2010, 1, 1000), ("index_pull4_s0", "index", 0, 2010, 4, 1000),
           ("index_long_s0", "index", 0, 2010, 2, 3000)]
+WALK = [(f"index{y}_s{s}", "index", s, y, 2, 1000) for y in (2014, 2018, 2022) for s in range(3)]
+LIVED = {2005: "index2005", 2010: "index", 2014: "index2014", 2018: "index2018", 2022: "index2022"}
 
 
 def worth(world: World, k: int, s: np.ndarray) -> np.ndarray:
@@ -78,7 +81,8 @@ def train(market: Market, world: World, job: tuple, path: str) -> None:
 def main() -> None:
     """Train what is missing, then write the weights at each date of decision."""
     market, world = Market("data/panels/market.npz", DEVICE), World()
-    for job in SECOND if sys.argv[1:] == ["second"] else FIRST:
+    jobs = {"second": SECOND, "walk": WALK}.get(sys.argv[-1], FIRST)
+    for job in jobs:
         name, aim, before = f"direct_{job[0]}", job[1], job[3]
         path = "results/risknet/pilot/direct_volatility.pt" if name == "direct_volatility_s0" else f"{LINKS}/{name}.pt"
         if not os.path.exists(path):
@@ -98,6 +102,13 @@ def main() -> None:
             w[w < 5e-4] = 0
             np.save(f"{LINKS}/{name}/{k}.npy", w / w.sum())
         print(name, "done", flush=True)
+    if jobs is WALK:  # at each date, the last network learned before it
+        for s in range(3):
+            os.makedirs(f"{LINKS}/direct_walk2005_s{s}", exist_ok=True)
+            for k in world.rows("2004-06-01"):
+                last = [n for y, n in LIVED.items() if world.dates[k] >= np.datetime64(f"{y}-01-01")] or ["index2005"]
+                w = np.load(f"{LINKS}/direct_{last[-1]}_s{s}/{k}.npy")
+                np.save(f"{LINKS}/direct_walk2005_s{s}/{k}.npy", w)
 
 
 if __name__ == "__main__":
