@@ -259,9 +259,12 @@ instead ([gap study](gap/INDEX.md)), a network reads prices and the weights of t
 | Network learned before 2010 (mean of three draws) | 13.7 % | 14.6 % | 0.85 | 33 % |
 | S&P 500, 2005-2026 | 10.9 % | 18.9 % | 0.55 | 55 % |
 | Network learned before 2005, frozen (mean of three draws) | 10.5 % | 15.3 % | 0.61 | 45 % |
+| **As if lived**: learned again before 2010, 2014, 2018, 2022 | **10.5 %** | **14.6 %** | **0.64** | 45 % |
+| *S&P 500, 2014-2026* | 13.7 % | 17.1 % | 0.72 | 34 % |
+| **As if lived, 2014-2026** | **12.0 %** | **13.5 %** | **0.77** | **27 %** |
 
-The volatility is lower in every period and every draw; the gain of Sharpe ratio is not proven (intervals from -0.03 to +0.20). The second use of links: some 62 stocks follow the index at 2.2 to 2.3 % a year, against 2.5 % for 54 chosen by sectors; there, PCA is
-as good as a network. This network lowers its share of the market, and carries more latent risk than the index, not less. Since 2014 it does no better than the index (0.71 to 0.77 against 0.72).
+The volatility is lower in every period and every draw; the gain of Sharpe ratio is not proven: the interval of the account as if lived, +0.01 to +0.18, does not survive some 160 settings tried. Learning again every four or five years helps in the three draws. The second use of links: some 62 stocks follow the index at 2.2 to 2.3 % a year, against 2.5 % for 54 chosen by sectors; there, PCA is
+as good as a network. This network lowers its share of the market, and carries more latent risk than the index, not less. Since 2014 it leaves 1.7 points of return a year to the index.
 
 ## 5. Stage 2: stocks, government bonds, gold
 **Kept: a rule.** Each asset in inverse proportion to its volatility, stocks three times more. The first idea, a small network that learns the shares of stocks, bonds and cash, was tried and did no better. What guided it still holds:
@@ -277,6 +280,9 @@ as good as a network. This network lowers its share of the market, and carries m
 | S&P 500, 2010-2026 | 14.2 % | 17.1 % | 0.78 | 34 % |
 | The same with bonds and gold, 3 to 1 | 11.0 % | 9.7 % | 0.97 | 23 % |
 | Network of section 4 with bonds and gold, 6 to 1 | 12.0 % | 10.5 % | 0.99 | 21 % |
+| S&P 500, 2006-2026 | 11.2 % | 19.2 % | 0.56 | 55 % |
+| The same with bonds and gold, 3 to 1 | 10.2 % | 10.0 % | 0.84 | 23 % |
+| Network as if lived, with bonds and gold, 3 to 1 | 9.9 % | 8.8 % | 0.92 | 19 % |
 | American stocks, 1954-2025 | 11.4 % | 15.1 % | 0.52 | 50 % |
 | The same with bonds, and gold from 1975, 3 to 1 | 8.4 % | 8.0 % | 0.54 | 27 % |
 
@@ -395,7 +401,7 @@ What is learned in America holds in China, in the same order of models. Of the l
 years had less than half of this lead, in both markets (0.008 and 0.004).
 
 **How often to train again?** *Known*: on 2022-2026, a network that learned before 2010 keeps 98 % of the gain of one that learned before 2022, in America as in
-China. *Expected*: training more often than yearly brings little. *Not tested*: ten years, year, month, week, day; section 10.
+China. For the network that gives weights, learning again every four or five years beats never (Sharpe ratio 0.77 against 0.71 in 2014-2026, three draws of three). *Expected*: training more often than yearly brings little. *Not tested*: year, month, week, day; section 10.
 
 **Quick tests and long tests.** Quick: no training, about a minute, run at once, to find errors, causes and leads. Long: all the stocks, all the
 periods, three draws, run together, and the only ones that decide.

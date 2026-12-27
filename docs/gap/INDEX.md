@@ -6,7 +6,7 @@ renewed every 60 days, costs and failures counted. "Fall" is the largest one. In
 ## In short
 1. **The gap came from the size of the companies held, not from the models.** Weights by company value give back the index.
 2. **Networks that start from the index and learn to lower its variance come nearest to the aim**: over a whole test, its return less about half a point, with 81 to 86 % of its volatility. The gain of Sharpe ratio is not proven over a whole test, and most of
-   it was made before 2014: since then, 0.71 to 0.77 against 0.72. *It is no merit of the map*: these networks read prices and have none.
+   it was made before 2014: since then, 0.71 to 0.77 against 0.72. **Learned again every four or five years, they do better than frozen**: 10.5 % a year for 14.6 % of volatility and a fall of 45 % in 2005-2026, against 10.9, 18.9 and 55 % for the index. *It is no merit of the map*: these networks read prices and have none.
 3. **Bonds and gold cut the falls by a third to a half. They do not raise the Sharpe ratio over 1954-2025**: 0.54 against 0.52. The better figures since 2006 owe much to falling rates, then to gold.
 4. **Links help to hold the index with few stocks**, by little once in an account: with some 62 stocks, 2.2 to 2.3 % of distance a year, against 2.5 % with 54 stocks chosen by sectors. PCA is enough for that.
 
@@ -30,8 +30,15 @@ Every portfolio of the [pilot](../pilot/INDEX.md) started from one of the last t
 | **Learned before 2010**, mean of three draws | **13.7 %** | **14.6 %** | **0.85** | -0.03 to +0.20 | 33 % |
 | **2005-2026**: S&P 500 | 10.9 % | 18.9 % | 0.55 | | 55 % |
 | Computed, linear model, k = 2 | 9.6 % | 14.6 % | 0.58 | -0.06 to +0.14 | 44 % |
-| **Learned before 2005**, frozen, mean of three draws | **10.5 %** | **15.3 %** | **0.61** | -0.03 to +0.17 | 45 % |
+| Learned before 2005, frozen, mean of three draws | 10.5 % | 15.3 % | 0.61 | -0.03 to +0.17 | 45 % |
+| **As if lived**: learned again before 2010, 2014, 2018 and 2022, mean of three draws | **10.5 %** | **14.6 %** | **0.64** | +0.01 to +0.18 | 45 % |
+| **2014-2026**: S&P 500 | 13.7 % | 17.1 % | 0.72 | | 34 % |
+| Learned before 2005, frozen | 11.9 % | 14.8 % | 0.71 | -0.14 to +0.12 | 34 % |
+| **As if lived** | **12.0 %** | **13.5 %** | **0.77** | -0.07 to +0.17 | **27 %** |
 
+- **Learning again pays**, as announced before the run. Since 2014 each of the three draws gains on its frozen twin (Sharpe ratio 0.76, 0.79, 0.75 against 0.67, 0.75, 0.69), with a fall of 27 % in 2020 instead of 34 % and of 17 % in 2022 (index: 34 and 25 %). This is the most honest account of
+  this study: at each date the network knows only its past. *Still not proven*: the interval of the whole test leaves zero by a hair (t about 2.1), and some 160 settings were tried; since 2014 the return is 1.7 points a year below the index; what the usual factors do not explain is 0.7 % a year (t = 1.2).
+  [look_walk2005.txt](look_walk2005.txt)
 - **2008**: the second network had learned on 1997-2004 only. It lost 44 % from October 2007 to March 2009, against 55 %; the computation from the linear model lost 44 % as well. Both hold calmer stocks (0.73 to 0.79 of the moves of the index). *Not a blind test*:
   the aim and k = 2 came from tables that already covered 2008.
 - *After 2014* the network frozen in 2005 loses 1.7 points of return a year (11.9 against 13.7 %) for a Sharpe ratio of 0.71 against 0.72.
@@ -56,6 +63,9 @@ three periods. [century.txt](century.txt), [look_index.txt](look_index.txt), [lo
 | S&P 500, 3 to 1 | 11.0 % | 9.7 % | 0.97 | -0.09 to +0.47 | 23 % |
 | Learned network, 6 to 1 | 12.0 % | 10.5 % | 0.99 | +0.03 to +0.41 | 21 % |
 | Learned network, 3 to 1 | 10.8 % | 8.9 % | 1.03 | -0.06 to +0.56 | 18 % |
+| *2006-2026*: S&P 500 | 11.2 % | 19.2 % | 0.56 | | 55 % |
+| S&P 500, 3 to 1 | 10.2 % | 10.0 % | 0.84 | +0.02 to +0.50 | 23 % |
+| **Network as if lived, 3 to 1** | **9.9 %** | **8.8 %** | **0.92** | +0.10 to +0.61 | **19 %** |
 
 **These years flatter it.** Longer history, by months, with a ten-year bond, and gold from 1975 only:
 | Sharpe ratio | 1954-1981, rates rise | 1982-2021, rates fall | 2022-2025, rates rise | 1954-2025 | Fall, 1954-2025 |
@@ -103,7 +113,6 @@ Map of 60 risks from the network with 64 risks and weak links, 2010-2026 ([xray.
 - *The learned network does not remove latent risks, it removes market*: it holds calmer stocks, and carries twice as much latent risk in proportion. Its aim, the least total variance, tells it to: the market is where the variance is.
 
 ## Limits
-- `direct.py walk`, networks learned again every four or five years, is running: its results will come here.
 - Some 160 settings were tried in this study alone. No difference of Sharpe ratio with the index would survive a correction for that number.
 - Most companies that died before 2014 are missing from the daily file; weights by value are little touched (7.4 % against 7.0 % for the index in 2005-2013), equal weights more.
 - Fees of an adviser, taxes and the currency of the owner are not counted.

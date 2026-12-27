@@ -97,7 +97,7 @@ Filled by hand in `docs/tests/choices.csv`. Free: measured on forecasts already 
 | stocks per step | 512; 1,024; all | 384 | paid | markets learned, size of the network | being measured | 384 used in the first trainings; 768 running |
 | steps of training | 1,000; 3,000; 8,000 | 3,000 | paid | first lessons, size of the network | measured | From 1,000 to 3,000: the largest gain of the first trainings; the error on hidden companies is flat after 2,000 |
 | runs averaged | 1; 3; 5 | 3 | paid | family | measured | Mean of three long networks: -14.8 and -19.0 against -13.0 and -15.9 for one (surprise x 1,000 less the linear model, 2010-2013 and 2014-2026) |
-| training again | never; 10 years; yearly; monthly; weekly; daily | never within a test | paid | markets learned, first year | measured by ageing only | 12 years old: 2 % of the gain lost |
+| training again | never; 4 to 5 years; yearly; monthly; weekly; daily | every 4 to 5 years | paid | markets learned, first year | measured | Links: a network 12 years old loses 2 % of its gain. Weights starting from the index: learning again gives 0.77 against 0.71 since 2014 |
 | history when training again | all; last 10 years | all | paid | training again | later |  |
 
 ### 6. Map
